@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop-owner site – Morning Bean Frontend</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <h1>☕ Morning Bean Web</h1>
+  <div class="sub">Frontend guide · Next.js</div>
+  <div class="group">Start here</div>
+  <a href="index.html#overview">Overview</a>
+  <a href="index.html#structure">Folder structure</a>
+  <a href="index.html#run">How to run</a>
+  <a href="index.html#flow">How a page talks to the API</a>
+  <a href="index.html#storage">Browser storage</a>
+  <a href="index.html#patterns">Common patterns</a>
+  <a href="Diagrams.html">Diagrams</a>
+  <div class="group">Apps &amp; package</div>
+  <a href="ClientApp.html">1. Customer site (client)</a>
+  <a href="ShopApp.html" class="active">2. Shop-owner site (shop)</a>
+  <a href="AdminApp.html">3. Admin site (admin)</a>
+  <a href="UiPackage.html">4. Shared package (@mb/ui)</a>
+  <div class="group">Other guides</div>
+  <a href="../controllers/index.html">Backend controllers guide →</a>
+</nav>
+
+<main>
+
+<div class="crumb"><a href="index.html">Frontend guide</a> / Shop-owner site</div>
+<section id="shop">
+  <h2>2. Shop-owner site <span class="pill folder">apps/shop</span> <span class="pill shop">SHOP token</span></h2>
+  <p class="meta">Package <code>@mb/shop</code> · <code>http://localhost:3001</code> · Backend: <a href="../controllers/AuthController.html">Auth</a>, <a href="../controllers/ShopController.html">Shop</a>, <a href="../controllers/ShopMenuController.html">ShopMenu</a>, <a href="../controllers/ShopOrderController.html">ShopOrder</a></p>
+  <p>The coffee shop's back office. The owner registers, builds the menu, prints the QR code, watches incoming orders (with a sound alert), connects the shop's own Telegram bot and pays the $1/month subscription.</p>
+
+  <h3>Login pages <span class="pill folder">app/(auth)/</span></h3>
+  <table>
+<tr><th>URL</th><th>File</th><th>What the page does</th><th>API calls</th></tr>
+<tr><td class="path">/</td><td><code>app/<wbr>page.tsx</code></td><td>Redirects to <code>/dashboard</code> if a token is saved, otherwise to <code>/login</code>.</td><td class="api"><span class="meta">none</span></td></tr>
+<tr><td class="path">/login</td><td><code>app/<wbr>(auth)/<wbr>login/<wbr>page.tsx</code></td><td>Phone + password login. Saves the token and opens the dashboard.</td><td class="api"><div><span class="m POST">POST</span> <code>/auth/shop/login</code></div></td></tr>
+<tr><td class="path">/register</td><td><code>app/<wbr>(auth)/<wbr>register/<wbr>page.tsx</code></td><td>Create a shop: name, phone, password, and URL slug. Checks while the owner types whether the slug is free (debounced).</td><td class="api"><div><span class="m GET">GET</span> <code>/auth/shop/slug-available</code></div><div><span class="m POST">POST</span> <code>/auth/shop/register</code></div></td></tr>
+<tr><td class="path">/forgot-password</td><td><code>app/<wbr>(auth)/<wbr>forgot-password/<wbr>page.tsx</code></td><td>3 steps: phone → 6-digit code from Telegram → new password.</td><td class="api"><div><span class="m POST">POST</span> <code>/auth/shop/forgot-password/request</code></div><div><span class="m POST">POST</span> <code>/auth/shop/forgot-password/verify</code></div><div><span class="m POST">POST</span> <code>/auth/shop/forgot-password/reset</code></div></td></tr>
+</table>
+
+  <h3>Logged-in pages <span class="pill folder">app/(app)/</span></h3>
+  <table>
+<tr><th>URL</th><th>File</th><th>What the page does</th><th>API calls</th></tr>
+<tr><td class="path">/dashboard</td><td><code>app/<wbr>(app)/<wbr>dashboard/<wbr>page.tsx</code></td><td>Today's and this month's sales, top 5 products, active order count.</td><td class="api"><div><span class="m GET">GET</span> <code>/shop/dashboard</code></div></td></tr>
+<tr><td class="path">/orders</td><td><code>app/<wbr>(app)/<wbr>orders/<wbr>page.tsx</code></td><td>Orders for a day, with All / Active / Completed tabs and search. Buttons move an order NEW → PREPARING → COMPLETED and mark it paid; cancelled orders are shown faded. Refreshes by itself when a new order arrives.</td><td class="api"><div><span class="m GET">GET</span> <code>/shop/orders?date&amp;status&amp;q</code></div><div><span class="m PATCH">PATCH</span> <code>/shop/orders/{id}</code></div></td></tr>
+<tr><td class="path">/products</td><td><code>app/<wbr>(app)/<wbr>products/<wbr>page.tsx</code></td><td>Product list with category filter and search; show/hide switch; delete.</td><td class="api"><div><span class="m GET">GET</span> <code>/shop/categories</code></div><div><span class="m GET">GET</span> <code>/shop/products</code></div><div><span class="m PATCH">PATCH</span> <code>/shop/products/{id}</code></div><div><span class="m DELETE">DELETE</span> <code>/shop/products/{id}</code></div></td></tr>
+<tr><td class="path">/products/new</td><td><code>app/<wbr>(app)/<wbr>products/<wbr>new/<wbr>page.tsx</code></td><td>New product (uses <code>ProductForm</code>).</td><td class="api"><div><span class="m GET">GET</span> <code>/shop/categories</code></div><div><span class="m POST">POST</span> <code>/shop/uploads</code></div><div><span class="m POST">POST</span> <code>/shop/products</code></div></td></tr>
+<tr><td class="path">/products/{id}/edit</td><td><code>app/<wbr>(app)/<wbr>products/<wbr>[id]/<wbr>edit/<wbr>page.tsx</code></td><td>Edit a product (uses <code>ProductForm</code>).</td><td class="api"><div><span class="m GET">GET</span> <code>/shop/products/{id}</code></div><div><span class="m GET">GET</span> <code>/shop/categories</code></div><div><span class="m PUT">PUT</span> <code>/shop/products/{id}</code></div></td></tr>
+<tr><td class="path">/categories</td><td><code>app/<wbr>(app)/<wbr>categories/<wbr>page.tsx</code></td><td>Add, rename, delete and reorder categories by drag and drop.</td><td class="api"><div><span class="m GET">GET</span> <code>/shop/categories</code></div><div><span class="m POST">POST</span> <code>/shop/categories</code></div><div><span class="m PUT">PUT</span> <code>/shop/categories/{id}</code></div><div><span class="m DELETE">DELETE</span> <code>/shop/categories/{id}</code></div><div><span class="m PUT">PUT</span> <code>/shop/categories/order</code></div></td></tr>
+<tr><td class="path">/qr</td><td><code>app/<wbr>(app)/<wbr>qr/<wbr>page.tsx</code></td><td>The shop's menu QR code (<code>NEXT_PUBLIC_MENU_BASE_URL/{slug}</code>): download it as PNG, or print a card (or save it as PDF).</td><td class="api"><span class="meta">none</span></td></tr>
+<tr><td class="path">/settings</td><td><code>app/<wbr>(app)/<wbr>settings/<wbr>page.tsx</code></td><td>Shop name and phone, logo upload, customer payment QR (KHQR/ABA) upload, Telegram (<code>TelegramPanel.tsx</code>): step 1 paste the shop's own @BotFather token (shown afterwards only as a hint, with Change and Remove), step 2 open the bot, press Start and <i>Check</i>, then send a test message.</td><td class="api"><div><span class="m PUT">PUT</span> <code>/shop/me</code></div><div><span class="m POST">POST</span> <code>/shop/me/logo</code></div><div><span class="m POST">POST</span> <code>/shop/me/payment-qr</code></div><div><span class="m GET">GET</span> <code>/shop/<wbr>telegram</code></div><div><span class="m PUT">PUT</span> <code>/shop/<wbr>telegram/<wbr>bot</code></div><div><span class="m DELETE">DELETE</span> <code>/shop/<wbr>telegram/<wbr>bot</code></div><div><span class="m POST">POST</span> <code>/shop/<wbr>telegram/<wbr>link</code></div><div><span class="m POST">POST</span> <code>/shop/<wbr>telegram/<wbr>link/<wbr>verify</code></div><div><span class="m POST">POST</span> <code>/shop/<wbr>telegram/<wbr>test</code></div></td></tr>
+<tr><td class="path">/subscription</td><td><code>app/<wbr>(app)/<wbr>subscription/<wbr>page.tsx</code></td><td>Trial/paid status and days left, the platform KHQR to pay $1/month, a form to send the bank reference, and payment history.</td><td class="api"><div><span class="m GET">GET</span> <code>/shop/subscription</code></div><div><span class="m POST">POST</span> <code>/shop/subscription/payments</code></div><div><span class="m GET">GET</span> <code>/shop/me</code></div></td></tr>
+</table>
+
+  <h3>Related files</h3>
+  <table>
+<tr><th>File</th><th>Type</th><th>Role</th></tr>
+<tr><td><code>app/<wbr>(app)/<wbr>layout.tsx</code></td><td class="kind">Layout</td><td>Wraps every logged-in page in <code>ShopProvider</code> (login check, API, polling) and <code>AppShell</code> (sidebar).</td></tr>
+<tr><td><code>app/<wbr>(auth)/<wbr>layout.tsx</code></td><td class="kind">Layout</td><td>Centred card layout for the login, register and forgot-password pages (<code>AuthShell</code>).</td></tr>
+<tr><td><code>lib/<wbr>shop-context.tsx</code></td><td class="kind">Context</td><td>The heart of the app. <code>useShop()</code> gives: <code>shop</code> (profile), <code>api()</code> and <code>upload()</code> with the token, <code>logout()</code>, <code>refreshShop()</code>, <code>activeOrderCount</code> (sidebar badge), <code>newOrders</code> + <code>dismissNewOrders()</code> (alert banner), <code>ordersVersion</code> (tells pages to refetch), <code>soundBlocked</code> + <code>enableSound()</code>.</td></tr>
+<tr><td><code>lib/<wbr>auth.ts</code></td><td class="kind">Helper</td><td><code>tokenStore</code>: get, set and clear the JWT in localStorage (<code>mb_shop_token</code>).</td></tr>
+<tr><td><code>lib/<wbr>config.ts</code></td><td class="kind">Config</td><td><code>MENU_BASE_URL</code>, <code>KHR_PER_USD = 4000</code> (fills in KHR prices from USD), <code>MAX_UPLOAD_BYTES</code> (2 MB), <code>POLL_INTERVAL_MS = 5000</code>.</td></tr>
+<tr><td><code>lib/<wbr>sound.ts</code></td><td class="kind">Helper</td><td><code>playBeep()</code> makes the new-order chime with the Web Audio API (no sound file). <code>unlockAudio()</code> is needed because browsers block sound until the user clicks.</td></tr>
+<tr><td><code>lib/<wbr>useLoad.ts</code></td><td class="kind">Hook</td><td><code>useLoad(fn)</code>: loading, error and data for one API call, with reload. Also <code>useDebounced</code> and <code>useOnChange</code>.</td></tr>
+<tr><td><code>lib/<wbr>validation.ts</code></td><td class="kind">Helper</td><td>Phone, password, slug and image checks; <code>errorMessage(err)</code> and <code>fieldErrors(err)</code> turn an <code>ApiError</code> into text for the form.</td></tr>
+<tr><td><code>lib/<wbr>ui.ts</code></td><td class="kind">Styles</td><td>Shared Tailwind class strings: buttons, cards, inputs, labels, page title.</td></tr>
+<tr><td><code>components/<wbr>AppShell.tsx</code></td><td class="kind">Component</td><td>Sidebar (desktop) and drawer (mobile): Dashboard, Orders (with badge), Products, Categories, QR Code, Settings, Subscription; shop name, logout, and the new-order alert banner (with an "enable sound" button when the browser blocked the chime).</td></tr>
+<tr><td><code>components/<wbr>ProductForm.tsx</code></td><td class="kind">Component</td><td>The largest form: name, description, category, photo upload, S/M/L sizes or one price, USD → KHR auto-fill, default size, add-ons, sugar on/off, visible and out of stock. Used by both new and edit.</td></tr>
+<tr><td><code>components/<wbr>OrderCard.tsx</code></td><td class="kind">Component</td><td>One order: number, time, customer, dine-in or takeaway (<code>ទិញផ្ទាល</code> / <code>កាម៉ង</code>), items with options, total, status buttons, paid flag. Cancelled orders are shown faded.</td></tr>
+<tr><td><code>components/<wbr>SoundToggle.tsx</code></td><td class="kind">Component</td><td>Turns the order sound on or off (saved on the server via <code>PUT /shop/me</code>).</td></tr>
+<tr><td><code>components/<wbr>ConfirmDialog.tsx</code></td><td class="kind">Component</td><td>"Are you sure?" dialog for deletes.</td></tr>
+<tr><td><code>components/<wbr>fields.tsx</code></td><td class="kind">Component</td><td><code>IconField</code>, <code>PasswordField</code> (show/hide), <code>Switch</code>, <code>FieldError</code>, <code>ButtonSpinner</code>.</td></tr>
+<tr><td><code>components/<wbr>states.tsx</code></td><td class="kind">Component</td><td><code>EmptyState</code>, <code>ErrorState</code>, <code>SuccessBanner</code>.</td></tr>
+<tr><td><code>components/<wbr>AuthShell.tsx, Brand.tsx</code></td><td class="kind">Component</td><td>Login-page frame, logo and illustrations, Telegram icon.</td></tr>
+</table>
+
+  <h3>How the new-order alert works</h3>
+  <ol class="steps">
+    <li>After login, <code>ShopProvider</code> loads today's orders and remembers the highest order id, so orders that already exist <b>never ring</b>.</li>
+    <li>Every 5 seconds it calls <code>GET /shop/orders/new?afterId=…</code>.</li>
+    <li>If new orders come back: the sidebar badge goes up, an alert banner appears, <code>ordersVersion</code> increases (the Orders and Dashboard pages refetch), and, if sound is on, <code>playBeep()</code> plays.</li>
+    <li>If the browser blocked the sound (no click yet), the app shows a hint and plays the sound after the next click.</li>
+  </ol>
+
+  <h3>How login protection works</h3>
+  <ul>
+    <li><code>ShopProvider</code> checks for a token when it starts. With no token it goes to <code>/login</code>. With a token it calls <code>GET /shop/me</code>.</li>
+    <li>Every <code>api()</code> call passes <code>onUnauthorized = logout</code>, so an expired token (401) clears storage and returns to the login page.</li>
+  </ul>
+</section>
+<div class="pager"><a href="ClientApp.html"><small>← Previous</small>1. Customer site (client)</a><a class="next" href="AdminApp.html"><small>Next →</small>3. Admin site (admin)</a></div>
+
+</main>
+</div>
+</body>
+</html>

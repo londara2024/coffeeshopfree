@@ -1,0 +1,42 @@
+package com.morningbean.admin.dto;
+
+import com.morningbean.domain.ClosedReason;
+import com.morningbean.domain.PlanStatus;
+import com.morningbean.domain.SubscriptionMethod;
+import com.morningbean.domain.SubscriptionPaymentStatus;
+import jakarta.validation.constraints.Size;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+/** Admin panel payloads. */
+public final class AdminDtos {
+    private AdminDtos() {}
+
+    public record AdminShop(
+            long id, String name, String slug, String menuUrl, String phone, PlanStatus planStatus,
+            ClosedReason closedReason, OffsetDateTime expiresAt, OffsetDateTime createdAt) {}
+
+    /** {@code AdminShop + { orderCount, productCount }}. */
+    public record AdminShopDetail(
+            long id, String name, String slug, String menuUrl, String phone, PlanStatus planStatus,
+            ClosedReason closedReason, OffsetDateTime expiresAt, OffsetDateTime createdAt,
+            long orderCount, long productCount) {}
+
+    public record ShopSummary(long total, long free, long paid, long closed) {}
+
+    public record AdminShopPage(
+            ShopSummary summary, List<AdminShop> items, int page, int size, long totalItems, int totalPages) {}
+
+    public record AdminPayment(
+            long id, OffsetDateTime createdAt, long shopId, String shopName, BigDecimal amountUsd,
+            SubscriptionMethod method, String referenceNo, SubscriptionPaymentStatus status,
+            OffsetDateTime reviewedAt, String rejectReason) {}
+
+    public record PaymentSummary(BigDecimal revenueThisMonthUsd, long pendingCount) {}
+
+    public record AdminPaymentPage(
+            PaymentSummary summary, List<AdminPayment> items, int page, int size, long totalItems, int totalPages) {}
+
+    public record RejectRequest(@Size(max = 255, message = "មូលហេតុវែងពេក") String reason) {}
+}

@@ -1,0 +1,181 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morning Bean — រកមិនឃើញហាង (Web)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'telegram': '#1B7BB9',
+        'on-telegram': '#FFFFFF',
+        'khqr-red': '#D12026',
+        'on-khqr-red': '#FFFFFF',
+        'light-primary': '#502C12',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#6B4226',
+        'light-on-primary-container': '#E9B08C',
+        'light-secondary': '#71594B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDDCCA',
+        'light-on-secondary-container': '#785F51',
+        'light-tertiary': '#003C40',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#1F5358',
+        'light-on-tertiary-container': '#93C5CB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F5',
+        'light-on-background': '#1F1B18',
+        'light-surface': '#FFF8F5',
+        'light-surface-dim': '#E2D8D3',
+        'light-surface-bright': '#FFF8F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FCF1ED',
+        'light-surface-container': '#F6ECE7',
+        'light-surface-container-high': '#F1E6E1',
+        'light-surface-container-highest': '#EBE0DC',
+        'light-on-surface': '#1F1B18',
+        'light-surface-variant': '#F2DFD5',
+        'light-on-surface-variant': '#51443D',
+        'light-outline': '#83746C',
+        'light-outline-variant': '#D5C3B9',
+        'light-inverse-surface': '#352F2C',
+        'light-inverse-on-surface': '#F9EFEA',
+        'light-inverse-primary': '#F4BA96',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#F4BA96',
+        'dark-on-primary': '#4B270D',
+        'dark-primary-container': '#6B4226',
+        'dark-on-primary-container': '#E9B08C',
+        'dark-secondary': '#DFC0AF',
+        'dark-on-secondary': '#3F2C20',
+        'dark-secondary-container': '#584235',
+        'dark-on-secondary-container': '#CDAF9E',
+        'dark-tertiary': '#9DCFD5',
+        'dark-on-tertiary': '#00363B',
+        'dark-tertiary-container': '#1F5358',
+        'dark-on-tertiary-container': '#93C5CB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#171210',
+        'dark-on-background': '#EBE0DC',
+        'dark-surface': '#171210',
+        'dark-surface-dim': '#171210',
+        'dark-surface-bright': '#3E3835',
+        'dark-surface-container-lowest': '#110D0B',
+        'dark-surface-container-low': '#1F1B18',
+        'dark-surface-container': '#231F1C',
+        'dark-surface-container-high': '#2E2926',
+        'dark-surface-container-highest': '#393431',
+        'dark-on-surface': '#EBE0DC',
+        'dark-surface-variant': '#51443D',
+        'dark-on-surface-variant': '#D5C3B9',
+        'dark-outline': '#9E8D85',
+        'dark-outline-variant': '#51443D',
+        'dark-inverse-surface': '#EBE0DC',
+        'dark-inverse-on-surface': '#352F2C',
+        'dark-inverse-primary': '#805437',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Kantumruy Pro"', 'sans-serif'],
+        'body': ['"Kantumruy Pro"', 'sans-serif'],
+        'label': ['"Kantumruy Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;family=Kantumruy+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <main class="min-h-[1024px] bg-light-surface flex items-center justify-center p-8" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <section class="w-full max-w-md rounded-2xl bg-light-surface-container-lowest border border-light-outline-variant/60 p-10 shadow-sm flex flex-col items-center text-center gap-5">
+
+      <!-- Empty Coffee Cup with Question Mark Illustration -->
+      <div class="w-36 h-36 rounded-full bg-light-surface-container flex items-center justify-center">
+        <svg width="104" height="104" viewBox="0 0 104 104" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <ellipse cx="48" cy="78" rx="28" ry="5" fill="#E2D8D3"></ellipse>
+          <path d="M26 42H68V60C68 69.9411 59.9411 78 50 78H44C34.0589 78 26 69.9411 26 60V42Z" fill="#FFFFFF" stroke="#502C12" stroke-width="2.5" stroke-linejoin="round"></path>
+          <path d="M68 47H73C77.4183 47 81 50.5817 81 55C81 59.4183 77.4183 63 73 63H68" stroke="#502C12" stroke-width="2.5" stroke-linecap="round"></path>
+          <ellipse cx="47" cy="42" rx="21" ry="4.5" fill="#F6ECE7" stroke="#502C12" stroke-width="2"></ellipse>
+          <circle cx="47" cy="24" r="11" fill="#FDDCCA" stroke="#502C12" stroke-width="2"></circle>
+          <path d="M44.5 21.5C44.5 19.9 45.7 18.8 47.2 18.8C48.7 18.8 49.8 19.8 49.8 21.2C49.8 22.3 49 22.9 48.1 23.5C47.4 24 47 24.5 47 25.4V26" stroke="#502C12" stroke-width="2" stroke-linecap="round"></path>
+          <circle cx="47" cy="28.8" r="1.2" fill="#502C12"></circle>
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <h1 class="font-title text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg">
+          រកមិនឃើញហាងនេះទេ
+        </h1>
+        <p class="font-body text-body-md text-light-on-surface-variant text-pretty" data-design-text-token="body-md">
+          សូមពិនិត្យអាសយដ្ឋានម្តងទៀត
+        </p>
+      </div>
+
+    </section>
+  </main>
+
+
+
+</body></html>

@@ -1,0 +1,8 @@
+target/
+uploads/
+*.log
+.idea/
+*.iml
+
+# local secrets (keep .env.example)
+.env

@@ -1,0 +1,100 @@
+package com.morningbean.admin.controller;
+
+import com.morningbean.admin.dto.AdminDtos;
+import com.morningbean.admin.service.AdminService;
+import com.morningbean.auth.service.AdminAuthService;
+import com.morningbean.auth.dto.AuthDtos;
+import com.morningbean.security.CurrentUser;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@Tag(name = "6. Admin", description = "Platform administration. Needs an **admin** token.")
+@RequestMapping("/api/admin")
+public class AdminController {
+    private final AdminService admin;
+    private final AdminAuthService adminAuth;
+
+    public AdminController(AdminService admin, AdminAuthService adminAuth) {
+        this.admin = admin;
+        this.adminAuth = adminAuth;
+    }
+
+    @Operation(summary = "Get my admin profile")
+    @GetMapping("/me")
+    public AuthDtos.AdminUser me() {
+        return adminAuth.me(CurrentUser.adminId());
+    }
+
+    @Operation(summary = "Change admin password",
+            description = "At least 10 characters. Logs out every other device and returns a new token for this one.")
+    @PutMapping("/me/password")
+    public AuthDtos.TokenResponse changePassword(@Valid @RequestBody AuthDtos.ChangePasswordRequest req) {
+        return adminAuth.changePassword(CurrentUser.adminId(), req);
+    }
+
+    @Operation(summary = "Log out on all devices", description = "Every token of this admin stops working, including this one.")
+    @PostMapping("/me/logout-all")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void logoutAll() {
+        adminAuth.logoutAll(CurrentUser.adminId());
+    }
+
+    @Operation(summary = "List shops", description = "Filters: `status` (FREE/PAID/CLOSED), `q`. Paged with `page` and `size`. Includes totals per status.")
+    @GetMapping("/shops")
+    public AdminDtos.AdminShopPage shops(@RequestParam(required = false) @jakarta.validation.constraints.Size(max = 100) String status,
+                                         @RequestParam(required = false) @jakarta.validation.constraints.Size(max = 100) String q,
+                                         @RequestParam(defaultValue = "0") int page,
+                                         @RequestParam(defaultValue = "20") int size) {
+        return admin.shops(status, q, page, size);
+    }
+
+    @Operation(summary = "Get one shop", description = "Includes product and order counts.")
+    @GetMapping("/shops/{id:\\d+}")
+    public AdminDtos.AdminShopDetail shop(@PathVariable long id) {
+        return admin.shop(id);
+    }
+
+    @Operation(summary = "Close a shop", description = "The menu stops working; data is kept. Logged in the activity log.")
+    @PostMapping("/shops/{id:\\d+}/close")
+    public AdminDtos.AdminShop close(@PathVariable long id) {
+        return admin.close(CurrentUser.adminId(), id);
+    }
+
+    @Operation(summary = "Reopen a shop", description = "Back to PAID or FREE, depending on the expiry date. Returns 400 if it has expired.")
+    @PostMapping("/shops/{id:\\d+}/reopen")
+    public AdminDtos.AdminShop reopen(@PathVariable long id) {
+        return admin.reopen(CurrentUser.adminId(), id);
+    }
+
+    @Operation(summary = "List subscription payments", description = "Filter: `status` (PENDING/VERIFIED/REJECTED). Includes this month's revenue and the pending count.")
+    @GetMapping("/payments")
+    public AdminDtos.AdminPaymentPage payments(@RequestParam(required = false) @jakarta.validation.constraints.Size(max = 100) String status,
+                                               @RequestParam(defaultValue = "0") int page,
+                                               @RequestParam(defaultValue = "20") int size) {
+        return admin.payments(status, page, size);
+    }
+
+    @Operation(summary = "Approve a payment", description = "Extends the shop's expiry by the paid months and sets the shop to PAID.")
+    @PostMapping("/payments/{id:\\d+}/approve")
+    public AdminDtos.AdminPayment approve(@PathVariable long id) {
+        return admin.approve(CurrentUser.adminId(), id);
+    }
+
+    @Operation(summary = "Reject a payment", description = "Body: `{ \"reason\": \"...\" }`.")
+    @PostMapping("/payments/{id:\\d+}/reject")
+    public AdminDtos.AdminPayment reject(@PathVariable long id,
+                                         @Valid @RequestBody(required = false) AdminDtos.RejectRequest req) {
+        return admin.reject(CurrentUser.adminId(), id, req == null ? null : req.reason());
+    }
+}

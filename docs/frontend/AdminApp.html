@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin site – Morning Bean Frontend</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <h1>☕ Morning Bean Web</h1>
+  <div class="sub">Frontend guide · Next.js</div>
+  <div class="group">Start here</div>
+  <a href="index.html#overview">Overview</a>
+  <a href="index.html#structure">Folder structure</a>
+  <a href="index.html#run">How to run</a>
+  <a href="index.html#flow">How a page talks to the API</a>
+  <a href="index.html#storage">Browser storage</a>
+  <a href="index.html#patterns">Common patterns</a>
+  <a href="Diagrams.html">Diagrams</a>
+  <div class="group">Apps &amp; package</div>
+  <a href="ClientApp.html">1. Customer site (client)</a>
+  <a href="ShopApp.html">2. Shop-owner site (shop)</a>
+  <a href="AdminApp.html" class="active">3. Admin site (admin)</a>
+  <a href="UiPackage.html">4. Shared package (@mb/ui)</a>
+  <div class="group">Other guides</div>
+  <a href="../controllers/index.html">Backend controllers guide →</a>
+</nav>
+
+<main>
+
+<div class="crumb"><a href="index.html">Frontend guide</a> / Admin site</div>
+<section id="admin">
+  <h2>3. Admin site <span class="pill folder">apps/admin</span> <span class="pill admin">ADMIN token</span></h2>
+  <p class="meta">Package <code>@mb/admin</code> · <code>http://localhost:3002</code> · Backend: <a href="../controllers/AuthController.html">AuthController</a> (login), <a href="../controllers/AdminController.html">AdminController</a></p>
+  <p>For the platform owner: see every shop, close or reopen a shop, and approve or reject the $1/month subscription payments that shops send.</p>
+
+  <h3>Pages (routes)</h3>
+  <table>
+<tr><th>URL</th><th>File</th><th>What the page does</th><th>API calls</th></tr>
+<tr><td class="path">/</td><td><code>app/<wbr>page.tsx</code></td><td>Redirects to <code>/shops</code> if a token is saved, otherwise to <code>/login</code>.</td><td class="api"><span class="meta">none</span></td></tr>
+<tr><td class="path">/login</td><td><code>app/<wbr>login/<wbr>page.tsx</code></td><td>Email + password + 6-digit 2FA code (the code is only needed when 2FA is on).</td><td class="api"><div><span class="m POST">POST</span> <code>/auth/admin/login</code></div></td></tr>
+<tr><td class="path">/shops</td><td><code>app/<wbr>(app)/<wbr>shops/<wbr>page.tsx</code></td><td>Stat cards (all, free, paid, closed), filter tabs, search, paged table. Row menu: view details (modal with product and order counts), close shop, reopen shop.</td><td class="api"><div><span class="m GET">GET</span> <code>/admin/shops?status&amp;q&amp;page</code></div><div><span class="m GET">GET</span> <code>/admin/shops/{id}</code></div><div><span class="m POST">POST</span> <code>/admin/shops/{id}/close</code></div><div><span class="m POST">POST</span> <code>/admin/shops/{id}/reopen</code></div></td></tr>
+<tr><td class="path">/payments</td><td><code>app/<wbr>(app)/<wbr>payments/<wbr>page.tsx</code></td><td>Subscription payments with Pending / Verified / Rejected tabs, this month's revenue and the pending count. Approve, or reject with a reason (modal).</td><td class="api"><div><span class="m GET">GET</span> <code>/admin/payments?status</code></div><div><span class="m POST">POST</span> <code>/admin/payments/{id}/approve</code></div><div><span class="m POST">POST</span> <code>/admin/payments/{id}/reject</code></div></td></tr>
+</table>
+
+  <h3>Related files</h3>
+  <table>
+<tr><th>File</th><th>Type</th><th>Role</th></tr>
+<tr><td><code>app/<wbr>(app)/<wbr>layout.tsx</code></td><td class="kind">Layout</td><td>Wraps logged-in pages in <code>AdminAuthProvider</code>. Sidebar: All shops, Payments, admin name, logout. Mobile drawer.</td></tr>
+<tr><td><code>lib/<wbr>auth.tsx</code></td><td class="kind">Context</td><td><code>adminToken</code> (localStorage <code>mb_admin_token</code>), <code>loginAdmin(email, password, code)</code>, <code>AdminAuthProvider</code> (checks the token, loads <code>GET /admin/me</code>, sends you to /login on 401), <code>useAdmin()</code> (gives <code>api()</code>, <code>admin</code>, <code>logout</code>).</td></tr>
+<tr><td><code>components/<wbr>ui.tsx</code></td><td class="kind">Component</td><td><code>StatCard</code>, <code>PlanBadge</code> (FREE/PAID/CLOSED), <code>PaymentBadge</code> (PENDING/VERIFIED/REJECTED), <code>FilterTabs</code>, <code>Pagination</code>, <code>Modal</code>, <code>EmptyRow</code>, <code>inputClass</code>.</td></tr>
+<tr><td><code>app/<wbr>login/<wbr>page.tsx</code></td><td class="kind">Page</td><td>Checks the code is 6 digits before sending; shows the Khmer error from the server.</td></tr>
+</table>
+
+  <h3>How it works</h3>
+  <ul>
+    <li><b>Approve payment:</b> the backend extends the shop's expiry by the paid months and sets it to PAID. The table refreshes, so the new status shows at once.</li>
+    <li><b>Reject:</b> a modal asks for a reason, which the shop owner then sees on their Subscription page.</li>
+    <li><b>Close shop:</b> the shop's customer menu shows "closed" and orders are refused (423). Reopen sets it back to PAID or FREE based on the expiry date.</li>
+    <li>Every admin action is saved in the backend activity log.</li>
+  </ul>
+</section>
+<div class="pager"><a href="ShopApp.html"><small>← Previous</small>2. Shop-owner site (shop)</a><a class="next" href="UiPackage.html"><small>Next →</small>4. Shared package (@mb/ui)</a></div>
+
+</main>
+</div>
+</body>
+</html>

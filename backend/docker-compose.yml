@@ -1,0 +1,136 @@
+# Morning Bean — backend stack (PostgreSQL + Spring Boot API + nightly DB backup)
+#
+# Run these from the backend/ folder (where this file and .env are):
+#   docker compose up -d --build     build the API image and start both services
+#   docker compose logs -f backend   follow the API logs
+#   docker compose down              stop (data is kept in the volumes)
+#   docker compose down -v           stop and DELETE the database + uploads
+#
+# Settings come from backend/.env (copy .env.example to .env and change the values).
+#
+# Backups: the db-backup service writes a compressed pg_dump every night to the
+# morning_bean_backups volume and keeps 14 days. Restore one with:
+#   docker compose exec -T postgres sh -c 'gunzip -c /backups/<file>.sql.gz | psql -U "$POSTGRES_USER" -d morning_bean'
+# Copy backups off the server too (another disk, cloud storage); a volume dies with the machine.
+
+# Container logs are rotated (5 x 10 MB per service) so they can't fill the disk.
+# Fixed project name, so containers/volumes keep the same names whichever folder you run from.
+name: morning-bean
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    container_name: morning-bean-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: morning_bean
+      POSTGRES_USER: ${DB_USER:-morningbean}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-morningbean}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+      TZ: Asia/Phnom_Penh
+    ports:
+      # Only reachable from this machine (psql / admin tools). The API talks to it over the
+      # internal Docker network. Never publish the database to the internet.
+      - "127.0.0.1:${DB_PORT:-5432}:5432"
+    logging: *logging
+    volumes:
+      # PostgreSQL 18+ images keep data under /var/lib/postgresql/18/docker, so mount the parent folder
+      - morning_bean_pgdata:/var/lib/postgresql
+      - morning_bean_backups:/backups:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-morningbean} -d morning_bean"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: .
+    image: morning-bean-api:latest
+    container_name: morning-bean-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/morning_bean
+      DB_USER: ${DB_USER:-morningbean}
+      DB_PASSWORD: ${DB_PASSWORD:-morningbean}
+      # Dev default only — set a long random JWT_SECRET in .env for anything real
+      JWT_SECRET: ${JWT_SECRET:-dev-only-morning-bean-jwt-secret-change-me-0123456789}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:3001,http://localhost:3002}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      CLIENT_BASE_URL: ${CLIENT_BASE_URL:-http://localhost:3000}
+      # Encrypts shop bot tokens; set once in .env and never change it (empty = uses JWT_SECRET)
+      APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
+      # Optional platform fallback bot — each shop connects its own bot in Settings
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-MorningBeanBot}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-dev-webhook-secret}
+      # Where shops pay the monthly fee: your Bakong account (name@bank), or a full KHQR text
+      PLATFORM_BAKONG_ACCOUNT: ${PLATFORM_BAKONG_ACCOUNT:-morningbean@devb}
+      PLATFORM_MERCHANT_NAME: ${PLATFORM_MERCHANT_NAME:-MORNING BEAN}
+      PLATFORM_CITY: ${PLATFORM_CITY:-PHNOM PENH}
+      PLATFORM_KHQR_PAYLOAD: ${PLATFORM_KHQR_PAYLOAD:-}
+      APP_ENV: ${APP_ENV:-dev}
+      APP_RATE_LIMIT_ENABLED: ${APP_RATE_LIMIT_ENABLED:-true}
+      FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
+      SEED_ENABLED: ${SEED_ENABLED:-true}
+      SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+      JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError}
+    ports:
+      - "${API_PORT:-8080}:8080"
+    logging: *logging
+    # give in-flight requests time to finish on "docker compose stop" (server.shutdown=graceful)
+    stop_grace_period: 30s
+    volumes:
+      - morning_bean_uploads:/app/uploads
+
+  # Nightly database backup (pg_dump + gzip); keeps BACKUP_KEEP_DAYS days.
+  db-backup:
+    image: postgres:18-alpine
+    container_name: morning-bean-db-backup
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGDATABASE: morning_bean
+      PGUSER: ${DB_USER:-morningbean}
+      PGPASSWORD: ${DB_PASSWORD:-morningbean}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_HOUR: ${BACKUP_HOUR:-03}
+      TZ: Asia/Phnom_Penh
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        backup() {
+          f="/backups/morning_bean_$$(date +%Y%m%d_%H%M%S).sql.gz"
+          if pg_dump --no-owner --no-privileges | gzip > "$$f.part"; then
+            mv "$$f.part" "$$f" && echo "backup ok: $$f"
+          else
+            echo "BACKUP FAILED" >&2
+          fi
+          find /backups -name '*.part' -delete
+          find /backups -name 'morning_bean_*.sql.gz' -mtime +"$$BACKUP_KEEP_DAYS" -delete
+        }
+        backup   # one at start-up, so a fresh install has a backup right away
+        while true; do
+          sleep 3600
+          [ "$$(date +%H)" = "$$BACKUP_HOUR" ] && backup
+        done
+    logging: *logging
+    volumes:
+      - morning_bean_backups:/backups
+
+volumes:
+  morning_bean_pgdata:
+  morning_bean_uploads:
+  morning_bean_backups:

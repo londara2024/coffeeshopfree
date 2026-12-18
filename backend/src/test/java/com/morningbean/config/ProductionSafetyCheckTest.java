@@ -1,0 +1,52 @@
+package com.morningbean.config;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.Duration;
+import java.util.List;
+import org.junit.jupiter.api.Test;
+
+class ProductionSafetyCheckTest {
+
+    private static AppProperties props(String secret, boolean seed, String encKey, List<String> cors, String env) {
+        return props(secret, seed, encKey, cors, env, "morningbean@devb");
+    }
+
+    private static AppProperties props(String secret, boolean seed, String encKey, List<String> cors, String env, String bakong) {
+        return new AppProperties(
+                new AppProperties.Jwt(secret, Duration.ofDays(7), Duration.ofHours(12), Duration.ofMinutes(15)),
+                new AppProperties.Cors(cors), "https://api.example.com", "https://menu.example.com", "./uploads",
+                new AppProperties.Telegram("", "Bot", "dev-webhook-secret", "https://api.telegram.org"),
+                encKey, new AppProperties.Platform("", bakong, "MORNING BEAN", "PHNOM PENH"), new AppProperties.Seed(seed), env,
+                new AppProperties.Security(true));
+    }
+
+    @Test
+    void devDefaultsAreAllReported() {
+        AppProperties p = props(ProductionSafetyCheck.DEV_JWT_SECRET, true, "", List.of("http://localhost:3000"), "production");
+        List<String> problems = ProductionSafetyCheck.problems(p, true, "morningbean");
+        assertThat(problems).hasSize(7); // jwt, seed, encryption key, swagger, cors, db password, demo bakong
+        assertThat(p.isProduction()).isTrue();
+    }
+
+    @Test
+    void properProductionSettingsPass() {
+        AppProperties p = props("x".repeat(48), false, "y".repeat(40), List.of("https://shop.example.com"), "production",
+                "morningbean@aclb");
+        assertThat(ProductionSafetyCheck.problems(p, false, "a-long-random-db-password")).isEmpty();
+    }
+
+    @Test
+    void missingOrBrokenKhqrIsReported() {
+        AppProperties none = props("x".repeat(48), false, "y".repeat(40), List.of("https://shop.example.com"), "production", "");
+        assertThat(ProductionSafetyCheck.problems(none, false, "a-long-random-db-password"))
+                .singleElement().asString().contains("KHQR");
+    }
+
+    @Test
+    void devEnvOnlyWarns() {
+        AppProperties p = props(ProductionSafetyCheck.DEV_JWT_SECRET, true, "", List.of("http://localhost:3000"), "dev");
+        assertThat(p.isProduction()).isFalse();
+        new ProductionSafetyCheck(p, new org.springframework.mock.env.MockEnvironment()).check(); // no exception
+    }
+}

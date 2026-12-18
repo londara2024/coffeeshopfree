@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShopMenuController – Morning Bean API</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <h1>☕ Morning Bean API</h1>
+  <div class="sub">Controllers guide · Spring Boot</div>
+  <div class="group">Start here</div>
+  <a href="index.html#overview">Overview</a>
+  <a href="index.html#structure">Folder structure</a>
+  <a href="index.html#flow">How a request works</a>
+  <a href="index.html#shared">Shared code</a>
+  <div class="group">Controllers</div>
+  <a href="PublicController.html">1. PublicController</a>
+  <a href="AuthController.html">2. AuthController</a>
+  <a href="ShopController.html">3. ShopController</a>
+  <a href="ShopMenuController.html" class="active">4. ShopMenuController</a>
+  <a href="ShopOrderController.html">5. ShopOrderController</a>
+  <a href="AdminController.html">6. AdminController</a>
+  <a href="TelegramWebhookController.html">7. TelegramWebhookController</a>
+  <div class="group">Reference</div>
+  <a href="index.html#errors">Errors</a>
+  <a href="index.html#enums">Enums</a>
+  <a href="index.html#tables">Who uses which table</a>
+  <a href="Diagrams.html">Diagrams</a>
+  <div class="group">Other guides</div>
+  <a href="../frontend/index.html">Frontend guide →</a>
+</nav>
+
+<main>
+<div class="crumb"><a href="index.html">Controllers guide</a> / ShopMenuController</div>
+<section id="shopmenu">
+  <h2>4. ShopMenuController <span class="pill folder">shopmenu/</span> <span class="pill shop">SHOP token</span></h2>
+  <p class="meta">Base path <code>/api/shop</code> (<code>/categories</code>, <code>/products</code>) · Used by the <b>shop-owner website</b> menu pages.</p>
+  <p>The shop owner builds the menu: categories (e.g. Coffee, Tea) and products with sizes S/M/L (or a single price), USD + KHR prices, add-ons, sugar option, photo, visibility and out-of-stock.</p>
+
+  <!-- LOGIC-JUMP:START --><p class="note">Want the details? <a href="#logic">Deep logic ↓</a> has 5 diagrams that walk through every check this controller makes.</p><!-- LOGIC-JUMP:END -->
+  <h3>Endpoints</h3>
+  <table>
+    <tr><th>Method</th><th>Path</th><th>What it does</th><th>Response</th></tr>
+    <tr><td><span class="m GET">GET</span></td><td class="path">/categories</td><td>List categories in order, with product counts.</td><td><code>ShopCategory[]</code></td></tr>
+    <tr><td><span class="m POST">POST</span></td><td class="path">/categories</td><td>Create a category (409 if the name already exists).</td><td>201 <code>ShopCategory</code></td></tr>
+    <tr><td><span class="m PUT">PUT</span></td><td class="path">/categories/order</td><td>Reorder: send all ids in the new order.</td><td>204</td></tr>
+    <tr><td><span class="m PUT">PUT</span></td><td class="path">/categories/{id}</td><td>Rename a category.</td><td><code>ShopCategory</code></td></tr>
+    <tr><td><span class="m DELETE">DELETE</span></td><td class="path">/categories/{id}</td><td>Delete a category; its products are kept with no category.</td><td>204</td></tr>
+    <tr><td><span class="m GET">GET</span></td><td class="path">/products?categoryId=&amp;q=</td><td>List my products.</td><td><code>ShopProduct[]</code></td></tr>
+    <tr><td><span class="m GET">GET</span></td><td class="path">/products/{id}</td><td>One product.</td><td><code>ShopProduct</code></td></tr>
+    <tr><td><span class="m POST">POST</span></td><td class="path">/products</td><td>Create a product with sizes and add-ons.</td><td>201 <code>ShopProduct</code></td></tr>
+    <tr><td><span class="m PUT">PUT</span></td><td class="path">/products/{id}</td><td>Full update (sizes and add-ons are replaced).</td><td><code>ShopProduct</code></td></tr>
+    <tr><td><span class="m PATCH">PATCH</span></td><td class="path">/products/{id}</td><td>Quick toggle: <code>visible</code> and/or <code>outOfStock</code>.</td><td><code>ShopProduct</code></td></tr>
+    <tr><td><span class="m DELETE">DELETE</span></td><td class="path">/products/{id}</td><td>Soft delete (old orders keep their copy).</td><td>204</td></tr>
+  </table>
+
+  <h3>Related files</h3>
+  <table>
+    <tr><th>File</th><th>Type</th><th>Role</th></tr>
+    <tr><td><code>shopmenu/controller/ShopMenuController.java</code></td><td class="kind">Controller</td><td>HTTP endpoints above.</td></tr>
+    <tr><td><code>shopmenu/service/CategoryService.java</code></td><td class="kind">Service</td><td><code>list</code>, <code>create</code>, <code>rename</code>, <code>delete</code>, <code>reorder</code>.</td></tr>
+    <tr><td><code>shopmenu/service/ProductService.java</code></td><td class="kind">Service</td><td><code>list</code>, <code>get</code>, <code>create</code>, <code>update</code>, <code>patch</code>, <code>delete</code>.</td></tr>
+    <tr><td><code>shopmenu/dto/MenuDtos.java</code></td><td class="kind">DTO</td><td><code>CategoryRequest</code>, <code>ShopCategory</code>, <code>ReorderRequest</code>, <code>ProductRequest</code>, <code>ProductPatchRequest</code>, <code>ShopProduct</code>, <code>ProductSizeDto</code>, <code>ProductAddonDto</code>, <code>AddonRequest</code> (plus the public menu DTOs).</td></tr>
+    <tr><td><code>CategoryRepository</code>, <code>ProductRepository</code></td><td class="kind">Repository</td><td>Always filtered by the token's shop id.</td></tr>
+    <tr><td>Tables: <code>categories</code>, <code>products</code>, <code>product_sizes</code>, <code>product_addons</code></td><td class="kind">Database</td><td></td></tr>
+  </table>
+
+  <h3>Rules</h3>
+  <ul>
+    <li>1–4 sizes per product, no duplicate size, at most one default size. Prices must be valid.</li>
+    <li>Add-on names can't repeat within a product.</li>
+    <li>The category must belong to the same shop.</li>
+    <li>Deleting a product only sets <code>deletedAt</code>, so order history stays correct.</li>
+  </ul>
+</section>
+<!-- LOGIC:START -->
+<section id="logic">
+<h2>Deep logic <span class="pill folder">flowcharts · sequences · states</span></h2>
+<p class="meta">Every check the code makes, in the order it makes them. Read a flowchart top to bottom: the middle column is the happy path, boxes on the right are where the request stops, notes on the left explain <i>why</i>.</p>
+<div class="legend"><span><i style="background:#6b3e1e;border-color:#6b3e1e"></i>request comes in</span><span><i style="background:#e5eefa;border-color:#1d5fa8"></i>security check</span><span><i style="background:#ffffff;border-color:#b9a48f"></i>work step</span><span><i style="background:#fff4e0;border-color:#c8792f"></i>decision</span><span><i style="background:#e3f3ea;border-color:#1f7a4d"></i>database / success</span><span><i style="background:#f1eafa;border-color:#6b3fa0"></i>Telegram (outside service)</span><span><i style="background:#fbe9e7;border-color:#b3261e"></i>error answer</span></div>
+<ol class="toc"><li><a href="#menu-model">What a product looks like</a></li><li><a href="#menu-cat">Categories – create, rename, delete</a></li><li><a href="#menu-reorder">PUT /categories/order – drag-and-drop order</a></li><li><a href="#menu-prod">POST / PUT /products – create and update a product</a></li><li><a href="#menu-patch">PATCH and DELETE /products/{id}</a></li></ol>
+</section>
+<section id="menu-model" class="logic">
+<h3 class="logic-title">What a product looks like</h3>
+<p>A product has 1–4 sizes (S, M, L or ONE) (each with its own USD and KHR price) and 0 or more add-ons. Orders copy these prices, so editing a product never changes old orders.</p>
+<div class="diagram"><svg viewBox="0 0 860 250" role="img" aria-label="Diagram: product model" style="min-width:640px;max-width:860px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="menu-model-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker></defs><path d="M292.0,125.0 Q265.0,125.0 198.0,125.0" fill="none" stroke="#8a7a6a" stroke-width="1.6" marker-end="url(#menu-model-a-8a7a6a)"/>
+<rect x="218.8" y="103.5" width="72.4" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="255.0" y="115.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">categoryId</text>
+<path d="M548.0,98.2 Q575.0,92.5 622.0,82.6" fill="none" stroke="#8a7a6a" stroke-width="1.6" marker-end="url(#menu-model-a-8a7a6a)"/>
+<rect x="559.9" y="84.0" width="40.2" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="580.0" y="95.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">1 … 4</text>
+<path d="M548.0,151.8 Q575.0,157.5 622.0,167.4" fill="none" stroke="#8a7a6a" stroke-width="1.6" marker-end="url(#menu-model-a-8a7a6a)"/>
+<rect x="559.9" y="151.0" width="40.2" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="580.0" y="162.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">0 … n</text>
+<rect x="25.0" y="92.5" width="170.0" height="65.0" rx="9.0" fill="#f6f2ec" stroke="#a89886" stroke-width="1.5"/>
+<text x="110.0" y="114.5" font-size="13" font-weight="700" text-anchor="middle" fill="#4b3f35" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Category</text>
+<text x="110.0" y="130.5" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">name unique per shop ·</text>
+<text x="110.0" y="145.5" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">sortOrder</text>
+<rect x="295.0" y="85.0" width="250.0" height="80.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="420.0" y="107.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Product</text>
+<text x="420.0" y="123.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">name, description, image,</text>
+<text x="420.0" y="138.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">hasSugarLevel, visible, outOfStock,</text>
+<text x="420.0" y="153.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">deletedAt</text>
+<rect x="625.0" y="27.5" width="210.0" height="65.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="730.0" y="49.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ProductSize</text>
+<text x="730.0" y="65.5" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">S / M / L / ONE · priceUsd ·</text>
+<text x="730.0" y="80.5" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">priceKhr · one is default</text>
+<rect x="625.0" y="157.5" width="210.0" height="65.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="730.0" y="179.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ProductAddon</text>
+<text x="730.0" y="195.5" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">name unique per product ·</text>
+<text x="730.0" y="210.5" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">priceUsd · priceKhr</text></svg></div>
+</section>
+<section id="menu-cat" class="logic">
+<h3 class="logic-title">Categories – create, rename, delete</h3>
+<p>Every query includes <code>shopId</code> from the token, so a category id from another shop is simply 'not found'.</p>
+<div class="diagram"><svg viewBox="0 0 864 429" role="img" aria-label="Flowchart: create a category" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="menu-cat-create-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="menu-cat-create-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="50.0" rx="25.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="38.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /api/shop/categories</text>
+<text x="364.0" y="54.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#f3e8dc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">name</text>
+<polygon points="230.0,104.0 498.0,104.0 514.0,136.5 498.0,169.0 230.0,169.0 214.0,136.5" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="126.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Name unique in this shop?</text>
+<text x="364.0" y="142.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">(PUT /{id}: unique among the OTHER</text>
+<text x="364.0" y="157.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">categories)</text>
+<rect x="594.0" y="111.5" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="133.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">409 CONFLICT</text>
+<text x="722.0" y="149.5" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">name: CATEGORY_EXISTS</text>
+<line x1="514.0" y1="136.5" x2="592.0" y2="136.5" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-cat-create-a-b3261e)"/>
+<rect x="543.6" y="118.0" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="129.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<rect x="214.0" y="207.0" width="300.0" height="50.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="229.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">sortOrder = current max + 1</text>
+<text x="364.0" y="245.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">new category goes to the end</text>
+<rect x="214.0" y="295.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="319.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">INSERT</text>
+<rect x="214.0" y="373.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="397.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">201 ShopCategory (productCount 0)</text>
+<line x1="364.0" y1="66.0" x2="364.0" y2="102.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-cat-create-a-8a7a6a)"/>
+<line x1="364.0" y1="169.0" x2="364.0" y2="205.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-cat-create-a-8a7a6a)"/>
+<rect x="368.0" y="179.5" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="191.0" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="257.0" x2="364.0" y2="293.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-cat-create-a-8a7a6a)"/>
+<line x1="364.0" y1="335.0" x2="364.0" y2="371.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-cat-create-a-8a7a6a)"/></svg></div><div class="diagram"><svg viewBox="0 0 864 421" role="img" aria-label="Flowchart: delete a category" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="menu-cat-delete-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="menu-cat-delete-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="40.0" rx="20.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="40.5" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">DELETE /api/shop/categories/{id}</text>
+<polygon points="230.0,99.0 498.0,99.0 514.0,119.0 498.0,139.0 230.0,139.0 214.0,119.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="123.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Category belongs to this shop?</text>
+<rect x="594.0" y="94.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="116.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">404 NOT_FOUND</text>
+<text x="722.0" y="132.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">CATEGORY_NOT_FOUND</text>
+<line x1="514.0" y1="119.0" x2="592.0" y2="119.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-cat-delete-a-b3261e)"/>
+<rect x="543.6" y="100.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="112.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<rect x="214.0" y="182.0" width="300.0" height="67.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="204.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">UPDATE products SET category_id =</text>
+<text x="364.0" y="221.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">NULL</text>
+<text x="364.0" y="237.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">only this shop&#x27;s products</text>
+<rect x="14" y="194.5" width="172" height="42.0" rx="6" fill="#fbf8f3" stroke="#d9cfc2" stroke-dasharray="4 3"/>
+<text x="23.0" y="212.5" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">products are NOT deleted –</text>
+<text x="23.0" y="226.5" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">they become &#x27;no category&#x27;</text>
+<line x1="186" y1="215.5" x2="214" y2="215.5" stroke="#d9cfc2" stroke-dasharray="3 3"/>
+<rect x="214.0" y="287.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="311.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">DELETE the category</text>
+<rect x="214.0" y="365.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="389.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">204 No Content</text>
+<line x1="364.0" y1="56.0" x2="364.0" y2="97.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-cat-delete-a-8a7a6a)"/>
+<line x1="364.0" y1="139.0" x2="364.0" y2="180.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-cat-delete-a-8a7a6a)"/>
+<rect x="368.0" y="152.0" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="163.5" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="249.0" x2="364.0" y2="285.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-cat-delete-a-8a7a6a)"/>
+<line x1="364.0" y1="327.0" x2="364.0" y2="363.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-cat-delete-a-8a7a6a)"/></svg></div>
+</section>
+<section id="menu-reorder" class="logic">
+<h3 class="logic-title">PUT /categories/order – drag-and-drop order</h3>
+<div class="diagram"><svg viewBox="0 0 864 514" role="img" aria-label="Flowchart: reorder categories" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="menu-reorder-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="menu-reorder-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="50.0" rx="25.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="38.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PUT /api/shop/categories/order</text>
+<text x="364.0" y="54.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#f3e8dc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ids: [5, 2, 9]</text>
+<rect x="214.0" y="104.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="128.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Load ALL this shop&#x27;s categories</text>
+<polygon points="230.0,187.0 498.0,187.0 514.0,207.0 498.0,227.0 230.0,227.0 214.0,207.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="211.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Every id is ours and none repeats?</text>
+<rect x="594.0" y="182.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="204.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">400 VALIDATION</text>
+<text x="722.0" y="220.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ids: INVALID_VALUE</text>
+<line x1="514.0" y1="207.0" x2="592.0" y2="207.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-reorder-a-b3261e)"/>
+<rect x="543.6" y="188.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="200.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<rect x="214.0" y="270.0" width="300.0" height="52.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="292.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Listed ids get sortOrder 1, 2, 3 … in</text>
+<text x="364.0" y="309.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">the given order</text>
+<rect x="214.0" y="360.0" width="300.0" height="50.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="382.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Categories NOT listed follow after</text>
+<text x="364.0" y="398.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">keeping their old relative order</text>
+<rect x="214.0" y="448.0" width="300.0" height="50.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="470.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">204 No Content</text>
+<text x="364.0" y="486.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">saved on commit (dirty checking)</text>
+<line x1="364.0" y1="66.0" x2="364.0" y2="102.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-reorder-a-8a7a6a)"/>
+<line x1="364.0" y1="144.0" x2="364.0" y2="185.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-reorder-a-8a7a6a)"/>
+<line x1="364.0" y1="227.0" x2="364.0" y2="268.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-reorder-a-8a7a6a)"/>
+<rect x="368.0" y="240.0" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="251.5" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="322.0" x2="364.0" y2="358.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-reorder-a-8a7a6a)"/>
+<line x1="364.0" y1="410.0" x2="364.0" y2="446.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-reorder-a-8a7a6a)"/></svg></div>
+</section>
+<section id="menu-prod" class="logic">
+<h3 class="logic-title">POST / PUT /products – create and update a product</h3>
+<p>Create and update share the same validation and the same <code>apply()</code> step.</p>
+<div class="diagram"><svg viewBox="0 0 864 1014" role="img" aria-label="Flowchart: save a product" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="menu-prod-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="menu-prod-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="67.0" rx="33.5" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="38.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /products  or  PUT</text>
+<text x="364.0" y="55.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/products/{id}</text>
+<text x="364.0" y="71.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#f3e8dc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ProductRequest</text>
+<polygon points="230.0,121.0 498.0,121.0 514.0,153.5 498.0,186.0 230.0,186.0 214.0,153.5" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="143.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">@Valid body?</text>
+<text x="364.0" y="159.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">name 1–150 · 1–4 sizes · prices</text>
+<text x="364.0" y="174.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">0–99,999.99 · ≤ 30 add-ons</text>
+<rect x="594.0" y="133.5" width="256.0" height="40.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="158.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">400 VALIDATION</text>
+<line x1="514.0" y1="153.5" x2="592.0" y2="153.5" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-prod-a-b3261e)"/>
+<rect x="543.6" y="135.0" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="146.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<polygon points="230.0,224.0 498.0,224.0 514.0,250.0 498.0,276.0 230.0,276.0 214.0,250.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="246.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PUT: product is ours and not</text>
+<text x="364.0" y="263.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">deleted?</text>
+<rect x="594.0" y="225.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="247.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">404 NOT_FOUND</text>
+<text x="722.0" y="263.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PRODUCT_NOT_FOUND</text>
+<line x1="514.0" y1="250.0" x2="592.0" y2="250.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-prod-a-b3261e)"/>
+<rect x="543.6" y="231.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="243.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<polygon points="230.0,314.0 498.0,314.0 514.0,340.0 498.0,366.0 230.0,366.0 214.0,340.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="336.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">categoryId (if sent) belongs to</text>
+<text x="364.0" y="353.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">this shop?</text>
+<rect x="594.0" y="315.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="337.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">400 VALIDATION</text>
+<text x="722.0" y="353.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">categoryId: CATEGORY_NOT_FOUND</text>
+<line x1="514.0" y1="340.0" x2="592.0" y2="340.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-prod-a-b3261e)"/>
+<rect x="543.6" y="321.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="333.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<polygon points="230.0,409.0 498.0,409.0 514.0,429.0 498.0,449.0 230.0,449.0 214.0,429.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="433.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">No size listed twice?</text>
+<rect x="594.0" y="404.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="426.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">400 VALIDATION</text>
+<text x="722.0" y="442.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">sizes: SIZES_DUPLICATE</text>
+<line x1="514.0" y1="429.0" x2="592.0" y2="429.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-prod-a-b3261e)"/>
+<rect x="543.6" y="410.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="422.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<polygon points="230.0,497.0 498.0,497.0 514.0,517.0 498.0,537.0 230.0,537.0 214.0,517.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="521.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">At most one default size?</text>
+<rect x="594.0" y="492.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="514.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">400 VALIDATION</text>
+<text x="722.0" y="530.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">sizes: SIZES_DEFAULT</text>
+<line x1="514.0" y1="517.0" x2="592.0" y2="517.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-prod-a-b3261e)"/>
+<rect x="543.6" y="498.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="510.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<polygon points="230.0,585.0 498.0,585.0 514.0,605.0 498.0,625.0 230.0,625.0 214.0,605.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="609.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Add-on names unique?</text>
+<rect x="594.0" y="580.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="602.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">400 VALIDATION</text>
+<text x="722.0" y="618.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">addons: ADDONS_DUPLICATE</text>
+<line x1="514.0" y1="605.0" x2="592.0" y2="605.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-prod-a-b3261e)"/>
+<rect x="543.6" y="586.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="598.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<rect x="214.0" y="670.0" width="300.0" height="52.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="692.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PUT only: clear old sizes + add-ons,</text>
+<text x="364.0" y="709.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">FLUSH</text>
+<rect x="14" y="668.0" width="172" height="56.0" rx="6" fill="#fbf8f3" stroke="#d9cfc2" stroke-dasharray="4 3"/>
+<text x="23.0" y="686.0" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">Hibernate inserts before</text>
+<text x="23.0" y="700.0" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">deletes – flushing first</text>
+<text x="23.0" y="714.0" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">avoids unique-key clashes</text>
+<line x1="186" y1="696.0" x2="214" y2="696.0" stroke="#d9cfc2" stroke-dasharray="3 3"/>
+<rect x="214.0" y="762.0" width="300.0" height="80.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="784.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">apply()</text>
+<text x="364.0" y="800.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no default marked → the first size is</text>
+<text x="364.0" y="815.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">default · prices rounded to 2 decimals ·</text>
+<text x="364.0" y="830.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">add-ons numbered 1…n</text>
+<rect x="214.0" y="880.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="904.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Save (POST: sortOrder = max + 1)</text>
+<rect x="214.0" y="958.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="982.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">201 / 200 ShopProduct</text>
+<line x1="364.0" y1="83.0" x2="364.0" y2="119.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/>
+<line x1="364.0" y1="186.0" x2="364.0" y2="222.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/>
+<rect x="368.0" y="196.5" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="208.0" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="276.0" x2="364.0" y2="312.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/>
+<rect x="368.0" y="286.5" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="298.0" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="366.0" x2="364.0" y2="407.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/>
+<rect x="368.0" y="379.0" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="390.5" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="449.0" x2="364.0" y2="495.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/>
+<rect x="368.0" y="464.5" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="476.0" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="537.0" x2="364.0" y2="583.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/>
+<rect x="368.0" y="552.5" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="564.0" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="625.0" x2="364.0" y2="668.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/>
+<rect x="368.0" y="639.0" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="650.5" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="722.0" x2="364.0" y2="760.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/>
+<line x1="364.0" y1="842.0" x2="364.0" y2="878.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/>
+<line x1="364.0" y1="920.0" x2="364.0" y2="956.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-prod-a-8a7a6a)"/></svg></div>
+</section>
+<section id="menu-patch" class="logic">
+<h3 class="logic-title">PATCH and DELETE /products/{id}</h3>
+<p>PATCH is the quick toggle on the product list; DELETE is a soft delete.</p>
+<div class="diagram"><svg viewBox="0 0 864 316" role="img" aria-label="Flowchart: patch a product" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="menu-patch-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="menu-patch-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="50.0" rx="25.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="38.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PATCH /api/shop/products/{id}</text>
+<text x="364.0" y="54.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#f3e8dc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">{ visible?, outOfStock? }</text>
+<polygon points="230.0,104.0 498.0,104.0 514.0,124.0 498.0,144.0 230.0,144.0 214.0,124.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="128.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Product is ours and not deleted?</text>
+<rect x="594.0" y="104.0" width="256.0" height="40.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="128.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">404 NOT_FOUND</text>
+<line x1="514.0" y1="124.0" x2="592.0" y2="124.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-patch-a-b3261e)"/>
+<rect x="543.6" y="105.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="117.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<rect x="214.0" y="182.0" width="300.0" height="40.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="206.5" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Change only the fields that were sent</text>
+<rect x="214.0" y="260.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="284.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">200 ShopProduct</text>
+<line x1="364.0" y1="66.0" x2="364.0" y2="102.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-patch-a-8a7a6a)"/>
+<line x1="364.0" y1="144.0" x2="364.0" y2="180.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-patch-a-8a7a6a)"/>
+<rect x="368.0" y="154.5" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="166.0" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="222.0" x2="364.0" y2="258.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-patch-a-8a7a6a)"/></svg></div><div class="diagram"><svg viewBox="0 0 864 308" role="img" aria-label="Flowchart: delete a product" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="menu-delete-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="menu-delete-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="40.0" rx="20.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="40.5" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">DELETE /api/shop/products/{id}</text>
+<polygon points="230.0,94.0 498.0,94.0 514.0,114.0 498.0,134.0 230.0,134.0 214.0,114.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="118.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Product is ours and not deleted?</text>
+<rect x="594.0" y="94.0" width="256.0" height="40.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="118.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">404 NOT_FOUND</text>
+<line x1="514.0" y1="114.0" x2="592.0" y2="114.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#menu-delete-a-b3261e)"/>
+<rect x="543.6" y="95.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="107.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<rect x="214.0" y="173.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="197.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">deletedAt = now · visible = false</text>
+<rect x="14" y="172.0" width="172" height="42.0" rx="6" fill="#fbf8f3" stroke="#d9cfc2" stroke-dasharray="4 3"/>
+<text x="23.0" y="190.0" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">row is kept so old orders and</text>
+<text x="23.0" y="204.0" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">the dashboard still work</text>
+<line x1="186" y1="193.0" x2="214" y2="193.0" stroke="#d9cfc2" stroke-dasharray="3 3"/>
+<rect x="214.0" y="252.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="276.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">204 No Content</text>
+<line x1="364.0" y1="56.0" x2="364.0" y2="92.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-delete-a-8a7a6a)"/>
+<line x1="364.0" y1="134.0" x2="364.0" y2="171.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-delete-a-8a7a6a)"/>
+<rect x="368.0" y="145.0" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="156.5" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="213.0" x2="364.0" y2="250.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#menu-delete-a-8a7a6a)"/></svg></div>
+</section>
+<!-- LOGIC:END -->
+<p class="meta">Errors use the same JSON body for every controller – see <a href="index.html#errors">Errors</a>.</p>
+<div class="pager">
+<a href="ShopController.html"><small>← Previous</small>3. ShopController</a>
+<a class="next" href="ShopOrderController.html"><small>Next →</small>5. ShopOrderController</a>
+</div>
+</main>
+</div>
+</body>
+</html>

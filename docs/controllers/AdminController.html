@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AdminController – Morning Bean API</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <h1>☕ Morning Bean API</h1>
+  <div class="sub">Controllers guide · Spring Boot</div>
+  <div class="group">Start here</div>
+  <a href="index.html#overview">Overview</a>
+  <a href="index.html#structure">Folder structure</a>
+  <a href="index.html#flow">How a request works</a>
+  <a href="index.html#shared">Shared code</a>
+  <div class="group">Controllers</div>
+  <a href="PublicController.html">1. PublicController</a>
+  <a href="AuthController.html">2. AuthController</a>
+  <a href="ShopController.html">3. ShopController</a>
+  <a href="ShopMenuController.html">4. ShopMenuController</a>
+  <a href="ShopOrderController.html">5. ShopOrderController</a>
+  <a href="AdminController.html" class="active">6. AdminController</a>
+  <a href="TelegramWebhookController.html">7. TelegramWebhookController</a>
+  <div class="group">Reference</div>
+  <a href="index.html#errors">Errors</a>
+  <a href="index.html#enums">Enums</a>
+  <a href="index.html#tables">Who uses which table</a>
+  <a href="Diagrams.html">Diagrams</a>
+  <div class="group">Other guides</div>
+  <a href="../frontend/index.html">Frontend guide →</a>
+</nav>
+
+<main>
+<div class="crumb"><a href="index.html">Controllers guide</a> / AdminController</div>
+<section id="admin">
+  <h2>6. AdminController <span class="pill folder">admin/</span> <span class="pill admin">ADMIN token</span></h2>
+  <p class="meta">Base path <code>/api/admin</code> · Used by the <b>admin website</b> (platform owner).</p>
+  <p>Manages all shops on the platform and checks subscription payments.</p>
+
+  <!-- LOGIC-JUMP:START --><p class="note">Want the details? <a href="#logic">Deep logic ↓</a> has 6 diagrams that walk through every check this controller makes.</p><!-- LOGIC-JUMP:END -->
+  <h3>Endpoints</h3>
+  <table>
+    <tr><th>Method</th><th>Path</th><th>What it does</th><th>Response</th></tr>
+    <tr><td><span class="m GET">GET</span></td><td class="path">/me</td><td>My admin profile.</td><td><code>AdminUser</code></td></tr>
+    <tr><td><span class="m GET">GET</span></td><td class="path">/shops?status=&amp;q=&amp;page=&amp;size=</td><td>List shops (FREE / PAID / CLOSED), with totals per status.</td><td><code>AdminShopPage</code></td></tr>
+    <tr><td><span class="m GET">GET</span></td><td class="path">/shops/{id}</td><td>One shop with product and order counts.</td><td><code>AdminShopDetail</code></td></tr>
+    <tr><td><span class="m POST">POST</span></td><td class="path">/shops/{id}/close</td><td>Close a shop (menu stops, data is kept). Logged.</td><td><code>AdminShop</code></td></tr>
+    <tr><td><span class="m POST">POST</span></td><td class="path">/shops/{id}/reopen</td><td>Reopen to PAID or FREE depending on the expiry date (400 if expired).</td><td><code>AdminShop</code></td></tr>
+    <tr><td><span class="m GET">GET</span></td><td class="path">/payments?status=</td><td>Subscription payments (PENDING / VERIFIED / REJECTED), this month's revenue, pending count.</td><td><code>AdminPaymentPage</code></td></tr>
+    <tr><td><span class="m POST">POST</span></td><td class="path">/payments/{id}/approve</td><td>Approve: extends the shop's expiry by the paid months and sets it to PAID.</td><td><code>AdminPayment</code></td></tr>
+    <tr><td><span class="m POST">POST</span></td><td class="path">/payments/{id}/reject</td><td>Reject with <code>{ "reason": "..." }</code>.</td><td><code>AdminPayment</code></td></tr>
+  </table>
+
+  <h3>Related files</h3>
+  <table>
+    <tr><th>File</th><th>Type</th><th>Role</th></tr>
+    <tr><td><code>admin/controller/AdminController.java</code></td><td class="kind">Controller</td><td>HTTP endpoints above.</td></tr>
+    <tr><td><code>admin/service/AdminService.java</code></td><td class="kind">Service</td><td><code>shops</code>, <code>shop</code>, <code>close</code>, <code>reopen</code>, <code>payments</code>, <code>approve</code>, <code>reject</code>, and <code>extend()</code> (expiry math).</td></tr>
+    <tr><td><code>admin/dto/AdminDtos.java</code></td><td class="kind">DTO</td><td><code>AdminShop</code>, <code>AdminShopDetail</code>, <code>AdminShopPage</code>, <code>ShopSummary</code>, <code>AdminPayment</code>, <code>AdminPaymentPage</code>, <code>PaymentSummary</code>, <code>RejectRequest</code>.</td></tr>
+    <tr><td><code>auth/service/AdminAuthService.java</code></td><td class="kind">Service</td><td><code>me()</code> for <code>GET /me</code>.</td></tr>
+    <tr><td><code>ShopRepository</code>, <code>SubscriptionPaymentRepository</code>, <code>OrderRepository</code>, <code>ProductRepository</code>, <code>AdminActivityLogRepository</code></td><td class="kind">Repository</td><td>Shops, payments, counts, activity log.</td></tr>
+  </table>
+
+  <h3>How it works</h3>
+  <ul>
+    <li><b>Approve payment:</b> if the shop hasn't expired yet, the new months are added to the current expiry date; otherwise they count from now. The payment becomes VERIFIED and the shop PAID.</li>
+    <li><b>Close / reopen:</b> closing sets <code>planStatus=CLOSED</code> with reason <code>ADMIN</code>. Every admin action is written to <code>admin_activity_logs</code> (who, what, when).</li>
+    <li>Only a PENDING payment can be approved or rejected; otherwise the response is 409.</li>
+  </ul>
+</section>
+<!-- LOGIC:START -->
+<section id="logic">
+<h2>Deep logic <span class="pill folder">flowcharts · sequences · states</span></h2>
+<p class="meta">Every check the code makes, in the order it makes them. Read a flowchart top to bottom: the middle column is the happy path, boxes on the right are where the request stops, notes on the left explain <i>why</i>.</p>
+<div class="legend"><span><i style="background:#6b3e1e;border-color:#6b3e1e"></i>request comes in</span><span><i style="background:#e5eefa;border-color:#1d5fa8"></i>security check</span><span><i style="background:#ffffff;border-color:#b9a48f"></i>work step</span><span><i style="background:#fff4e0;border-color:#c8792f"></i>decision</span><span><i style="background:#e3f3ea;border-color:#1f7a4d"></i>database / success</span><span><i style="background:#f1eafa;border-color:#6b3fa0"></i>Telegram (outside service)</span><span><i style="background:#fbe9e7;border-color:#b3261e"></i>error answer</span></div>
+<ol class="toc"><li><a href="#adm-gate">Before any method runs – the ADMIN token gate</a></li><li><a href="#adm-pay-seq">Sequence – a subscription payment from start to finish</a></li><li><a href="#adm-approve">POST /payments/{id}/approve</a></li><li><a href="#adm-reject">POST /payments/{id}/reject</a></li><li><a href="#adm-close">POST /shops/{id}/close and /reopen</a></li><li><a href="#adm-list">GET /shops and GET /payments – lists</a></li></ol>
+</section>
+<section id="adm-gate" class="logic">
+<h3 class="logic-title">Before any method runs – the ADMIN token gate</h3>
+<p>Same chain as the shop side, but the role must be ADMIN and tokens live 12 hours.</p>
+<div class="diagram"><svg viewBox="0 0 864 560" role="img" aria-label="Flowchart: ADMIN token check" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="adm-gate-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="adm-gate-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="50.0" rx="25.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="38.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Any request to /api/admin/**</text>
+<text x="364.0" y="54.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#f3e8dc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Authorization: Bearer &lt;JWT&gt;</text>
+<rect x="214.0" y="104.0" width="300.0" height="65.0" rx="9.0" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="364.0" y="126.0" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">RateLimitFilter</text>
+<text x="364.0" y="142.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">general 300 / minute / IP (+ stricter rules</text>
+<text x="364.0" y="157.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">for uploads, Telegram)</text>
+<rect x="594.0" y="116.5" width="256.0" height="40.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="141.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">429 TOO_MANY_REQUESTS</text>
+<line x1="514.0" y1="136.5" x2="592.0" y2="136.5" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-gate-a-b3261e)"/>
+<rect x="517.8" y="118.0" width="72.4" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="129.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">over limit</text>
+<rect x="214.0" y="207.0" width="300.0" height="50.0" rx="9.0" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="364.0" y="229.0" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">JwtAuthFilter: signature + expiry OK?</text>
+<text x="364.0" y="245.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">HS256 with JWT_SECRET</text>
+<rect x="594.0" y="207.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="229.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">401 UNAUTHORIZED</text>
+<text x="722.0" y="245.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">request stays anonymous</text>
+<line x1="514.0" y1="232.0" x2="592.0" y2="232.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-gate-a-b3261e)"/>
+<rect x="508.1" y="213.5" width="91.7" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="225.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">bad / expired</text>
+<rect x="214.0" y="295.0" width="300.0" height="67.0" rx="9.0" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="364.0" y="317.0" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">SessionValidator: token &#x27;ver&#x27; =</text>
+<text x="364.0" y="334.0" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">account token_version?</text>
+<text x="364.0" y="350.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">one small SELECT per request</text>
+<rect x="594.0" y="296.0" width="256.0" height="65.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="318.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">401 UNAUTHORIZED</text>
+<text x="722.0" y="334.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">password changed, logged out</text>
+<text x="722.0" y="349.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">everywhere, or account deleted</text>
+<line x1="514.0" y1="328.5" x2="592.0" y2="328.5" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-gate-a-b3261e)"/>
+<rect x="527.5" y="310.0" width="53.1" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="321.5" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">revoked</text>
+<rect x="14" y="300.5" width="172" height="56.0" rx="6" fill="#fbf8f3" stroke="#d9cfc2" stroke-dasharray="4 3"/>
+<text x="23.0" y="318.5" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">this is what makes logout-all</text>
+<text x="23.0" y="332.5" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">and password change take</text>
+<text x="23.0" y="346.5" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">effect at once</text>
+<line x1="186" y1="328.5" x2="214" y2="328.5" stroke="#d9cfc2" stroke-dasharray="3 3"/>
+<rect x="214.0" y="400.0" width="300.0" height="50.0" rx="9.0" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="364.0" y="422.0" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Role is ADMIN?</text>
+<text x="364.0" y="438.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">SecurityConfig: hasRole(&#x27;ADMIN&#x27;)</text>
+<rect x="594.0" y="400.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="422.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">403 FORBIDDEN</text>
+<text x="722.0" y="438.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">e.g. a SHOP token on /api/admin</text>
+<line x1="514.0" y1="425.0" x2="592.0" y2="425.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-gate-a-b3261e)"/>
+<rect x="517.8" y="406.5" width="72.4" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="418.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">wrong role</text>
+<rect x="214.0" y="491.0" width="300.0" height="50.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="513.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Controller method runs</text>
+<text x="364.0" y="529.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">CurrentUser.adminId() = token &#x27;sub&#x27;</text>
+<rect x="14" y="488.0" width="172" height="56.0" rx="6" fill="#fbf8f3" stroke="#d9cfc2" stroke-dasharray="4 3"/>
+<text x="23.0" y="506.0" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">the id ALWAYS comes from the</text>
+<text x="23.0" y="520.0" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">token, never from the URL or</text>
+<text x="23.0" y="534.0" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">body</text>
+<line x1="186" y1="516.0" x2="214" y2="516.0" stroke="#d9cfc2" stroke-dasharray="3 3"/>
+<line x1="364.0" y1="66.0" x2="364.0" y2="102.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-gate-a-8a7a6a)"/>
+<line x1="364.0" y1="169.0" x2="364.0" y2="205.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-gate-a-8a7a6a)"/>
+<line x1="364.0" y1="257.0" x2="364.0" y2="293.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-gate-a-8a7a6a)"/>
+<line x1="364.0" y1="362.0" x2="364.0" y2="398.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-gate-a-8a7a6a)"/>
+<line x1="364.0" y1="450.0" x2="364.0" y2="489.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-gate-a-8a7a6a)"/></svg></div>
+</section>
+<section id="adm-pay-seq" class="logic">
+<h3 class="logic-title">Sequence – a subscription payment from start to finish</h3>
+<p>Money moves outside the system (bank → platform KHQR). The system only records it and an admin confirms it.</p>
+<div class="diagram"><svg viewBox="0 0 900 602" role="img" aria-label="Sequence: subscription payment" style="min-width:680px;max-width:900px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="adm-pay-seq-a-2b2118" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#2b2118"/></marker><marker id="adm-pay-seq-a-6f6257" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker></defs><line x1="100" y1="64" x2="100" y2="592" stroke="#cbbfb1" stroke-dasharray="4 4"/>
+<rect x="22.5" y="16" width="155" height="48" rx="9" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="100.0" y="45.0" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Shop owner</text>
+<line x1="275" y1="64" x2="275" y2="592" stroke="#cbbfb1" stroke-dasharray="4 4"/>
+<rect x="197.5" y="16" width="155" height="48" rx="9" fill="#f1eafa" stroke="#6b3fa0" stroke-width="1.5"/>
+<text x="275.0" y="36.0" font-size="13" font-weight="700" text-anchor="middle" fill="#4a2a75" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Bank app</text>
+<text x="275.0" y="53.0" font-size="11" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">KHQR</text>
+<line x1="450" y1="64" x2="450" y2="592" stroke="#cbbfb1" stroke-dasharray="4 4"/>
+<rect x="372.5" y="16" width="155" height="48" rx="9" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="450.0" y="45.0" font-size="13" font-weight="700" text-anchor="middle" fill="#4a2a12" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">API</text>
+<line x1="625" y1="64" x2="625" y2="592" stroke="#cbbfb1" stroke-dasharray="4 4"/>
+<rect x="547.5" y="16" width="155" height="48" rx="9" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="625.0" y="45.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PostgreSQL</text>
+<line x1="800" y1="64" x2="800" y2="592" stroke="#cbbfb1" stroke-dasharray="4 4"/>
+<rect x="722.5" y="16" width="155" height="48" rx="9" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="800.0" y="45.0" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Admin site</text>
+<line x1="104.0" y1="108.0" x2="446.0" y2="108.0" stroke="#2b2118" stroke-width="1.5" marker-end="url(#adm-pay-seq-a-2b2118)"/>
+<text x="275.0" y="102.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">GET /api/shop/subscription</text>
+<line x1="446.0" y1="148.0" x2="104.0" y2="148.0" stroke="#6f6257" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#adm-pay-seq-a-6f6257)"/>
+<text x="275.0" y="142.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">days left, fee, platform KHQR (valid CRC)</text>
+<line x1="104.0" y1="188.0" x2="271.0" y2="188.0" stroke="#2b2118" stroke-width="1.5" marker-end="url(#adm-pay-seq-a-2b2118)"/>
+<text x="187.5" y="182.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">scan KHQR, pay $1</text>
+<line x1="271.0" y1="228.0" x2="104.0" y2="228.0" stroke="#6f6257" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#adm-pay-seq-a-6f6257)"/>
+<text x="187.5" y="222.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">reference no.</text>
+<line x1="104.0" y1="268.0" x2="446.0" y2="268.0" stroke="#2b2118" stroke-width="1.5" marker-end="url(#adm-pay-seq-a-2b2118)"/>
+<text x="275.0" y="262.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /subscription/payments {referenceNo}</text>
+<line x1="454.0" y1="308.0" x2="621.0" y2="308.0" stroke="#2b2118" stroke-width="1.5" marker-end="url(#adm-pay-seq-a-2b2118)"/>
+<text x="537.5" y="302.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">INSERT PENDING</text>
+<line x1="796.0" y1="348.0" x2="454.0" y2="348.0" stroke="#2b2118" stroke-width="1.5" marker-end="url(#adm-pay-seq-a-2b2118)"/>
+<text x="625.0" y="342.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">GET /api/admin/payments?status=PENDING</text>
+<rect x="712.0" y="370.0" width="176.0" height="52.0" rx="9.0" fill="#f6f2ec" stroke="#a89886" stroke-width="1.5"/>
+<text x="800.0" y="392.0" font-size="13" font-weight="700" text-anchor="middle" fill="#4b3f35" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">admin checks the</text>
+<text x="800.0" y="409.0" font-size="13" font-weight="700" text-anchor="middle" fill="#4b3f35" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">bank statement</text>
+<line x1="796.0" y1="456.0" x2="454.0" y2="456.0" stroke="#2b2118" stroke-width="1.5" marker-end="url(#adm-pay-seq-a-2b2118)"/>
+<text x="625.0" y="450.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /payments/{id}/approve</text>
+<line x1="454.0" y1="524.0" x2="621.0" y2="524.0" stroke="#2b2118" stroke-width="1.5" marker-end="url(#adm-pay-seq-a-2b2118)"/>
+<text x="537.5" y="490.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">payment VERIFIED · shop</text>
+<text x="537.5" y="504.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PAID, expiresAt + 1</text>
+<text x="537.5" y="518.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">month · activity log</text>
+<line x1="454.0" y1="564.0" x2="796.0" y2="564.0" stroke="#6f6257" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#adm-pay-seq-a-6f6257)"/>
+<text x="625.0" y="558.0" font-size="11.5" font-weight="500" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">200</text></svg></div>
+</section>
+<section id="adm-approve" class="logic">
+<h3 class="logic-title">POST /payments/{id}/approve</h3>
+<p>Two rows are locked: the payment (so two admins can't approve it twice) and the shop (so its expiry date is extended safely).</p>
+<div class="diagram"><svg viewBox="0 0 864 801" role="img" aria-label="Flowchart: approve a payment" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="adm-approve-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="adm-approve-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="40.0" rx="20.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="40.5" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /api/admin/payments/{id}/approve</text>
+<rect x="214.0" y="99.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="123.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Lock payment row (FOR UPDATE)</text>
+<rect x="594.0" y="94.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="116.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">404 NOT_FOUND</text>
+<text x="722.0" y="132.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PAYMENT_NOT_FOUND</text>
+<line x1="514.0" y1="119.0" x2="592.0" y2="119.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-approve-a-b3261e)"/>
+<rect x="527.5" y="100.5" width="53.1" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="112.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">missing</text>
+<polygon points="230.0,187.0 498.0,187.0 514.0,207.0 498.0,227.0 230.0,227.0 214.0,207.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="211.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Status is PENDING?</text>
+<rect x="594.0" y="182.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="204.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">409 CONFLICT</text>
+<text x="722.0" y="220.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PAYMENT_ALREADY_REVIEWED</text>
+<line x1="514.0" y1="207.0" x2="592.0" y2="207.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-approve-a-b3261e)"/>
+<rect x="543.6" y="188.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="200.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<rect x="214.0" y="270.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="294.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Lock shop row (FOR UPDATE)</text>
+<rect x="214.0" y="348.0" width="300.0" height="65.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="370.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">base = later of (expiresAt, now)</text>
+<text x="364.0" y="386.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">paying early never loses days · paying late</text>
+<text x="364.0" y="401.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">starts from today</text>
+<rect x="14" y="366.5" width="172" height="28.0" rx="6" fill="#fbf8f3" stroke="#d9cfc2" stroke-dasharray="4 3"/>
+<text x="23.0" y="384.5" font-size="11" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">dates in Asia/Phnom_Penh</text>
+<line x1="186" y1="380.5" x2="214" y2="380.5" stroke="#d9cfc2" stroke-dasharray="3 3"/>
+<rect x="214.0" y="451.0" width="300.0" height="65.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="473.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">new expiresAt = base + months</text>
+<text x="364.0" y="489.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">periodStart = base date · periodEnd = new</text>
+<text x="364.0" y="504.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">date − 1 day</text>
+<rect x="214.0" y="554.0" width="300.0" height="50.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="576.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Shop: PAID, closedReason = null</text>
+<text x="364.0" y="592.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Payment: VERIFIED, reviewedBy, reviewedAt</text>
+<rect x="214.0" y="642.0" width="300.0" height="65.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="664.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">INSERT admin_activity_logs</text>
+<text x="364.0" y="680.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">action &#x27;payment.approve&#x27; + old and new</text>
+<text x="364.0" y="695.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">expiry (JSON)</text>
+<rect x="214.0" y="745.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="769.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">200 AdminPayment</text>
+<line x1="364.0" y1="56.0" x2="364.0" y2="97.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-approve-a-8a7a6a)"/>
+<line x1="364.0" y1="139.0" x2="364.0" y2="185.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-approve-a-8a7a6a)"/>
+<line x1="364.0" y1="227.0" x2="364.0" y2="268.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-approve-a-8a7a6a)"/>
+<rect x="368.0" y="240.0" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="251.5" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="310.0" x2="364.0" y2="346.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-approve-a-8a7a6a)"/>
+<line x1="364.0" y1="413.0" x2="364.0" y2="449.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-approve-a-8a7a6a)"/>
+<line x1="364.0" y1="516.0" x2="364.0" y2="552.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-approve-a-8a7a6a)"/>
+<line x1="364.0" y1="604.0" x2="364.0" y2="640.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-approve-a-8a7a6a)"/>
+<line x1="364.0" y1="707.0" x2="364.0" y2="743.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-approve-a-8a7a6a)"/></svg></div>
+<div class="why"><b>Why it works this way</b><ul><li>Example: expiry 20 Jan, approved 5 Jan → new expiry 20 Feb. Expired 1 Jan, approved 5 Jan → new expiry 5 Feb.</li><li>Approving reopens a shop that was CLOSED for being expired.</li></ul></div>
+</section>
+<section id="adm-reject" class="logic">
+<h3 class="logic-title">POST /payments/{id}/reject</h3>
+<div class="diagram"><svg viewBox="0 0 864 519" role="img" aria-label="Flowchart: reject a payment" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="adm-reject-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="adm-reject-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="50.0" rx="25.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="38.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /api/admin/payments/{id}/reject</text>
+<text x="364.0" y="54.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#f3e8dc" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">{ reason? } (≤ 255)</text>
+<rect x="214.0" y="104.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="128.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Lock payment row</text>
+<rect x="594.0" y="104.0" width="256.0" height="40.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="128.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">404 NOT_FOUND</text>
+<line x1="514.0" y1="124.0" x2="592.0" y2="124.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-reject-a-b3261e)"/>
+<rect x="527.5" y="105.5" width="53.1" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="117.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">missing</text>
+<polygon points="230.0,187.0 498.0,187.0 514.0,207.0 498.0,227.0 230.0,227.0 214.0,207.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="211.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Status is PENDING?</text>
+<rect x="594.0" y="182.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="204.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">409 CONFLICT</text>
+<text x="722.0" y="220.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PAYMENT_ALREADY_REVIEWED</text>
+<line x1="514.0" y1="207.0" x2="592.0" y2="207.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-reject-a-b3261e)"/>
+<rect x="543.6" y="188.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="200.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<rect x="214.0" y="270.0" width="300.0" height="52.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="292.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">REJECTED · reason · reviewedBy ·</text>
+<text x="364.0" y="309.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">reviewedAt</text>
+<rect x="214.0" y="360.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="384.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Activity log &#x27;payment.reject&#x27;</text>
+<rect x="214.0" y="438.0" width="300.0" height="65.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="460.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">200 AdminPayment</text>
+<text x="364.0" y="476.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">the shop sees the reason on its subscription</text>
+<text x="364.0" y="491.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">page</text>
+<line x1="364.0" y1="66.0" x2="364.0" y2="102.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-reject-a-8a7a6a)"/>
+<line x1="364.0" y1="144.0" x2="364.0" y2="185.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-reject-a-8a7a6a)"/>
+<line x1="364.0" y1="227.0" x2="364.0" y2="268.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-reject-a-8a7a6a)"/>
+<rect x="368.0" y="240.0" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="251.5" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="322.0" x2="364.0" y2="358.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-reject-a-8a7a6a)"/>
+<line x1="364.0" y1="400.0" x2="364.0" y2="436.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-reject-a-8a7a6a)"/></svg></div>
+</section>
+<section id="adm-close" class="logic">
+<h3 class="logic-title">POST /shops/{id}/close and /reopen</h3>
+<p>Close is always allowed. Reopen must find a valid reason to be open, otherwise it refuses.</p>
+<div class="diagram"><svg viewBox="0 0 864 404" role="img" aria-label="Flowchart: close a shop" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="adm-close-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="adm-close-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="40.0" rx="20.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="40.5" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /api/admin/shops/{id}/close</text>
+<rect x="214.0" y="94.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="118.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Lock shop row</text>
+<rect x="594.0" y="94.0" width="256.0" height="40.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="118.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">404 NOT_FOUND</text>
+<line x1="514.0" y1="114.0" x2="592.0" y2="114.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-close-a-b3261e)"/>
+<rect x="527.5" y="95.5" width="53.1" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="107.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">missing</text>
+<rect x="214.0" y="172.0" width="300.0" height="40.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="196.5" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">CLOSED, closedReason = ADMIN</text>
+<rect x="214.0" y="250.0" width="300.0" height="50.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="272.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Activity log &#x27;shop.close&#x27;</text>
+<text x="364.0" y="288.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">previous status + reason</text>
+<rect x="214.0" y="338.0" width="300.0" height="50.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="360.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">200 AdminShop</text>
+<text x="364.0" y="376.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">customers now get 423 SHOP_CLOSED</text>
+<line x1="364.0" y1="56.0" x2="364.0" y2="92.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-close-a-8a7a6a)"/>
+<line x1="364.0" y1="134.0" x2="364.0" y2="170.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-close-a-8a7a6a)"/>
+<line x1="364.0" y1="212.0" x2="364.0" y2="248.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-close-a-8a7a6a)"/>
+<line x1="364.0" y1="300.0" x2="364.0" y2="336.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-close-a-8a7a6a)"/></svg></div><div class="diagram"><svg viewBox="0 0 864 406" role="img" aria-label="Flowchart: reopen a shop" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="adm-reopen-a-1f7a4d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="adm-reopen-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="adm-reopen-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="40.0" rx="20.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="40.5" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /api/admin/shops/{id}/reopen</text>
+<rect x="214.0" y="94.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="118.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Lock shop row</text>
+<rect x="594.0" y="94.0" width="256.0" height="40.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="118.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">404 NOT_FOUND</text>
+<line x1="514.0" y1="114.0" x2="592.0" y2="114.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-reopen-a-b3261e)"/>
+<rect x="527.5" y="95.5" width="53.1" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="107.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">missing</text>
+<polygon points="230.0,172.0 498.0,172.0 514.0,198.0 498.0,224.0 230.0,224.0 214.0,198.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="194.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Not expired AND has a VERIFIED</text>
+<text x="364.0" y="211.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">payment?</text>
+<rect x="594.0" y="178.0" width="256.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="722.0" y="202.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">→ PAID</text>
+<line x1="514.0" y1="198.0" x2="592.0" y2="198.0" stroke="#1f7a4d" stroke-width="1.5" marker-end="url(#adm-reopen-a-1f7a4d)"/>
+<rect x="540.3" y="179.5" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="191.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<polygon points="230.0,262.0 498.0,262.0 514.0,282.0 498.0,302.0 230.0,302.0 214.0,282.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="286.5" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Trial not over AND not expired?</text>
+<rect x="594.0" y="262.0" width="256.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="722.0" y="286.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">→ FREE</text>
+<line x1="514.0" y1="282.0" x2="592.0" y2="282.0" stroke="#1f7a4d" stroke-width="1.5" marker-end="url(#adm-reopen-a-1f7a4d)"/>
+<rect x="540.3" y="263.5" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="275.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<rect x="214.0" y="340.0" width="300.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="364.0" y="362.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">400 CANNOT_REOPEN</text>
+<text x="364.0" y="378.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">the shop must pay first</text>
+<line x1="364.0" y1="56.0" x2="364.0" y2="92.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-reopen-a-8a7a6a)"/>
+<line x1="364.0" y1="134.0" x2="364.0" y2="170.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-reopen-a-8a7a6a)"/>
+<line x1="364.0" y1="224.0" x2="364.0" y2="260.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-reopen-a-8a7a6a)"/>
+<rect x="368.0" y="234.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="246.0" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<line x1="364.0" y1="302.0" x2="364.0" y2="338.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-reopen-a-8a7a6a)"/>
+<rect x="368.0" y="312.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="324.0" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text></svg></div>
+<div class="why"><b>Why it works this way</b><ul><li>After PAID or FREE is chosen: closedReason is cleared and 'shop.reopen' is logged with the old and new status.</li></ul></div>
+</section>
+<section id="adm-list" class="logic">
+<h3 class="logic-title">GET /shops and GET /payments – lists</h3>
+<div class="diagram"><svg viewBox="0 0 864 546" role="img" aria-label="Flowchart: list shops" style="min-width:640px;max-width:864px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="adm-list-a-8a7a6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8a7a6a"/></marker><marker id="adm-list-a-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="214.0" y="16.0" width="300.0" height="52.0" rx="26.0" fill="#6b3e1e" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="364.0" y="38.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">GET /api/admin/shops?status=&amp;q=&amp;page=</text>
+<text x="364.0" y="55.0" font-size="13" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">&amp;size=</text>
+<polygon points="230.0,106.0 498.0,106.0 514.0,132.0 498.0,158.0 230.0,158.0 214.0,132.0" fill="#fff4e0" stroke="#c8792f" stroke-width="1.6"/>
+<text x="364.0" y="128.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">status blank / ALL / FREE / PAID /</text>
+<text x="364.0" y="145.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7a4300" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">CLOSED?</text>
+<rect x="594.0" y="107.0" width="256.0" height="50.0" rx="9.0" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="722.0" y="129.0" font-size="13" font-weight="700" text-anchor="middle" fill="#7f1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">400 VALIDATION</text>
+<text x="722.0" y="145.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">status: INVALID_VALUE</text>
+<line x1="514.0" y1="132.0" x2="592.0" y2="132.0" stroke="#b3261e" stroke-width="1.5" marker-end="url(#adm-list-a-b3261e)"/>
+<rect x="543.6" y="113.5" width="20.9" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="554.0" y="125.0" font-size="11.5" font-weight="600" text-anchor="middle" fill="#b3261e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<rect x="214.0" y="196.0" width="300.0" height="65.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="218.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Build a JPA Specification</text>
+<text x="364.0" y="234.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">not deleted · + status · + q LIKE on name,</text>
+<text x="364.0" y="249.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">slug, phone (escaped)</text>
+<rect x="214.0" y="299.0" width="300.0" height="65.0" rx="9.0" fill="#ffffff" stroke="#b9a48f" stroke-width="1.5"/>
+<text x="364.0" y="321.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Clamp paging</text>
+<text x="364.0" y="337.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">page ≥ 0 · size 1–100 (default 20) · newest</text>
+<text x="364.0" y="352.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">first</text>
+<rect x="214.0" y="402.0" width="300.0" height="50.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="424.0" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Page of shops + 4 counts</text>
+<text x="364.0" y="440.0" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">total, FREE, PAID, CLOSED</text>
+<rect x="214.0" y="490.0" width="300.0" height="40.0" rx="9.0" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="364.0" y="514.5" font-size="13" font-weight="700" text-anchor="middle" fill="#14532d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">200 AdminShopPage</text>
+<line x1="364.0" y1="68.0" x2="364.0" y2="104.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-list-a-8a7a6a)"/>
+<line x1="364.0" y1="158.0" x2="364.0" y2="194.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-list-a-8a7a6a)"/>
+<rect x="368.0" y="168.5" width="27.3" height="16.5" rx="3" fill="#fffdfa" opacity="0.92"/>
+<text x="372.0" y="180.0" font-size="11.5" font-weight="600" text-anchor="start" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<line x1="364.0" y1="261.0" x2="364.0" y2="297.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-list-a-8a7a6a)"/>
+<line x1="364.0" y1="364.0" x2="364.0" y2="400.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-list-a-8a7a6a)"/>
+<line x1="364.0" y1="452.0" x2="364.0" y2="488.0" stroke="#8a7a6a" stroke-width="1.5" marker-end="url(#adm-list-a-8a7a6a)"/></svg></div>
+<div class="why"><b>Why it works this way</b><ul><li><code>GET /payments</code> works the same way and also returns this month's approved revenue and the number of PENDING payments.</li><li>Shop names for a page of payments are loaded in one query (no N+1).</li></ul></div>
+</section>
+<!-- LOGIC:END -->
+<p class="meta">Errors use the same JSON body for every controller – see <a href="index.html#errors">Errors</a>.</p>
+<div class="pager">
+<a href="ShopOrderController.html"><small>← Previous</small>5. ShopOrderController</a>
+<a class="next" href="TelegramWebhookController.html"><small>Next →</small>7. TelegramWebhookController</a>
+</div>
+</main>
+</div>
+</body>
+</html>

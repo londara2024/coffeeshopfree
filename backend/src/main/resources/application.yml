@@ -1,0 +1,115 @@
+server:
+  port: ${PORT:8080}
+  # Behind a reverse proxy (nginx, Cloudflare, a load balancer) set FORWARD_HEADERS_STRATEGY=native,
+  # so the real client IP (X-Forwarded-For from trusted proxies) is used for rate limiting.
+  forward-headers-strategy: ${FORWARD_HEADERS_STRATEGY:none}
+  # On stop/redeploy, finish requests already running (e.g. an order being saved) before exiting.
+  shutdown: graceful
+  error:
+    whitelabel:
+      enabled: false
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  application:
+    name: morning-bean-api
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/morning_bean}
+    username: ${DB_USER:morningbean}
+    password: ${DB_PASSWORD:morningbean}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_batch_fetch_size: 50
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  jackson:
+    time-zone: Asia/Phnom_Penh
+    serialization:
+      write-dates-as-timestamps: false
+      write-dates-with-context-time-zone: true
+    deserialization:
+      # Strict input: a field the API doesn't define (e.g. "totalUsd", "price") is rejected with 400,
+      # so clients can't even try to send prices or totals; the backend computes all money itself.
+      fail-on-unknown-properties: true
+  servlet:
+    multipart:
+      max-file-size: 2MB
+      max-request-size: 3MB
+  mvc:
+    problemdetails:
+      enabled: false
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+logging:
+  level:
+    com.morningbean: INFO
+
+app:
+  # dev | production. production = refuse to start with dev secrets, demo data or Swagger on,
+  # and never log password-reset codes.
+  env: ${APP_ENV:dev}
+  security:
+    # Per-IP request limits + 429 (see RateLimitFilter). Only switch off for load tests.
+    rate-limit-enabled: ${APP_RATE_LIMIT_ENABLED:true}
+  jwt:
+    # HS256 key; must be at least 32 bytes. Override with JWT_SECRET in every real environment.
+    secret: ${JWT_SECRET:dev-only-morning-bean-jwt-secret-change-me-0123456789}
+    shop-token-ttl: 7d
+    admin-token-ttl: 12h
+    reset-token-ttl: 15m
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:3001,http://localhost:3002}
+  public-base-url: ${PUBLIC_BASE_URL:http://localhost:8080}
+  client-base-url: ${CLIENT_BASE_URL:http://localhost:3000}
+  upload-dir: ${UPLOAD_DIR:./uploads}
+  # Key used to encrypt each shop's Telegram bot token in the database (AES-GCM).
+  # Empty = derived from JWT_SECRET. Set it in production and never change it afterwards.
+  encryption-key: ${APP_ENCRYPTION_KEY:}
+  # OPTIONAL platform bot. Each shop owner normally connects their OWN bot in Settings
+  # (table shop_telegram_bots). This bot is only a fallback for shops without one.
+  telegram:
+    bot-token: ${TELEGRAM_BOT_TOKEN:}
+    bot-username: ${TELEGRAM_BOT_USERNAME:MorningBeanBot}
+    webhook-secret: ${TELEGRAM_WEBHOOK_SECRET:dev-webhook-secret}
+    # Only change for tests (e.g. a fake Telegram server).
+    api-base-url: ${TELEGRAM_API_BASE_URL:https://api.telegram.org}
+  platform:
+    # Where shops pay the monthly fee. Set your Bakong account id (name@bank) and the KHQR is built
+    # with a correct checksum, OR paste the full KHQR text from your bank app into PLATFORM_KHQR_PAYLOAD
+    # (it is checked; a broken one is not shown). "@devb" is a demo placeholder, refused in production.
+    bakong-account: ${PLATFORM_BAKONG_ACCOUNT:morningbean@devb}
+    merchant-name: ${PLATFORM_MERCHANT_NAME:MORNING BEAN}
+    city: ${PLATFORM_CITY:PHNOM PENH}
+    khqr-payload: ${PLATFORM_KHQR_PAYLOAD:}
+  seed:
+    enabled: ${SEED_ENABLED:true}
+
+springdoc:
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    path: /swagger-ui.html
+    urls-primary-name: "1. All endpoints"   # group selected when the page opens
+    operations-sorter: method
+    tags-sorter: alpha
+    persist-authorization: true    # keep the JWT after a page reload
+    display-request-duration: true
+  default-produces-media-type: application/json
+  paths-to-exclude: /api/telegram/webhook/**

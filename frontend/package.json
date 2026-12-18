@@ -1,0 +1,16 @@
+{
+  "name": "morning-bean-frontend",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspaces --if-present",
+    "dev:client": "npm run dev -w @mb/client",
+    "dev:shop": "npm run dev -w @mb/shop",
+    "dev:admin": "npm run dev -w @mb/admin",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontend Guide – Morning Bean Frontend</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <h1>☕ Morning Bean Web</h1>
+  <div class="sub">Frontend guide · Next.js</div>
+  <div class="group">Start here</div>
+  <a href="index.html#overview" class="active">Overview</a>
+  <a href="index.html#structure">Folder structure</a>
+  <a href="index.html#run">How to run</a>
+  <a href="index.html#flow">How a page talks to the API</a>
+  <a href="index.html#storage">Browser storage</a>
+  <a href="index.html#patterns">Common patterns</a>
+  <a href="Diagrams.html">Diagrams</a>
+  <div class="group">Apps &amp; package</div>
+  <a href="ClientApp.html">1. Customer site (client)</a>
+  <a href="ShopApp.html">2. Shop-owner site (shop)</a>
+  <a href="AdminApp.html">3. Admin site (admin)</a>
+  <a href="UiPackage.html">4. Shared package (@mb/ui)</a>
+  <div class="group">Other guides</div>
+  <a href="../controllers/index.html">Backend controllers guide →</a>
+</nav>
+
+<main>
+
+<header class="hero">
+  <h1>Morning Bean – Frontend Guide</h1>
+  <p>A guide to the three Next.js websites and the shared package: what each page does, which files belong to it, which API it calls, and how it works.</p>
+  <p>Stack: Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · npm workspaces (monorepo) · qrcode.react.</p>
+  <p>Folder: <code>frontend/</code> · Backend API: <code>http://localhost:8080/api</code> · Backend guide: <a href="../controllers/index.html">controllers</a></p>
+</header>
+
+<section id="overview">
+  <h2>Overview</h2>
+  <p class="meta">One backend, three websites. Each website is a separate Next.js app for one kind of user. All UI text is in Khmer.</p>
+  <table>
+    <tr><th>#</th><th>App</th><th>Folder</th><th>Port</th><th>Who uses it</th><th>Login</th><th>Backend controllers</th></tr>
+    <tr><td>1</td><td><a href="ClientApp.html">Customer site</a></td><td><code>apps/client</code></td><td>3000</td><td>Customers who scan the shop's QR code</td><td><span class="pill open">No login</span></td><td><a href="../controllers/PublicController.html">PublicController</a></td></tr>
+    <tr><td>2</td><td><a href="ShopApp.html">Shop-owner site</a></td><td><code>apps/shop</code></td><td>3001</td><td>Coffee shop owners and staff</td><td><span class="pill shop">Phone + password</span></td><td><a href="../controllers/AuthController.html">Auth</a>, <a href="../controllers/ShopController.html">Shop</a>, <a href="../controllers/ShopMenuController.html">ShopMenu</a>, <a href="../controllers/ShopOrderController.html">ShopOrder</a></td></tr>
+    <tr><td>3</td><td><a href="AdminApp.html">Admin site</a></td><td><code>apps/admin</code></td><td>3002</td><td>Platform owner</td><td><span class="pill admin">Email + password + 2FA</span></td><td><a href="../controllers/AuthController.html">Auth</a>, <a href="../controllers/AdminController.html">AdminController</a></td></tr>
+    <tr><td>4</td><td><a href="UiPackage.html">@mb/ui</a></td><td><code>packages/ui</code></td><td>–</td><td>Used by all 3 apps</td><td>–</td><td>API client + types</td></tr>
+  </table>
+  <div class="note"><b>The customer journey across all three apps:</b> a shop owner registers on the <b>shop site</b> and builds a menu, then prints the QR code. A customer scans it, opens the <b>customer site</b>, and sends an order. The order appears on the shop site with a sound (and on Telegram). Each month the owner pays $1, and the platform owner approves the payment on the <b>admin site</b>.</div>
+</section>
+
+<section id="structure">
+  <h2>Folder structure</h2>
+  <p class="meta">An npm-workspaces monorepo. Next.js App Router: every <code>page.tsx</code> is a URL, and every <code>layout.tsx</code> wraps the pages below it. Folders in <code>( )</code> group pages without changing the URL.</p>
+<pre><code>frontend/
+├── package.json              workspaces + scripts (dev, dev:client, dev:shop, dev:admin, build, typecheck)
+├── apps/
+│   ├── client/   @mb/client  port 3000   customer menu
+│   │   └── src/
+│   │       ├── app/          pages: /, /[slug], /[slug]/product/[id], /[slug]/cart, ...
+│   │       ├── components/   ProductCard, Headers, MenuParts, QtyStepper, StatusScreen, ...
+│   │       └── lib/          shop-context, cart-context, cart, favorites, storage, phone, toast
+│   ├── shop/     @mb/shop    port 3001   shop-owner dashboard
+│   │   └── src/
+│   │       ├── app/(auth)/   login, register, forgot-password   (no sidebar)
+│   │       ├── app/(app)/    dashboard, orders, products, categories, qr, settings, subscription
+│   │       ├── components/   AppShell, ProductForm, OrderCard, ConfirmDialog, SoundToggle, ...
+│   │       └── lib/          shop-context (auth + polling), auth, config, sound, useLoad, validation, ui
+│   └── admin/    @mb/admin   port 3002   platform admin
+│       └── src/
+│           ├── app/login/    admin login (+ 2FA code)
+│           ├── app/(app)/    shops, payments   (sidebar layout)
+│           ├── components/   ui.tsx (StatCard, Modal, Pagination, badges, ...)
+│           └── lib/          auth.tsx (token, login, AdminAuthProvider)
+└── packages/
+    └── ui/       @mb/ui      shared: api.ts, types.ts, format.ts, components.tsx, theme.css</code></pre>
+</section>
+
+<section id="run">
+  <h2>How to run</h2>
+<pre><code>cd frontend
+npm install            # installs all apps + the shared package once
+npm run dev            # starts all 3 apps (3000, 3001, 3002)
+npm run dev:client     # or one app only (dev:shop, dev:admin)
+npm run typecheck      # TypeScript check for every app
+npm run build          # production build for every app</code></pre>
+  <table>
+    <tr><th>Environment variable</th><th>Used by</th><th>Default</th><th>Meaning</th></tr>
+    <tr><td><code>NEXT_PUBLIC_API_URL</code></td><td>all apps (<code>@mb/ui/api.ts</code>)</td><td><code>http://localhost:8080/api</code></td><td>Where the Spring Boot API runs.</td></tr>
+    <tr><td><code>NEXT_PUBLIC_MENU_BASE_URL</code></td><td>shop (<code>lib/config.ts</code>)</td><td><code>http://localhost:3000</code></td><td>Customer-site address; the QR code points to <code>{this}/{slug}</code>.</td></tr>
+  </table>
+  <p>Each app has a <code>.env.example</code>; copy it to <code>.env.local</code> to change values. The backend must allow the app's origin in <code>CORS_ALLOWED_ORIGINS</code>.</p>
+</section>
+
+<section id="flow">
+  <h2>How a page talks to the API</h2>
+  <div class="flow">
+    <span>page.tsx</span><b>→</b><span>api() from context</span><b>→</b><span>apiFetch (@mb/ui)</span><b>→</b><span>fetch + Bearer token</span><b>→</b><span>Spring Boot API</span>
+  </div>
+  <ol class="steps">
+    <li>Pages are client components (<code>"use client"</code>); they load data in the browser after the page opens.</li>
+    <li><b>Customer site:</b> calls <code>apiFetch</code> directly; there is no token because every endpoint is public.</li>
+    <li><b>Shop and admin sites:</b> call <code>api()</code> from their context (<code>useShop()</code> / <code>useAdmin()</code>). It adds the token from localStorage and passes an <code>onUnauthorized</code> callback.</li>
+    <li><code>apiFetch</code> sends JSON with <code>cache: "no-store"</code>. On an error it throws <code>ApiError</code> with <code>status</code>, <code>code</code>, the Khmer <code>message</code> and the <code>fields</code> errors from the backend.</li>
+    <li>On <b>401</b> (token expired) the context clears the token and goes to <code>/login</code>.</li>
+    <li>Pages show <code>error.message</code> in a banner and <code>error.fields[name]</code> under the matching input. The backend already wrote the message in Khmer.</li>
+  </ol>
+</section>
+
+<section id="storage">
+  <h2>Browser storage</h2>
+  <p class="meta">Nothing is stored in cookies. Each value is read safely: if storage is blocked (private mode), the apps keep working without it.</p>
+  <table>
+    <tr><th>Key</th><th>Where</th><th>App</th><th>What</th></tr>
+    <tr><td><code>mb:cart:{slug}</code></td><td>localStorage</td><td>client</td><td>Cart lines for one shop (kept until ordered).</td></tr>
+    <tr><td><code>mb:fav:{slug}</code></td><td>sessionStorage</td><td>client</td><td>Favourite product ids (cleared when the tab closes).</td></tr>
+    <tr><td><code>mb:customer</code></td><td>localStorage</td><td>client</td><td>Customer name + phone, so repeat customers don't retype them.</td></tr>
+    <tr><td><code>mb_shop_token</code></td><td>localStorage</td><td>shop</td><td>Shop-owner JWT (7 days).</td></tr>
+    <tr><td><code>mb_admin_token</code></td><td>localStorage</td><td>admin</td><td>Admin JWT (12 hours).</td></tr>
+  </table>
+</section>
+
+<section id="patterns">
+  <h2>Common patterns</h2>
+  <div class="grid2">
+    <div class="box"><h4>Design → code</h4><ul>
+      <li>The screens follow the HTML designs in <code>stitch_morning_bean_khmer_menu/</code>.</li>
+      <li><code>@mb/ui/theme.css</code> turns the design colours and text sizes into Tailwind classes with the <b>same names</b> as the design (<code>bg-light-primary</code>, <code>text-title-md</code>, …).</li>
+      <li>Font: Battambang for all text (Khmer and Latin), loaded with <code>next/font</code>. Icons: Material Symbols via <code>&lt;Icon name="…"/&gt;</code>.</li>
+    </ul></div>
+    <div class="box"><h4>Page states</h4><ul>
+      <li>Every page has loading (<code>Spinner</code>), error (<code>ErrorBanner</code> / retry) and empty states.</li>
+      <li>Forms check input in the browser first (phone, password, slug, image size), but the backend checks again.</li>
+      <li>Delete and close actions ask for confirmation in a dialog first.</li>
+    </ul></div>
+    <div class="box"><h4>Routing &amp; guards</h4><ul>
+      <li><code>/</code> on the shop and admin sites redirects to the dashboard if a token exists, otherwise to <code>/login</code>.</li>
+      <li>The <code>(app)</code> layout wraps every logged-in page in the provider that checks the token.</li>
+      <li>The customer site's <code>/[slug]</code> layout loads the shop once for every page under it.</li>
+    </ul></div>
+    <div class="box"><h4>Money &amp; Khmer</h4><ul>
+      <li>Prices are shown in USD and KHR (<code>formatUsd</code>, <code>formatKhr</code>).</li>
+      <li>Dates use Khmer month names and Khmer digits (<code>formatDateKh</code>, <code>khmerDigits</code>).</li>
+      <li>The browser's totals are only for display; the server recalculates every price.</li>
+    </ul></div>
+  </div>
+</section>
+
+</main>
+</div>
+</body>
+</html>

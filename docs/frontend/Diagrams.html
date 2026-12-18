@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontend diagrams – Morning Bean</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <h1>☕ Morning Bean Web</h1>
+  <div class="sub">Frontend guide · Next.js</div>
+  <div class="group">Start here</div>
+  <a href="index.html#overview">Overview</a>
+  <a href="index.html#structure">Folder structure</a>
+  <a href="index.html#run">How to run</a>
+  <a href="index.html#flow">How a page talks to the API</a>
+  <a href="index.html#storage">Browser storage</a>
+  <a href="index.html#patterns">Common patterns</a>
+  <a href="Diagrams.html" class="active">Diagrams</a>
+  <div class="group">Apps &amp; package</div>
+  <a href="ClientApp.html">1. Customer site (client)</a>
+  <a href="ShopApp.html">2. Shop-owner site (shop)</a>
+  <a href="AdminApp.html">3. Admin site (admin)</a>
+  <a href="UiPackage.html">4. Shared package (@mb/ui)</a>
+  <div class="group">Other guides</div>
+  <a href="../controllers/index.html">Backend controllers guide →</a>
+</nav>
+
+<main>
+<div class="crumb"><a href="index.html">Frontend guide</a> / Diagrams</div>
+<header class="hero">
+  <h1>Frontend diagrams</h1>
+  <p>Pictures of the three Next.js websites: which API each one uses, how the pages connect, how data is shared, and how the main features work.</p>
+  <ol class="toc"><li><a href="#apps">Apps and backend</a></li><li><a href="#journey">End-to-end journey</a></li>
+  <li><a href="#client-flow">Customer site: page flow</a></li><li><a href="#client-tree">Customer site: providers &amp; storage</a></li>
+  <li><a href="#shop-routes">Shop site: routes &amp; login guard</a></li><li><a href="#polling">Shop site: new-order alert</a></li>
+  <li><a href="#admin">Admin site: approve a payment</a></li></ol>
+</header>
+<section id="apps">
+<h2>1. Apps and backend</h2>
+<p class="meta">Which backend controllers each website calls.</p>
+<div class="legend"><span><i style="background:#e5eefa;border-color:#1d5fa8"></i>Next.js app</span><span><i style="background:#fff4e3;border-color:#c8792f"></i>shared package</span><span><i style="background:#f3e8dc;border-color:#6b3e1e"></i>backend controller</span></div><div class="diagram"><svg viewBox="0 0 1160 530" role="img" aria-label="Apps and backend controllers" style="min-width:835px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr-1d5fa8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arrs-1d5fa8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arr-1f7a4d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arrs-1f7a4d" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arr-6f6257" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arrs-6f6257" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arr-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker><marker id="arrs-b3261e" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="20" y="25" width="300" height="110" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="170.0" y="47" font-size="14" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Customer site  (apps/client)</text>
+<text x="170.0" y="65" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">:3000 · no login</text>
+<text x="170.0" y="83" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/{slug} menu · product · cart</text>
+<text x="170.0" y="100" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">order/{token} · favorites</text>
+<rect x="20" y="165" width="300" height="150" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="170.0" y="187" font-size="14" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Shop-owner site  (apps/shop)</text>
+<text x="170.0" y="205" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">:3001 · mb_shop_token</text>
+<text x="170.0" y="223" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">login · register · forgot password</text>
+<text x="170.0" y="240" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">dashboard · orders · products</text>
+<text x="170.0" y="257" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">categories · QR · settings</text>
+<text x="170.0" y="274" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">subscription</text>
+<rect x="20" y="345" width="300" height="95" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="170.0" y="367" font-size="14" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Admin site  (apps/admin)</text>
+<text x="170.0" y="385" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">:3002 · mb_admin_token</text>
+<text x="170.0" y="403" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">login (2FA) · shops · payments</text>
+<rect x="20" y="465" width="300" height="55" rx="10" fill="#fff4e3" stroke="#c8792f" stroke-width="1.5"/>
+<text x="170.0" y="487" font-size="14" font-weight="700" text-anchor="middle" fill="#8a4f17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">@mb/ui</text>
+<text x="170.0" y="505" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">apiFetch · types · format · Icon · theme.css</text>
+<rect x="830" y="25" width="310" height="62" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="985.0" y="47" font-size="13.5" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PublicController</text>
+<text x="985.0" y="65" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/api/public/**</text>
+<rect x="830" y="107" width="310" height="62" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="985.0" y="129" font-size="13.5" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">AuthController</text>
+<text x="985.0" y="147" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/api/auth/**</text>
+<rect x="830" y="189" width="310" height="62" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="985.0" y="211" font-size="13.5" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ShopController</text>
+<text x="985.0" y="229" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/api/shop/me, dashboard, …</text>
+<rect x="830" y="271" width="310" height="62" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="985.0" y="293" font-size="13.5" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ShopMenuController</text>
+<text x="985.0" y="311" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/api/shop/categories, products</text>
+<rect x="830" y="353" width="310" height="62" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="985.0" y="375" font-size="13.5" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ShopOrderController</text>
+<text x="985.0" y="393" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/api/shop/orders</text>
+<rect x="830" y="435" width="310" height="62" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="985.0" y="457" font-size="13.5" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">AdminController</text>
+<text x="985.0" y="475" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/api/admin/**</text>
+<path d="M320,80 L828,56" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<path d="M320,240 L828,138" fill="none" stroke="#1f7a4d" stroke-width="1.6" marker-end="url(#arr-1f7a4d)"/>
+<path d="M320,240 L828,220" fill="none" stroke="#1f7a4d" stroke-width="1.6" marker-end="url(#arr-1f7a4d)"/>
+<path d="M320,240 L828,302" fill="none" stroke="#1f7a4d" stroke-width="1.6" marker-end="url(#arr-1f7a4d)"/>
+<path d="M320,240 L828,384" fill="none" stroke="#1f7a4d" stroke-width="1.6" marker-end="url(#arr-1f7a4d)"/>
+<path d="M320,392 L828,138" fill="none" stroke="#b3261e" stroke-width="1.6" marker-end="url(#arr-b3261e)"/>
+<path d="M320,392 L828,466" fill="none" stroke="#b3261e" stroke-width="1.6" marker-end="url(#arr-b3261e)"/>
+<rect x="470" y="470" width="250" height="50" rx="10" fill="#f6f2ec" stroke="#d9cfc2" stroke-width="1.5"/>
+<text x="595.0" y="492" font-size="12.5" font-weight="700" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">every call: fetch + JSON</text>
+<text x="595.0" y="510" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">+ Bearer token (shop / admin)</text>
+<text x="470" y="30" font-size="13" font-weight="700" text-anchor="start" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Spring Boot API  :8080/api</text></svg></div>
+<ul>
+<li><span style="color:#1d5fa8"><b>Blue</b></span>: the customer site only calls the public API.</li>
+<li><span style="color:#1f7a4d"><b>Green</b></span>: the shop site calls auth + the three shop controllers.</li>
+<li><span style="color:#b3261e"><b>Red</b></span>: the admin site calls auth (login) + the admin controller.</li>
+<li>All calls go through <code>apiFetch</code> from <code>@mb/ui</code>.</li>
+</ul>
+</section>
+<section id="journey">
+<h2>2. End-to-end journey</h2>
+<p class="meta">One story across all three websites, the backend and Telegram.</p>
+<div class="diagram"><svg viewBox="0 0 1160 545" role="img" aria-label="End-to-end journey" style="min-width:835px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr-1d5fa8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arrs-1d5fa8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arr-1f7a4d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arrs-1f7a4d" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arr-6b3fa0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b3fa0"/></marker><marker id="arrs-6b3fa0" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6b3fa0"/></marker><marker id="arr-6f6257" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arrs-6f6257" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker></defs><rect x="20" y="20" width="1120" height="100" rx="0" fill="#fbf8f3" stroke="#e8dfd3" stroke-width="1.5"/>
+<rect x="20" y="20" width="140" height="100" rx="0" fill="#e5eefa" stroke="#e8dfd3" stroke-width="1.5"/>
+<text x="90" y="66" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Shop owner</text>
+<text x="90" y="84" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">shop site</text>
+<rect x="20" y="120" width="1120" height="100" rx="0" fill="#ffffff" stroke="#e8dfd3" stroke-width="1.5"/>
+<rect x="20" y="120" width="140" height="100" rx="0" fill="#e5eefa" stroke="#e8dfd3" stroke-width="1.5"/>
+<text x="90" y="166" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Customer</text>
+<text x="90" y="184" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">customer site</text>
+<rect x="20" y="220" width="1120" height="100" rx="0" fill="#fbf8f3" stroke="#e8dfd3" stroke-width="1.5"/>
+<rect x="20" y="220" width="140" height="100" rx="0" fill="#f3e8dc" stroke="#e8dfd3" stroke-width="1.5"/>
+<text x="90" y="266" font-size="13.5" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Backend</text>
+<text x="90" y="284" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">API + database</text>
+<rect x="20" y="320" width="1120" height="100" rx="0" fill="#ffffff" stroke="#e8dfd3" stroke-width="1.5"/>
+<rect x="20" y="320" width="140" height="100" rx="0" fill="#f1eafa" stroke="#e8dfd3" stroke-width="1.5"/>
+<text x="90" y="366" font-size="13.5" font-weight="700" text-anchor="middle" fill="#4e2c78" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Telegram</text>
+<text x="90" y="384" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">bot</text>
+<rect x="20" y="420" width="1120" height="100" rx="0" fill="#fbf8f3" stroke="#e8dfd3" stroke-width="1.5"/>
+<rect x="20" y="420" width="140" height="100" rx="0" fill="#e5eefa" stroke="#e8dfd3" stroke-width="1.5"/>
+<text x="90" y="466" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Platform admin</text>
+<text x="90" y="484" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">admin site</text>
+<rect x="175" y="40" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="175" cy="40" r="11" fill="#6b3e1e"/>
+<text x="175" y="44" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">1</text>
+<text x="245" y="66" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Register</text>
+<text x="245" y="84" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">90-day free trial</text>
+<rect x="330" y="40" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="330" cy="40" r="11" fill="#6b3e1e"/>
+<text x="330" y="44" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">2</text>
+<text x="400" y="66" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Build menu</text>
+<text x="400" y="84" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">print the QR code</text>
+<rect x="485" y="140" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="485" cy="140" r="11" fill="#6b3e1e"/>
+<text x="485" y="144" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">3</text>
+<text x="555" y="166" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Scan QR</text>
+<text x="555" y="184" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">open /{slug} menu</text>
+<rect x="640" y="140" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="640" cy="140" r="11" fill="#6b3e1e"/>
+<text x="640" y="144" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">4</text>
+<text x="710" y="166" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Send order</text>
+<text x="710" y="184" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">cart → POST</text>
+<rect x="640" y="240" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="640" cy="240" r="11" fill="#6b3e1e"/>
+<text x="640" y="244" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">5</text>
+<text x="710" y="266" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Check + price</text>
+<text x="710" y="284" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">save order</text>
+<rect x="810" y="340" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="810" cy="340" r="11" fill="#6b3e1e"/>
+<text x="810" y="344" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">6</text>
+<text x="880" y="366" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">New-order</text>
+<text x="880" y="384" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Telegram message</text>
+<rect x="810" y="40" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="810" cy="40" r="11" fill="#6b3e1e"/>
+<text x="810" y="44" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">7</text>
+<text x="880" y="66" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Sound + card</text>
+<text x="880" y="84" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">NEW → COMPLETED</text>
+<rect x="985" y="40" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="985" cy="40" r="11" fill="#6b3e1e"/>
+<text x="985" y="44" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">8</text>
+<text x="1055" y="66" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Pay $1 / month</text>
+<text x="1055" y="84" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">send bank ref</text>
+<rect x="985" y="240" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="985" cy="240" r="11" fill="#6b3e1e"/>
+<text x="985" y="244" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">9</text>
+<text x="1055" y="266" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Payment</text>
+<text x="1055" y="284" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PENDING</text>
+<rect x="985" y="440" width="140" height="60" rx="8" fill="#ffffff" stroke="#6b3e1e" stroke-width="1.5"/>
+<circle cx="985" cy="440" r="11" fill="#6b3e1e"/>
+<text x="985" y="444" font-size="11" font-weight="700" text-anchor="middle" fill="#fff" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">10</text>
+<text x="1055" y="466" font-size="12.5" font-weight="600" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Approve</text>
+<text x="1055" y="484" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">+1 month, PAID</text>
+<path d="M315,70 L328,70" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<path d="M450,100 L490,138" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="366.7" y="117.5" width="106.6" height="16.5" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="420" y="128" font-size="11.5" font-weight="400" text-anchor="middle" fill="#1d5fa8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">QR on the table</text>
+<path d="M625,170 L638,170" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<path d="M710,200 L710,238" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<path d="M760,300 L818,350" fill="none" stroke="#6b3fa0" stroke-width="1.6" marker-end="url(#arr-6b3fa0)"/>
+<rect x="708.4" y="325.5" width="87.3" height="16.5" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="752" y="336" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6b3fa0" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">after commit</text>
+<path d="M780,240 L850,102" fill="none" stroke="#1f7a4d" stroke-width="1.6" marker-end="url(#arr-1f7a4d)"/>
+<rect x="817.6" y="171.5" width="80.8" height="16.5" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="858" y="182" font-size="11.5" font-weight="400" text-anchor="middle" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">polling 5 s</text>
+<path d="M1055,100 L1055,238" fill="none" stroke="#1d5fa8" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-1d5fa8)"/>
+<path d="M1055,440 L1055,302" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="1067.5" y="369.5" width="55.1" height="16.5" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="1095" y="380" font-size="11.5" font-weight="400" text-anchor="middle" fill="#1d5fa8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">approve</text></svg></div>
+<ol class="steps">
+<li>The owner registers on the shop site (free trial), builds the menu and prints the QR code (1–2).</li>
+<li>A customer scans the QR, opens the menu and sends an order (3–4); the backend checks and prices it (5).</li>
+<li>The shop gets a Telegram message (6) and, through polling, a sound and an order card on the shop site (7).</li>
+<li>Each month the owner pays $1 and sends the bank reference (8–9); the platform admin approves it, which adds a month and sets the shop to PAID (10).</li>
+</ol>
+</section>
+<section id="client-flow">
+<h2>3. Customer site: page flow</h2>
+<p class="meta">Pages a customer moves through, and the only 3 API calls the customer site makes.</p>
+<div class="diagram"><svg viewBox="0 0 1160 440" role="img" aria-label="Customer site page flow" style="min-width:835px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr-1d5fa8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arrs-1d5fa8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arr-1f7a4d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arrs-1f7a4d" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arr-6f6257" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arrs-6f6257" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arr-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker><marker id="arrs-b3261e" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker><marker id="arr-c8792f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8792f"/></marker><marker id="arrs-c8792f" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8792f"/></marker></defs><rect x="20" y="70" width="200" height="70" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="120.0" y="92" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/</text>
+<text x="120.0" y="110" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">landing</text>
+<rect x="250" y="70" width="200" height="70" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="350.0" y="92" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/{slug}</text>
+<text x="350.0" y="110" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">menu</text>
+<rect x="480" y="70" width="200" height="70" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="580.0" y="92" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/{slug}/product/{id}</text>
+<text x="580.0" y="110" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">product detail</text>
+<rect x="710" y="70" width="200" height="70" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="810.0" y="92" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/{slug}/cart</text>
+<text x="810.0" y="110" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">cart + checkout</text>
+<rect x="940" y="70" width="200" height="70" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="1040.0" y="92" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/{slug}/order/{token}</text>
+<text x="1040.0" y="110" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">confirmation</text>
+<path d="M220,105 L248,105" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="171.5" y="87.0" width="127.0" height="16.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="235.0" y="97" font-size="11" font-weight="400" text-anchor="middle" fill="#1d5fa8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">scan QR / demo link</text>
+<path d="M450,105 L478,105" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="420.0" y="87.0" width="90.1" height="16.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="465.0" y="97" font-size="11" font-weight="400" text-anchor="middle" fill="#1d5fa8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">tap a product</text>
+<path d="M680,105 L708,105" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="656.1" y="87.0" width="77.8" height="16.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="695.0" y="97" font-size="11" font-weight="400" text-anchor="middle" fill="#1d5fa8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">add to cart</text>
+<path d="M910,105 L938,105" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="889.2" y="87.0" width="71.6" height="16.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="925.0" y="97" font-size="11" font-weight="400" text-anchor="middle" fill="#1d5fa8" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">send order</text>
+<path d="M350,70 Q580,10 805,68" fill="none" stroke="#c8792f" stroke-width="1.6" marker-end="url(#arr-c8792f)"/>
+<rect x="468.7" y="25.5" width="222.5" height="16.5" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="580" y="36" font-size="11.5" font-weight="400" text-anchor="middle" fill="#c8792f" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">+ quick add (default size) → cart</text>
+<rect x="250" y="215" width="200" height="60" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="350.0" y="237" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/{slug}/favorites</text>
+<text x="350.0" y="255" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">♥ list (sessionStorage)</text>
+<path d="M330,142 L330,213" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)" marker-start="url(#arrs-1d5fa8)"/>
+<rect x="20" y="205" width="200" height="115" rx="10" fill="#f6f2ec" stroke="#d9cfc2" stroke-width="1.5"/>
+<text x="120.0" y="227" font-size="13" font-weight="700" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ShopShell states</text>
+<text x="120.0" y="245" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">loading</text>
+<text x="120.0" y="262" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">shop not found</text>
+<text x="120.0" y="279" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">network error → retry</text>
+<text x="120.0" y="296" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">shop closed</text>
+<rect x="480" y="205" width="210" height="75" rx="10" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="585.0" y="227" font-size="13" font-weight="700" text-anchor="middle" fill="#8c1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Order failed</text>
+<text x="585.0" y="245" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">423 / 400 / 409 → show Khmer</text>
+<text x="585.0" y="262" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">message + reload the menu</text>
+<path d="M760,142 L692,220" fill="none" stroke="#b3261e" stroke-width="1.6" marker-end="url(#arr-b3261e)"/>
+<path d="M480,260 L452,260" fill="none" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-b3261e)"/>
+<rect x="250" y="355" width="200" height="60" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="350.0" y="377" font-size="12" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">GET /public/shops/{slug}</text>
+<text x="350.0" y="395" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">once, in [slug]/layout</text>
+<path d="M420,142 L420,353" fill="none" stroke="#1f7a4d" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="710" y="355" width="220" height="60" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="820.0" y="377" font-size="12" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /public/shops/{slug}/orders</text>
+<text x="820.0" y="395" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">body = cart lines + phone</text>
+<path d="M880,142 L880,353" fill="none" stroke="#1f7a4d" stroke-width="1.6" stroke-dasharray="6 4"/>
+<rect x="940" y="355" width="200" height="60" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="1040.0" y="377" font-size="12" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">GET /public/orders/{token}</text>
+<text x="1040.0" y="395" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">order details</text>
+<path d="M1110,142 L1110,353" fill="none" stroke="#1f7a4d" stroke-width="1.6" stroke-dasharray="6 4"/></svg></div>
+<ul>
+<li>The menu is loaded <b>once</b> (GET in the <code>[slug]</code> layout); product, cart and favourites pages reuse it, so they need no API call.</li>
+<li>The + button on a card adds the default size straight to the cart.</li>
+<li>If sending fails with 423/400/409 (shop closed, product sold out), the page shows the Khmer message and reloads the menu.</li>
+</ul>
+</section>
+<section id="client-tree">
+<h2>4. Customer site: providers &amp; storage</h2>
+<p class="meta">How data is shared between pages (React context) and kept in the browser.</p>
+<div class="diagram"><svg viewBox="0 0 1160 520" role="img" aria-label="Customer site providers" style="min-width:835px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr-1f7a4d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arrs-1f7a4d" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arr-6f6257" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arrs-6f6257" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker></defs><rect x="20" y="20" width="760" height="480" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="32" y="40" font-size="13.5" font-weight="700" text-anchor="start" fill="#2b2118" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace">app/layout.tsx</text>
+<text x="162.39999999999998" y="40" font-size="12" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">root: fonts, theme, &lt;html lang=km&gt;</text>
+<rect x="40" y="66" width="720" height="426" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="52" y="86" font-size="13.5" font-weight="700" text-anchor="start" fill="#2b2118" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace">app/[slug]/layout.tsx</text>
+<text x="242.6" y="86" font-size="12" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">checks the slug format (bad slug → 404)</text>
+<rect x="60" y="112" width="680" height="372" rx="10" fill="#f6f2ec" stroke="#d9cfc2" stroke-width="1.5"/>
+<text x="72" y="132" font-size="13.5" font-weight="700" text-anchor="start" fill="#6f6257" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace">ShopShell</text>
+<text x="159.39999999999998" y="132" font-size="12" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">nests the providers below, shows state screens</text>
+<rect x="80" y="158" width="640" height="318" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="92" y="178" font-size="13.5" font-weight="700" text-anchor="start" fill="#123f73" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace">ShopProvider</text>
+<text x="205.2" y="178" font-size="12" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">GET /public/shops/{slug} once · useShop() · reload()</text>
+<rect x="100" y="204" width="600" height="264" rx="10" fill="#fff4e3" stroke="#c8792f" stroke-width="1.5"/>
+<text x="112" y="224" font-size="13.5" font-weight="700" text-anchor="start" fill="#8a4f17" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace">FavoritesProvider</text>
+<text x="268.2" y="224" font-size="12" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">♥ ids · isFavorite · toggle</text>
+<rect x="120" y="250" width="560" height="210" rx="10" fill="#fff4e3" stroke="#c8792f" stroke-width="1.5"/>
+<text x="132" y="270" font-size="13.5" font-weight="700" text-anchor="start" fill="#8a4f17" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace">CartProvider</text>
+<text x="245.2" y="270" font-size="12" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">lines · addLine · quickAdd · setQuantity · clear</text>
+<rect x="140" y="296" width="520" height="156" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="152" y="316" font-size="13.5" font-weight="700" text-anchor="start" fill="#2b2118" font-family="ui-monospace, 'Cascadia Code', Consolas, monospace">ToastProvider</text>
+<text x="273.8" y="316" font-size="12" font-weight="400" text-anchor="start" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">small pop-up messages</text>
+<rect x="160" y="360" width="480" height="92" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="400.0" y="382" font-size="14" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Pages</text>
+<text x="400.0" y="400" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Menu · Product · Cart · Order · Favorites</text>
+<text x="400.0" y="417" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">useShop() · useCart() · useFavorites() · useToast()</text>
+<rect x="860" y="30" width="280" height="80" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="1000.0" y="52" font-size="14" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Spring Boot API</text>
+<text x="1000.0" y="70" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">GET /public/shops/{slug}</text>
+<path d="M860,170 A140.0,10 0 0 1 1140,170 L1140,255 A140.0,10 0 0 1 860,255 Z" fill="#f6f2ec" stroke="#d9cfc2" stroke-width="1.5"/>
+<path d="M860,170 A140.0,10 0 0 0 1140,170" fill="none" stroke="#d9cfc2" stroke-width="1.5"/>
+<text x="1000.0" y="194" font-size="14" font-weight="700" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">sessionStorage</text>
+<text x="1000.0" y="212" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">mb:fav:{slug}</text>
+<text x="1000.0" y="229" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">(cleared when the tab closes)</text>
+<path d="M860,320 A140.0,10 0 0 1 1140,320 L1140,420 A140.0,10 0 0 1 860,420 Z" fill="#f6f2ec" stroke="#d9cfc2" stroke-width="1.5"/>
+<path d="M860,320 A140.0,10 0 0 0 1140,320" fill="none" stroke="#d9cfc2" stroke-width="1.5"/>
+<text x="1000.0" y="344" font-size="14" font-weight="700" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">localStorage</text>
+<text x="1000.0" y="362" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">mb:cart:{slug}</text>
+<text x="1000.0" y="379" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">mb:customer (name + phone)</text>
+<path d="M720,172 L858,72" fill="none" stroke="#1f7a4d" stroke-width="1.6" marker-end="url(#arr-1f7a4d)" marker-start="url(#arrs-1f7a4d)"/>
+<path d="M700,218 L858,212" fill="none" stroke="#6f6257" stroke-width="1.6" marker-end="url(#arr-6f6257)" marker-start="url(#arrs-6f6257)"/>
+<path d="M680,264 L858,350" fill="none" stroke="#6f6257" stroke-width="1.6" marker-end="url(#arr-6f6257)" marker-start="url(#arrs-6f6257)"/>
+<path d="M640,405 L858,390" fill="none" stroke="#6f6257" stroke-width="1.6" marker-end="url(#arr-6f6257)" marker-start="url(#arrs-6f6257)"/>
+<rect x="665.9" y="377.5" width="158.1" height="16.5" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="745" y="388" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">cart page: name + phone</text></svg></div>
+<ul>
+<li>Each box wraps the one inside it, so every page can use <code>useShop()</code>, <code>useCart()</code>, <code>useFavorites()</code> and <code>useToast()</code>.</li>
+<li>The cart is saved per shop in <b>localStorage</b> (survives a refresh); favourites live in <b>sessionStorage</b> (gone when the tab closes).</li>
+<li>Name and phone are remembered in <code>mb:customer</code> so repeat customers don't type them again.</li>
+</ul>
+</section>
+<section id="shop-routes">
+<h2>5. Shop site: routes &amp; login guard</h2>
+<p class="meta">Which pages need a login and what happens when the token expires.</p>
+<div class="diagram"><svg viewBox="0 0 1160 480" role="img" aria-label="Shop-owner site routes and login guard" style="min-width:835px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr-1d5fa8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arrs-1d5fa8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arr-1f7a4d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arrs-1f7a4d" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arr-6f6257" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arrs-6f6257" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arr-b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker><marker id="arrs-b3261e" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="20" y="40" width="170" height="50" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="105.0" y="70.0" font-size="14" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">open the site  /</text>
+<path d="M190,65 L243,65" fill="none" stroke="#6f6257" stroke-width="1.6" marker-end="url(#arr-6f6257)"/>
+<polygon points="330,25.0 415.0,65 330,105.0 245.0,65" fill="#fff4e3" stroke="#c8792f" stroke-width="1.5"/>
+<text x="330" y="70" font-size="13" font-weight="600" text-anchor="middle" fill="#8a4f17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">token saved?</text>
+<rect x="245" y="180" width="170" height="62" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="330.0" y="202" font-size="14" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/login</text>
+<text x="330.0" y="220" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">POST /auth/shop/login</text>
+<rect x="20" y="180" width="170" height="62" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="105.0" y="202" font-size="14" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/register</text>
+<text x="105.0" y="220" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">slug check + register</text>
+<rect x="245" y="300" width="170" height="62" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="330.0" y="322" font-size="13.5" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/forgot-password</text>
+<text x="330.0" y="340" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">phone → code → new pw</text>
+<path d="M330,105 L330,178" fill="none" stroke="#6f6257" stroke-width="1.6" marker-end="url(#arr-6f6257)"/>
+<rect x="333.6" y="134.5" width="22.9" height="16.5" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="345" y="145" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">no</text>
+<path d="M415,65 L518,65" fill="none" stroke="#6f6257" stroke-width="1.6" marker-end="url(#arr-6f6257)"/>
+<rect x="450.3" y="46.5" width="29.3" height="16.5" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="465" y="57" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">yes</text>
+<path d="M243,211 L192,211" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)" marker-start="url(#arrs-1d5fa8)"/>
+<path d="M330,242 L330,298" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)" marker-start="url(#arrs-1d5fa8)"/>
+<path d="M415,200 L518,200" fill="none" stroke="#1f7a4d" stroke-width="1.6" marker-end="url(#arr-1f7a4d)"/>
+<rect x="428.8" y="181.5" width="74.4" height="16.5" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="466" y="192" font-size="11.5" font-weight="400" text-anchor="middle" fill="#1f7a4d" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">save token</text>
+<rect x="520" y="20" width="620" height="330" rx="12" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="540" y="44" font-size="14" font-weight="700" text-anchor="start" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">app/(app)/  —  ShopProvider + AppShell (sidebar)</text>
+<rect x="540" y="66" width="184" height="46" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="632.0" y="94.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/dashboard</text>
+<rect x="738" y="66" width="184" height="46" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="830.0" y="94.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/orders</text>
+<rect x="936" y="66" width="184" height="46" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="1028.0" y="94.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/products</text>
+<rect x="540" y="128" width="184" height="46" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="632.0" y="156.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/products/new</text>
+<rect x="738" y="128" width="184" height="46" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="830.0" y="156.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/products/{id}/edit</text>
+<rect x="936" y="128" width="184" height="46" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="1028.0" y="156.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/categories</text>
+<rect x="540" y="190" width="184" height="46" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="632.0" y="218.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/qr</text>
+<rect x="738" y="190" width="184" height="46" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="830.0" y="218.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/settings</text>
+<rect x="936" y="190" width="184" height="46" rx="10" fill="#ffffff" stroke="#cdbfae" stroke-width="1.5"/>
+<text x="1028.0" y="218.0" font-size="13" font-weight="700" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">/subscription</text>
+<text x="540" y="274" font-size="12.5" font-weight="400" text-anchor="start" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">• every api() call adds the token (mb_shop_token)</text>
+<text x="540" y="296" font-size="12.5" font-weight="400" text-anchor="start" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">• polls GET /shop/orders/new every 5 s → badge, banner, sound</text>
+<text x="540" y="318" font-size="12.5" font-weight="400" text-anchor="start" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">• login / register / forgot-password use app/(auth)/ (no sidebar)</text>
+<rect x="700" y="395" width="330" height="60" rx="10" fill="#fbe9e7" stroke="#b3261e" stroke-width="1.5"/>
+<text x="865.0" y="417" font-size="13" font-weight="700" text-anchor="middle" fill="#8c1d17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">any API call returns 401</text>
+<text x="865.0" y="435" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">logout(): clear token → /login</text>
+<path d="M865,350 L865,393" fill="none" stroke="#b3261e" stroke-width="1.6" marker-end="url(#arr-b3261e)"/>
+<path d="M700,425 L470,425 L470,232 L417,232" fill="none" stroke="#b3261e" stroke-width="1.6" marker-end="url(#arr-b3261e)"/></svg></div>
+<ul>
+<li><code>/</code> checks for a saved token: yes → dashboard, no → login.</li>
+<li>Login, register and forgot-password use the <code>(auth)</code> layout; all other pages use <code>(app)</code> with <code>ShopProvider</code> + the sidebar.</li>
+<li>Any 401 from the API (token expired) clears the token and returns to <code>/login</code>.</li>
+</ul>
+</section>
+<section id="polling">
+<h2>6. Shop site: new-order alert</h2>
+<p class="meta">How the shop site notices new orders and plays a sound.</p>
+<div class="legend"><span><b style="color:#1d5fa8">──▶</b> call / request</span><span><b style="color:#1f7a4d">- - ▶</b> response</span><span><b style="color:#c8792f">↺</b> work inside the same part</span></div><div class="diagram"><svg viewBox="0 0 1160 646" role="img" aria-label="New-order polling" style="min-width:835px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr-1d5fa8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arrs-1d5fa8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arr-1f7a4d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arrs-1f7a4d" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arr-6f6257" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arrs-6f6257" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arr-c8792f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8792f"/></marker><marker id="arrs-c8792f" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8792f"/></marker><marker id="arr-cdbfae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cdbfae"/></marker><marker id="arrs-cdbfae" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cdbfae"/></marker></defs><rect x="47.0" y="20" width="170" height="50" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="132.0" y="42" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">ShopProvider</text>
+<text x="132.0" y="60" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">lib/shop-context.tsx</text>
+<path d="M132.0,70 L132.0,634" fill="none" stroke="#cdbfae" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="271.0" y="20" width="170" height="50" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="356.0" y="42" font-size="13" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Spring Boot API</text>
+<text x="356.0" y="60" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">:8080</text>
+<path d="M356.0,70 L356.0,634" fill="none" stroke="#cdbfae" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="495.0" y="20" width="170" height="50" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="580.0" y="42" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">AppShell</text>
+<text x="580.0" y="60" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">badge + banner</text>
+<path d="M580.0,70 L580.0,634" fill="none" stroke="#cdbfae" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="719.0" y="20" width="170" height="50" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="804.0" y="42" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Orders / Dashboard</text>
+<text x="804.0" y="60" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">pages</text>
+<path d="M804.0,70 L804.0,634" fill="none" stroke="#cdbfae" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="943.0" y="20" width="170" height="50" rx="10" fill="#f6f2ec" stroke="#d9cfc2" stroke-width="1.5"/>
+<text x="1028.0" y="42" font-size="13" font-weight="700" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Web Audio</text>
+<text x="1028.0" y="60" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">lib/sound.ts</text>
+<path d="M1028.0,70 L1028.0,634" fill="none" stroke="#cdbfae" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M132.0,108 L352.0,108" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="188.6" y="90.0" width="110.8" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="244.0" y="101" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">1. GET /shop/me</text>
+<path d="M356.0,148 L136.0,148" fill="none" stroke="#1f7a4d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-1f7a4d)"/>
+<rect x="108.0" y="130.0" width="272.1" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="244.0" y="141" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">2. ShopProfile  (401 → logout → /login)</text>
+<path d="M132.0,188 L352.0,188" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="101.2" y="170.0" width="285.5" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="244.0" y="181" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">3. GET /shop/orders?date=today&amp;status=ALL</text>
+<path d="M356.0,228 L136.0,228" fill="none" stroke="#1f7a4d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-1f7a4d)"/>
+<rect x="181.9" y="210.0" width="124.2" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="244.0" y="221" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">4. today&#x27;s orders</text>
+<path d="M132.0,256 L166.0,256 L166.0,278 L136.0,278" fill="none" stroke="#c8792f" stroke-width="1.6" marker-end="url(#arr-c8792f)"/>
+<rect x="169.0" y="260.0" width="325.8" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="174.0" y="271" font-size="12" font-weight="400" text-anchor="start" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">5. afterId = highest id → old orders never ring</text>
+<line x1="20" y1="309" x2="1140" y2="309" stroke="#c8792f" stroke-dasharray="3 4"/>
+<rect x="21.0" y="302.0" width="285.5" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="26" y="313" font-size="12" font-weight="600" text-anchor="start" fill="#8a4f17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">loop · every 5 seconds (POLL_INTERVAL_MS)</text>
+<path d="M132.0,352 L352.0,352" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="128.1" y="334.0" width="231.8" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="244.0" y="345" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">6. GET /shop/orders/new?afterId=…</text>
+<path d="M356.0,392 L136.0,392" fill="none" stroke="#1f7a4d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-1f7a4d)"/>
+<rect x="175.2" y="374.0" width="137.7" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="244.0" y="385" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">7. [] or new orders</text>
+<path d="M132.0,420 L166.0,420 L166.0,442 L136.0,442" fill="none" stroke="#c8792f" stroke-width="1.6" marker-end="url(#arr-c8792f)"/>
+<rect x="169.0" y="424.0" width="292.2" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="174.0" y="435" font-size="12" font-weight="400" text-anchor="start" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">8. new? afterId = newest · ordersVersion++</text>
+<path d="M132.0,482 L576.0,482" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="213.2" y="464.0" width="285.5" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="356.0" y="475" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">9. newOrders → badge count + alert banner</text>
+<path d="M132.0,522 L800.0,522" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="345.4" y="504.0" width="245.2" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="468.0" y="515" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">10. ordersVersion changed → refetch</text>
+<path d="M132.0,562 L1024.0,562" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="467.5" y="544.0" width="225.0" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="580.0" y="555" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">11. playBeep()  (if sound is on)</text>
+<rect x="555.4" y="583" width="497.19999999999993" height="26" rx="6" fill="#fff8ec" stroke="#c8792f" stroke-width="1.5"/>
+<text x="804.0" y="601" font-size="12" font-weight="400" text-anchor="middle" fill="#8a4f17" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif" font-style="italic">blocked by the browser? banner shows “enable sound” → plays after a click</text></svg></div>
+<ul>
+<li><b>Step 5:</b> existing orders are skipped, so opening the site doesn't ring for old orders.</li>
+<li><b>Steps 6–11:</b> every 5 seconds the site asks only for orders newer than the last one it saw.</li>
+<li>The sound is made with the Web Audio API; browsers block sound until the user clicks once, so the banner offers an “enable sound” button.</li>
+</ul>
+</section>
+<section id="admin">
+<h2>7. Admin site: approve a payment</h2>
+<p class="meta">What happens when the platform admin clicks Approve.</p>
+<div class="legend"><span><b style="color:#1d5fa8">──▶</b> call / request</span><span><b style="color:#1f7a4d">- - ▶</b> response</span><span><b style="color:#c8792f">↺</b> work inside the same part</span></div><div class="diagram"><svg viewBox="0 0 1160 452" role="img" aria-label="Admin approves a payment" style="min-width:835px" xmlns="http://www.w3.org/2000/svg"><defs><marker id="arr-1d5fa8" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arrs-1d5fa8" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1d5fa8"/></marker><marker id="arr-1f7a4d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arrs-1f7a4d" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a4d"/></marker><marker id="arr-6f6257" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arrs-6f6257" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6f6257"/></marker><marker id="arr-c8792f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8792f"/></marker><marker id="arrs-c8792f" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c8792f"/></marker><marker id="arr-cdbfae" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cdbfae"/></marker><marker id="arrs-cdbfae" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#cdbfae"/></marker></defs><rect x="75.0" y="20" width="170" height="50" rx="10" fill="#e5eefa" stroke="#1d5fa8" stroke-width="1.5"/>
+<text x="160.0" y="42" font-size="13" font-weight="700" text-anchor="middle" fill="#123f73" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">Admin site</text>
+<text x="160.0" y="60" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">payments page</text>
+<path d="M160.0,70 L160.0,440" fill="none" stroke="#cdbfae" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="355.0" y="20" width="170" height="50" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="440.0" y="42" font-size="13" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">AdminController</text>
+<text x="440.0" y="60" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">admin/</text>
+<path d="M440.0,70 L440.0,440" fill="none" stroke="#cdbfae" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="635.0" y="20" width="170" height="50" rx="10" fill="#f3e8dc" stroke="#6b3e1e" stroke-width="1.5"/>
+<text x="720.0" y="42" font-size="13" font-weight="700" text-anchor="middle" fill="#6b3e1e" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">AdminService</text>
+<text x="720.0" y="60" font-size="11.5" font-weight="400" text-anchor="middle" fill="#6f6257" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">admin/</text>
+<path d="M720.0,70 L720.0,440" fill="none" stroke="#cdbfae" stroke-width="1.2" stroke-dasharray="6 4"/>
+<rect x="915.0" y="20" width="170" height="50" rx="10" fill="#e3f3ea" stroke="#1f7a4d" stroke-width="1.5"/>
+<text x="1000.0" y="50.0" font-size="13" font-weight="700" text-anchor="middle" fill="#155637" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">PostgreSQL</text>
+<path d="M1000.0,70 L1000.0,440" fill="none" stroke="#cdbfae" stroke-width="1.2" stroke-dasharray="6 4"/>
+<path d="M160.0,108 L436.0,108" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="110.2" y="90.0" width="379.6" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="300.0" y="101" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">1. POST /api/admin/payments/{id}/approve  (ADMIN token)</text>
+<path d="M440.0,148 L716.0,148" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="497.7" y="130.0" width="164.6" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="580.0" y="141" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">2. approve(adminId, id)</text>
+<path d="M720.0,188 L996.0,188" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="781.1" y="170.0" width="157.8" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="860.0" y="181" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">3. load payment + shop</text>
+<path d="M720.0,216 L754.0,216 L754.0,238 L724.0,238" fill="none" stroke="#c8792f" stroke-width="1.6" marker-end="url(#arr-c8792f)"/>
+<rect x="757.0" y="220.0" width="251.9" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="762.0" y="231" font-size="12" font-weight="400" text-anchor="start" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">4. status must be PENDING (else 409)</text>
+<path d="M720.0,266 L754.0,266 L754.0,288 L724.0,288" fill="none" stroke="#c8792f" stroke-width="1.6" marker-end="url(#arr-c8792f)"/>
+<rect x="757.0" y="270.0" width="393.0" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="762.0" y="281" font-size="12" font-weight="400" text-anchor="start" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">5. extend(): from expiresAt if still valid, else from now</text>
+<path d="M720.0,328 L996.0,328" fill="none" stroke="#1d5fa8" stroke-width="1.6" marker-end="url(#arr-1d5fa8)"/>
+<rect x="656.8" y="310.0" width="406.5" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="860.0" y="321" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">6. payment VERIFIED · shop PAID + new expiry · activity log</text>
+<path d="M720.0,368 L444.0,368" fill="none" stroke="#1f7a4d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-1f7a4d)"/>
+<rect x="524.6" y="350.0" width="110.8" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="580.0" y="361" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">7. AdminPayment</text>
+<path d="M440.0,408 L164.0,408" fill="none" stroke="#1f7a4d" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#arr-1f7a4d)"/>
+<rect x="170.7" y="390.0" width="258.6" height="17.0" rx="4" fill="#ffffff" opacity="0.92"/>
+<text x="300.0" y="401" font-size="12" font-weight="400" text-anchor="middle" fill="#2b2118" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Khmer', sans-serif">8. 200 JSON → refresh table + summary</text></svg></div>
+<ul>
+<li>Only a PENDING payment can be approved or rejected (409 otherwise).</li>
+<li>The new months are added to the current expiry if it hasn't passed yet, otherwise from today.</li>
+<li>Every approve / reject / close / reopen is saved in the admin activity log.</li>
+</ul>
+</section>
+</main>
+</div>
+</body>
+</html>

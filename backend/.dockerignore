@@ -1,0 +1,17 @@
+# Keep the build context small: only pom.xml and src/ are needed
+target/
+uploads/
+*.log
+.idea/
+*.iml
+.vscode/
+.git/
+README.md
+docs/
+Dockerfile
+.dockerignore
+
+# never bake secrets into the image
+.env
+.env.*
+docker-compose.yml

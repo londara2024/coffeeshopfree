@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shared package – Morning Bean Frontend</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <h1>☕ Morning Bean Web</h1>
+  <div class="sub">Frontend guide · Next.js</div>
+  <div class="group">Start here</div>
+  <a href="index.html#overview">Overview</a>
+  <a href="index.html#structure">Folder structure</a>
+  <a href="index.html#run">How to run</a>
+  <a href="index.html#flow">How a page talks to the API</a>
+  <a href="index.html#storage">Browser storage</a>
+  <a href="index.html#patterns">Common patterns</a>
+  <a href="Diagrams.html">Diagrams</a>
+  <div class="group">Apps &amp; package</div>
+  <a href="ClientApp.html">1. Customer site (client)</a>
+  <a href="ShopApp.html">2. Shop-owner site (shop)</a>
+  <a href="AdminApp.html">3. Admin site (admin)</a>
+  <a href="UiPackage.html" class="active">4. Shared package (@mb/ui)</a>
+  <div class="group">Other guides</div>
+  <a href="../controllers/index.html">Backend controllers guide →</a>
+</nav>
+
+<main>
+
+<div class="crumb"><a href="index.html">Frontend guide</a> / Shared package</div>
+<section id="ui">
+  <h2>4. Shared package <span class="pill folder">packages/ui</span> <span class="pill folder">@mb/ui</span></h2>
+  <p class="meta">Imported by all three apps as <code>import { apiFetch, formatUsd, Icon } from "@mb/ui"</code>. Code written here once is used everywhere, so the apps look and behave the same.</p>
+
+  <h3>Files</h3>
+  <table>
+<tr><th>File</th><th>Type</th><th>Role</th></tr>
+<tr><td><code>src/<wbr>api.ts</code></td><td class="kind">API client</td><td><code>API_BASE_URL</code> (from <code>NEXT_PUBLIC_API_URL</code>); <code>apiFetch&lt;T&gt;(path, {method, body, token, onUnauthorized, signal})</code>; <code>apiUpload(path, file, token)</code> (multipart <code>file</code>); <code>ApiError</code> (status, code, message, fields); <code>createTokenStore(key)</code>.</td></tr>
+<tr><td><code>src/<wbr>types.ts</code></td><td class="kind">Types</td><td>TypeScript copies of every backend DTO (<code>PublicShop</code>, <code>ShopProduct</code>, <code>ShopOrder</code>, <code>PublicOrder</code>, <code>PlaceOrderRequest</code>, <code>Dashboard</code>, <code>AdminShopPage</code>, …) and enums (<code>OrderStatus</code>, <code>Size</code>, <code>PlanStatus</code>, …). They must match <code>docs/API.md</code>.</td></tr>
+<tr><td><code>src/<wbr>format.ts</code></td><td class="kind">Helpers</td><td><code>formatUsd</code>, <code>formatKhr</code>, <code>formatPrice</code>, <code>khmerDigits</code>, <code>formatDateKh</code>, <code>formatDateTimeKh</code>, <code>formatTime</code>, <code>formatLongDateKh</code>, <code>toIsoDate</code> (Phnom Penh day), <code>cn()</code> (join class names). Khmer labels: <code>SIZE_LABEL</code>, <code>SUGAR_LEVELS</code>, <code>ORDER_STATUS_LABEL</code>, <code>PLAN_STATUS_LABEL</code>, <code>PAYMENT_STATUS_LABEL</code>, <code>SUBSCRIPTION_METHOD_LABEL</code>.</td></tr>
+<tr><td><code>src/<wbr>components.tsx</code></td><td class="kind">Components</td><td><code>Icon</code> (Material Symbols), <code>ProductImage</code> (photo, or a coffee-cup placeholder when there is none), <code>Spinner</code>, <code>ErrorBanner</code>.</td></tr>
+<tr><td><code>src/<wbr>theme.css</code></td><td class="kind">Design tokens</td><td>Tailwind v4 <code>@theme</code>: the colours, font sizes, radius, spacing and animation timings from the designs, as classes with the design's own names. Font: Battambang for every text style. Also fixes icon sizes, so that <code>text-[18px]</code> works on icons.</td></tr>
+<tr><td><code>src/<wbr>index.ts</code></td><td class="kind">Entry</td><td>Re-exports everything above.</td></tr>
+</table>
+
+  <h3>How <code>apiFetch</code> works</h3>
+  <ol class="steps">
+    <li>Builds the URL <code>API_BASE_URL + path</code>, sets <code>Accept: application/json</code>, and adds <code>Content-Type</code> for JSON (not for file uploads).</li>
+    <li>Adds <code>Authorization: Bearer …</code> when a token is given.</li>
+    <li>If the network fails it throws <code>ApiError(0, "NETWORK")</code> with a Khmer "can't connect to the server" message.</li>
+    <li>On 401 it calls <code>onUnauthorized()</code> (the apps log out).</li>
+    <li>On any non-2xx response it reads the <code>{ error, message, fields }</code> body and throws <code>ApiError</code>.</li>
+    <li>On 204 it returns <code>undefined</code>; otherwise it returns the parsed JSON as type <code>T</code>.</li>
+  </ol>
+
+  <h3>When you change the backend</h3>
+  <div class="note">If you add or change a field in a backend DTO, update <code>src/types.ts</code> as well, then run <code>npm run typecheck</code>. TypeScript will show every page that needs a change.</div>
+</section>
+<div class="pager"><a href="AdminApp.html"><small>← Previous</small>3. Admin site (admin)</a><a class="next" href="../controllers/index.html"><small>Next →</small>Backend controllers guide</a></div>
+
+</main>
+</div>
+</body>
+</html>

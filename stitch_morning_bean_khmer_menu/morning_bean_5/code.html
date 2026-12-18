@@ -1,0 +1,420 @@
+<!DOCTYPE html><html lang="km"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Morning Bean — ការកុម្ម៉ង់របស់ខ្ញុំ</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success-container': '#DCFCE7',
+        'on-success-container': '#166534',
+        'telegram': '#1B7BB9',
+        'on-telegram': '#FFFFFF',
+        'khqr-red': '#D12026',
+        'on-khqr-red': '#FFFFFF',
+        'light-primary': '#502C12',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#6B4226',
+        'light-on-primary-container': '#E9B08C',
+        'light-secondary': '#71594B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FDDCCA',
+        'light-on-secondary-container': '#785F51',
+        'light-tertiary': '#003C40',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#1F5358',
+        'light-on-tertiary-container': '#93C5CB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFF8F5',
+        'light-on-background': '#1F1B18',
+        'light-surface': '#FFF8F5',
+        'light-surface-dim': '#E2D8D3',
+        'light-surface-bright': '#FFF8F5',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#FCF1ED',
+        'light-surface-container': '#F6ECE7',
+        'light-surface-container-high': '#F1E6E1',
+        'light-surface-container-highest': '#EBE0DC',
+        'light-on-surface': '#1F1B18',
+        'light-surface-variant': '#F2DFD5',
+        'light-on-surface-variant': '#51443D',
+        'light-outline': '#83746C',
+        'light-outline-variant': '#D5C3B9',
+        'light-inverse-surface': '#352F2C',
+        'light-inverse-on-surface': '#F9EFEA',
+        'light-inverse-primary': '#F4BA96',
+        'light-shadow': '#000000',
+        'light-scrim': '#000000',
+        'dark-primary': '#F4BA96',
+        'dark-on-primary': '#4B270D',
+        'dark-primary-container': '#6B4226',
+        'dark-on-primary-container': '#E9B08C',
+        'dark-secondary': '#DFC0AF',
+        'dark-on-secondary': '#3F2C20',
+        'dark-secondary-container': '#584235',
+        'dark-on-secondary-container': '#CDAF9E',
+        'dark-tertiary': '#9DCFD5',
+        'dark-on-tertiary': '#00363B',
+        'dark-tertiary-container': '#1F5358',
+        'dark-on-tertiary-container': '#93C5CB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#171210',
+        'dark-on-background': '#EBE0DC',
+        'dark-surface': '#171210',
+        'dark-surface-dim': '#171210',
+        'dark-surface-bright': '#3E3835',
+        'dark-surface-container-lowest': '#110D0B',
+        'dark-surface-container-low': '#1F1B18',
+        'dark-surface-container': '#231F1C',
+        'dark-surface-container-high': '#2E2926',
+        'dark-surface-container-highest': '#393431',
+        'dark-on-surface': '#EBE0DC',
+        'dark-surface-variant': '#51443D',
+        'dark-on-surface-variant': '#D5C3B9',
+        'dark-outline': '#9E8D85',
+        'dark-outline-variant': '#51443D',
+        'dark-inverse-surface': '#EBE0DC',
+        'dark-inverse-on-surface': '#352F2C',
+        'dark-inverse-primary': '#805437',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '20px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Kantumruy Pro"', 'sans-serif'],
+        'body': ['"Kantumruy Pro"', 'sans-serif'],
+        'label': ['"Kantumruy Pro"', 'sans-serif'],
+        'mono': ['"Source Code Pro"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['15px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@600;700&amp;family=Kantumruy+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-[884px] max-w-md mx-auto bg-light-surface flex flex-col relative pb-24" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- 1. Header with Back Arrow and Title -->
+    <header class="sticky top-0 z-20 bg-light-surface/95 px-page-margin pt-4 pb-3 flex items-center gap-3 border-b border-light-outline-variant/40">
+      <button data-component-id="button-icon-surface" data-component-type="button" data-component-variant="icon" type="button" aria-label="ត្រឡប់ក្រោយ" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-surface-container text-light-on-surface shrink-0 transition-transform duration-state-change ease-state-change active:scale-95 hover:bg-light-surface-container-high">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </button>
+      <h1 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">ការកុម្ម៉ង់របស់ខ្ញុំ</h1>
+    </header>
+
+    <main class="flex flex-col gap-5 px-page-margin pt-4">
+
+      <!-- 2. List of Ordered Items -->
+      <section aria-label="បញ្ជីភេសជ្ជៈក្នុងការកុម្ម៉ង់" class="flex flex-col gap-3" id="order-items-list">
+
+        <!-- Item 1: ឡាតេទឹកកក x2 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-unit-usd="1.50" data-unit-khr="6000" data-qty="2" class="order-item flex flex-col gap-2.5 bg-light-surface-container-lowest rounded-lg p-3 border border-light-outline-variant/50 shadow-sm">
+          <div class="flex items-start gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrDdTD9rLtpzQYlq6WfYLExmrWF7xMDOULl0j4xiZU-d4RQKjTGd33DW2O_CHInM3DHPWnK7sUKfr_Z3eEFr5jIOqjSRl91LDHQiRWnX7MU8mOyBKNoBOJa5xk37uoEjR7-2v6MzU8OIN8syVNMZL0a6oBLR7agwb2NfKpEnrhVVOuvVmQ_6GhI2K8ymvV38RRmrFBpGjiTghEL_9_T4JtEQiyzvoIUTVxIaOZ29weiteXBhAQ" alt="ឡាតេទឹកកក" class="w-16 h-16 rounded-md object-cover bg-light-surface-container shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ឡាតេទឹកកក</h2>
+                <button type="button" aria-label="លុប ឡាតេទឹកកក" class="remove-item-btn inline-flex items-center justify-center w-7 h-7 rounded-full text-light-on-surface-variant hover:text-light-error hover:bg-light-error-container/40 transition-colors duration-state-change ease-state-change shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">ទំហំ កណ្តាល · ស្ករ 50% · គុជ, គ្រីម</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant bg-light-surface-container-low rounded-md px-2 py-1 mt-1 inline-flex items-center gap-1.5 w-fit" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[15px] text-light-primary shrink-0" aria-hidden="true">edit_note</span>
+                <span>ចំណាំ: ទឹកកកតិច</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 border-t border-light-outline-variant/30">
+            <div class="inline-flex items-center gap-2.5 rounded-full bg-light-surface-container px-1.5 py-1">
+              <button type="button" aria-label="បន្ថយចំនួន" class="item-minus w-7 h-7 rounded-full bg-light-surface-container-lowest text-light-on-surface font-title text-title-md flex items-center justify-center shadow-sm active:scale-90">
+                <span data-design-text-token="title-md">−</span>
+              </button>
+              <span class="item-qty min-w-4 text-center font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">2</span>
+              <button type="button" aria-label="បន្ថែមចំនួន" class="item-plus w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-title text-title-md flex items-center justify-center shadow-sm active:scale-90">
+                <span data-design-text-token="title-md">+</span>
+              </button>
+            </div>
+            <span class="item-price font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">$3.00 · 12,000៛</span>
+          </div>
+        </article>
+
+        <!-- Item 2: អាមេរិកាណូ x1 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" data-unit-usd="1.25" data-unit-khr="5000" data-qty="1" class="order-item flex flex-col gap-2.5 bg-light-surface-container-lowest rounded-lg p-3 border border-light-outline-variant/50 shadow-sm">
+          <div class="flex items-start gap-3">
+            <img src="https://lh3.googleusercontent.com/aida/ALJJyrCGG_IaHZ0QAWvNSz3dxw_t4YyoO7E3wbqgeHEalVauczTiMiltXZPBhuRyUaXoTi-hRop7nPUlo_S5wl6N_yEdAATm3JxTWRrL4AyGVo6fWZJ3AqCzxi2z7ejUeTrBMFVf1fLCvppFRr9DmJpGn3KERXrIBavUctzB4O9srJsDpsSe4_uMeEvQEKUt6eDrVPtngzC8GWnm1pHSIHq6KnosJmo1wOKndcK9GwcZDhkkCDgbiYa0Zm8" alt="អាមេរិកាណូ" class="w-16 h-16 rounded-md object-cover bg-light-surface-container shrink-0">
+            <div class="flex-1 min-w-0 flex flex-col gap-0.5">
+              <div class="flex items-start justify-between gap-2">
+                <h2 class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">អាមេរិកាណូ</h2>
+                <button type="button" aria-label="លុប អាមេរិកាណូ" class="remove-item-btn inline-flex items-center justify-center w-7 h-7 rounded-full text-light-on-surface-variant hover:text-light-error hover:bg-light-error-container/40 transition-colors duration-state-change ease-state-change shrink-0">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </div>
+              <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">ទំហំ តូច · ស្ករ 0%</p>
+              <p class="font-body text-body-sm text-light-on-surface-variant bg-light-surface-container-low rounded-md px-2 py-1 mt-1 inline-flex items-center gap-1.5 w-fit" data-design-text-token="body-sm">
+                <span class="material-symbols-outlined text-[15px] text-light-primary shrink-0" aria-hidden="true">edit_note</span>
+                <span>ចំណាំ: ទឹកកកដាក់ផ្សេង</span>
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 border-t border-light-outline-variant/30">
+            <div class="inline-flex items-center gap-2.5 rounded-full bg-light-surface-container px-1.5 py-1">
+              <button type="button" aria-label="បន្ថយចំនួន" class="item-minus w-7 h-7 rounded-full bg-light-surface-container-lowest text-light-on-surface font-title text-title-md flex items-center justify-center shadow-sm active:scale-90">
+                <span data-design-text-token="title-md">−</span>
+              </button>
+              <span class="item-qty min-w-4 text-center font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">1</span>
+              <button type="button" aria-label="បន្ថែមចំនួន" class="item-plus w-7 h-7 rounded-full bg-light-primary text-light-on-primary font-title text-title-md flex items-center justify-center shadow-sm active:scale-90">
+                <span data-design-text-token="title-md">+</span>
+              </button>
+            </div>
+            <span class="item-price font-title text-title-md text-light-on-surface tabular-nums" data-design-text-token="title-md">$1.25 · 5,000៛</span>
+          </div>
+        </article>
+
+      </section>
+
+      <!-- 3. Total Row -->
+      <section aria-label="សរុបទឹកប្រាក់" class="flex items-center justify-between py-3 px-4 rounded-lg bg-light-surface-container border border-light-outline-variant/50">
+        <span class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">សរុប</span>
+        <span id="order-total" class="font-title text-title-lg text-light-primary tabular-nums" data-design-text-token="title-lg">$4.25 · 17,000៛</span>
+      </section>
+
+      <!-- Order Type Buttons: ទិញផ្ទាល & កាម៉ង -->
+      <section aria-label="ប្រភេទការទិញ" class="grid grid-cols-2 gap-2.5" role="radiogroup">
+        <button type="button" role="radio" aria-checked="true" data-order-type="in-store" class="order-type-btn inline-flex items-center justify-center gap-2 rounded-full bg-light-primary text-light-on-primary px-4 py-3 font-label text-label-lg shadow-sm transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">storefront</span>
+          <span data-design-text-token="label-lg">ទិញផ្ទាល</span>
+        </button>
+        <button type="button" role="radio" aria-checked="false" data-order-type="order" class="order-type-btn inline-flex items-center justify-center gap-2 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container px-4 py-3 font-label text-label-lg transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">shopping_bag</span>
+          <span data-design-text-token="label-lg">កាម៉ង</span>
+        </button>
+      </section>
+
+      <!-- 4. Name Input -->
+      <section class="flex flex-col gap-2">
+        <label for="name-input" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ឈ្មោះ</label>
+        <div class="flex items-center gap-2.5 rounded-lg bg-light-surface-container-lowest px-3.5 py-3 border border-light-outline-variant focus-within:border-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">person</span>
+          <input id="name-input" type="text" placeholder="ឈ្មោះរបស់អ្នក" class="w-full bg-transparent border-none p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0 focus:outline-none">
+        </div>
+      </section>
+
+      <!-- 5. Phone Number Input (Required) -->
+      <section class="flex flex-col gap-2">
+        <label for="phone-input" class="font-title text-title-md text-light-on-surface flex items-center gap-1" data-design-text-token="title-md">
+          <span>លេខទូរស័ព្ទ</span>
+          <span class="text-light-error" aria-hidden="true">*</span>
+        </label>
+        <div class="flex items-center gap-2.5 rounded-lg bg-light-surface-container-lowest px-3.5 py-3 border border-light-outline-variant focus-within:border-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant shrink-0" aria-hidden="true">call</span>
+          <input id="phone-input" type="tel" required placeholder="012 345 678" class="w-full bg-transparent border-none p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant tabular-nums focus:ring-0 focus:outline-none">
+        </div>
+      </section>
+
+      <!-- 5b. Comment / Note Textarea (Optional) -->
+      
+
+      <!-- 6. Payment Method Section -->
+      <section aria-labelledby="payment-heading" class="flex flex-col gap-2.5">
+        <h2 id="payment-heading" class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">វិធីបង់ប្រាក់</h2>
+        <div role="radiogroup" aria-labelledby="payment-heading" class="grid grid-cols-1 gap-2.5">
+
+          <!-- Option 1: Cash at the shop -->
+          <button type="button" role="radio" aria-checked="true" data-payment="cash" class="payment-card flex items-center justify-between gap-3 rounded-lg p-3.5 bg-light-surface-container-low border-2 border-light-primary text-left transition-colors duration-state-change ease-state-change">
+            <span class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">payments</span>
+              </span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">សាច់ប្រាក់នៅហាង</span>
+            </span>
+            <span class="payment-radio w-5 h-5 rounded-full border-2 border-light-primary flex items-center justify-center shrink-0">
+              <span class="payment-dot w-2.5 h-2.5 rounded-full bg-light-primary"></span>
+            </span>
+          </button>
+
+          <!-- Option 2: Scan KHQR / ABA -->
+          <button type="button" role="radio" aria-checked="false" data-payment="khqr" class="payment-card flex items-center justify-between gap-3 rounded-lg p-3.5 bg-light-surface-container-lowest border border-light-outline-variant/60 text-left transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-low">
+            <span class="flex items-center gap-3">
+              <span class="w-10 h-10 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">qr_code_2</span>
+              </span>
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">ស្កេន KHQR / ABA</span>
+            </span>
+            <span class="payment-radio w-5 h-5 rounded-full border-2 border-light-outline flex items-center justify-center shrink-0">
+              <span class="payment-dot w-2.5 h-2.5 rounded-full bg-light-primary hidden"></span>
+            </span>
+          </button>
+
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 6. Fixed Bottom Full-Width Brown Button -->
+    <div class="fixed bottom-4 left-1/2 -translate-x-1/2 w-full max-w-md px-page-margin z-30">
+      <button id="submit-order-btn" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center rounded-full bg-light-primary text-light-on-primary px-6 py-3.5 font-label text-label-lg shadow-lg transition-transform duration-state-change ease-state-change active:scale-[0.99] hover:bg-light-primary-container">
+        <span data-design-text-token="label-lg">ផ្ញើការកុម្ម៉ង់</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    (function () {
+      var orderTotalEl = document.getElementById('order-total');
+
+      function recalcTotal() {
+        var totalUsd = 0;
+        var totalKhr = 0;
+        document.querySelectorAll('.order-item').forEach(function (row) {
+          var unitUsd = parseFloat(row.getAttribute('data-unit-usd') || '0');
+          var unitKhr = parseInt(row.getAttribute('data-unit-khr') || '0', 10);
+          var qty = parseInt(row.getAttribute('data-qty') || '1', 10);
+          var rowUsd = unitUsd * qty;
+          var rowKhr = unitKhr * qty;
+          row.querySelector('.item-qty').textContent = String(qty);
+          row.querySelector('.item-price').textContent = '$' + rowUsd.toFixed(2) + ' · ' + rowKhr.toLocaleString('en-US') + '៛';
+          totalUsd += rowUsd;
+          totalKhr += rowKhr;
+        });
+        orderTotalEl.textContent = '$' + totalUsd.toFixed(2) + ' · ' + totalKhr.toLocaleString('en-US') + '៛';
+      }
+
+      document.querySelectorAll('.order-item').forEach(function (row) {
+        row.querySelector('.item-minus').addEventListener('click', function () {
+          var qty = parseInt(row.getAttribute('data-qty') || '1', 10);
+          if (qty > 1) {
+            row.setAttribute('data-qty', String(qty - 1));
+            recalcTotal();
+          }
+        });
+        row.querySelector('.item-plus').addEventListener('click', function () {
+          var qty = parseInt(row.getAttribute('data-qty') || '1', 10);
+          row.setAttribute('data-qty', String(qty + 1));
+          recalcTotal();
+        });
+        row.querySelector('.remove-item-btn').addEventListener('click', function () {
+          row.remove();
+          recalcTotal();
+        });
+      });
+
+      var orderTypeBtns = document.querySelectorAll('.order-type-btn');
+      orderTypeBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          orderTypeBtns.forEach(function (b) {
+            var isSelected = b === btn;
+            b.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              b.classList.remove('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant', 'text-light-on-surface', 'hover:bg-light-surface-container');
+              b.classList.add('bg-light-primary', 'text-light-on-primary', 'shadow-sm');
+            } else {
+              b.classList.remove('bg-light-primary', 'text-light-on-primary', 'shadow-sm');
+              b.classList.add('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant', 'text-light-on-surface', 'hover:bg-light-surface-container');
+            }
+          });
+        });
+      });
+
+      var paymentCards = document.querySelectorAll('.payment-card');
+      paymentCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+          paymentCards.forEach(function (c) {
+            var isSelected = c === card;
+            c.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+            var radio = c.querySelector('.payment-radio');
+            var dot = c.querySelector('.payment-dot');
+            if (isSelected) {
+              c.classList.remove('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant/60');
+              c.classList.add('bg-light-surface-container-low', 'border-2', 'border-light-primary');
+              radio.classList.remove('border-light-outline');
+              radio.classList.add('border-light-primary');
+              dot.classList.remove('hidden');
+            } else {
+              c.classList.remove('bg-light-surface-container-low', 'border-2', 'border-light-primary');
+              c.classList.add('bg-light-surface-container-lowest', 'border', 'border-light-outline-variant/60');
+              radio.classList.remove('border-light-primary');
+              radio.classList.add('border-light-outline');
+              dot.classList.add('hidden');
+            }
+          });
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

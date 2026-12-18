@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Customer site – Morning Bean Frontend</title>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="layout">
+
+<nav>
+  <h1>☕ Morning Bean Web</h1>
+  <div class="sub">Frontend guide · Next.js</div>
+  <div class="group">Start here</div>
+  <a href="index.html#overview">Overview</a>
+  <a href="index.html#structure">Folder structure</a>
+  <a href="index.html#run">How to run</a>
+  <a href="index.html#flow">How a page talks to the API</a>
+  <a href="index.html#storage">Browser storage</a>
+  <a href="index.html#patterns">Common patterns</a>
+  <a href="Diagrams.html">Diagrams</a>
+  <div class="group">Apps &amp; package</div>
+  <a href="ClientApp.html" class="active">1. Customer site (client)</a>
+  <a href="ShopApp.html">2. Shop-owner site (shop)</a>
+  <a href="AdminApp.html">3. Admin site (admin)</a>
+  <a href="UiPackage.html">4. Shared package (@mb/ui)</a>
+  <div class="group">Other guides</div>
+  <a href="../controllers/index.html">Backend controllers guide →</a>
+</nav>
+
+<main>
+
+<div class="crumb"><a href="index.html">Frontend guide</a> / Customer site</div>
+<section id="client">
+  <h2>1. Customer site <span class="pill folder">apps/client</span> <span class="pill open">No login</span></h2>
+  <p class="meta">Package <code>@mb/client</code> · <code>http://localhost:3000</code> · Mobile-first, also works on desktop · Backend: <a href="../controllers/PublicController.html">PublicController</a></p>
+  <p>The customer scans the QR code on the table and opens <code>/{slug}</code> (for example <code>/morningbean</code>). They browse the menu, choose size, sugar and add-ons, add drinks to the cart, and send the order. No account is needed.</p>
+
+  <h3>Pages (routes)</h3>
+  <table>
+<tr><th>URL</th><th>File</th><th>What the page does</th><th>API calls</th></tr>
+<tr><td class="path">/</td><td><code>app/<wbr>page.tsx</code></td><td>Landing page: explains the 3 steps (scan QR → choose → send) and links to the demo menu <code>/morningbean</code>.</td><td class="api"><span class="meta">none</span></td></tr>
+<tr><td class="path">/{slug}</td><td><code>app/<wbr>[slug]/<wbr>page.tsx</code></td><td>The menu: search box, category chips, product cards with quick add (+), and a floating bar showing the cart count and total.</td><td class="api"><div><span class="m GET">GET</span> <code>/public/shops/{slug}</code></div></td></tr>
+<tr><td class="path">/{slug}/product/{id}</td><td><code>app/<wbr>[slug]/<wbr>product/<wbr>[id]/<wbr>page.tsx</code></td><td>Product detail: choose size (S/M/L), sugar 0–100%, add-ons, note and quantity. The price updates live. "Add to cart".</td><td class="api"><span class="meta">none</span></td></tr>
+<tr><td class="path">/{slug}/cart</td><td><code>app/<wbr>[slug]/<wbr>cart/<wbr>page.tsx</code></td><td>Cart and checkout: change quantities, enter name and phone, choose dine-in or takeaway and cash or KHQR, then send the order.</td><td class="api"><div><span class="m POST">POST</span> <code>/public/shops/{slug}/orders</code></div></td></tr>
+<tr><td class="path">/{slug}/order/{token}</td><td><code>app/<wbr>[slug]/<wbr>order/<wbr>[token]/<wbr>page.tsx</code></td><td>Order confirmation: order number, items, total, the shop's payment QR if the customer chose KHQR (otherwise "pay at the counter"), and a Telegram button.</td><td class="api"><div><span class="m GET">GET</span> <code>/public/orders/{token}</code></div></td></tr>
+<tr><td class="path">/{slug}/favorites</td><td><code>app/<wbr>[slug]/<wbr>favorites/<wbr>page.tsx</code></td><td>Products the customer marked with ♥ in this visit.</td><td class="api"><span class="meta">none</span></td></tr>
+<tr><td class="path">(any bad URL)</td><td><code>app/<wbr>not-found.tsx</code></td><td>404 page.</td><td class="api"><span class="meta">none</span></td></tr>
+</table>
+  <div class="note">The menu is loaded <b>once</b> by the <code>/[slug]</code> layout and shared with every page under it. That is why the product, cart and favourites pages make no extra API calls and switch instantly.</div>
+
+  <h3>Related files</h3>
+  <table>
+<tr><th>File</th><th>Type</th><th>Role</th></tr>
+<tr><td><code>app/<wbr>[slug]/<wbr>layout.tsx</code></td><td class="kind">Layout</td><td>Checks the slug format (a bad slug such as <code>favicon.ico</code> gives 404 without calling the API) and wraps the pages in <code>ShopShell</code>.</td></tr>
+<tr><td><code>components/<wbr>ShopShell.tsx</code></td><td class="kind">Component</td><td>Nests the providers: <code>ShopProvider → FavoritesProvider → CartProvider → ToastProvider</code>. Shows loading, shop not found, network error (retry) or shop closed instead of the page.</td></tr>
+<tr><td><code>lib/<wbr>shop-context.tsx</code></td><td class="kind">Context</td><td>Fetches <code>GET /public/shops/{slug}</code>. <code>useShop()</code> returns the shop; <code>reload()</code> fetches it again (used after an order fails).</td></tr>
+<tr><td><code>lib/<wbr>cart-context.tsx</code></td><td class="kind">Context</td><td>The cart: <code>addLine</code>, <code>quickAdd</code>, <code>setQuantity</code>, <code>removeLine</code>, <code>clear</code>; <code>useCartSummary()</code> gives totals and problems. Saved per shop in localStorage.</td></tr>
+<tr><td><code>lib/<wbr>cart.ts</code></td><td class="kind">Logic</td><td>Pure cart functions: <code>unitPrice</code>, <code>buildLine</code>, <code>lineKey</code> (the same drink with the same options merges into one line), <code>resolveLine</code> (re-prices saved lines against the current menu and flags products that were removed or are out of stock), <code>parseCart</code> (checks stored data). Limits: <code>MAX_QTY = 99</code>, <code>MAX_LINES = 50</code>.</td></tr>
+<tr><td><code>lib/<wbr>favorites-context.tsx</code></td><td class="kind">Context</td><td>Favourite ids in sessionStorage (<code>isFavorite</code>, <code>toggle</code>).</td></tr>
+<tr><td><code>lib/<wbr>storage.ts</code></td><td class="kind">Helper</td><td><code>usePersistentState</code>: like <code>useState</code> but saved to local or session storage, with validation, and safe when storage is blocked.</td></tr>
+<tr><td><code>lib/<wbr>phone.ts</code></td><td class="kind">Helper</td><td><code>normalizePhone</code> / <code>isValidPhone</code>: the same 8–15 digit rule as the backend.</td></tr>
+<tr><td><code>lib/<wbr>toast.tsx</code></td><td class="kind">Context</td><td>Small pop-up messages ("added to cart").</td></tr>
+<tr><td><code>lib/<wbr>use-quick-add.ts</code></td><td class="kind">Hook</td><td>The + button on a card: adds the default size and shows a toast.</td></tr>
+<tr><td><code>components/<wbr>ProductCard.tsx</code></td><td class="kind">Component</td><td>Product tile: image, name, price, heart, + button, out-of-stock label.</td></tr>
+<tr><td><code>components/<wbr>MenuParts.tsx</code></td><td class="kind">Component</td><td><code>SearchBox</code>, <code>CategoryChips</code>, <code>FavoritesHeaderButton</code>, <code>CartIconButton</code>, <code>FloatingOrderBar</code>.</td></tr>
+<tr><td><code>components/<wbr>Headers.tsx</code></td><td class="kind">Component</td><td><code>DesktopHeader</code>, <code>MobileTitleHeader</code>, <code>ShopLogo</code>, <code>CartPill</code>, <code>BackToMenuPill</code>.</td></tr>
+<tr><td><code>components/<wbr>CartLineItem.tsx</code></td><td class="kind">Component</td><td>One cart row with options summary, price and quantity stepper.</td></tr>
+<tr><td><code>components/<wbr>QtyStepper.tsx</code></td><td class="kind">Component</td><td>− / number / + control (1–99).</td></tr>
+<tr><td><code>components/<wbr>FavoriteButton.tsx</code></td><td class="kind">Component</td><td>Heart toggle.</td></tr>
+<tr><td><code>components/<wbr>StatusScreen.tsx</code></td><td class="kind">Component</td><td>Full-page states: <code>ShopNotFoundScreen</code>, <code>ShopClosedScreen</code>, <code>RetryScreen</code>.</td></tr>
+</table>
+
+  <h3>How ordering works</h3>
+  <ol class="steps">
+    <li>The customer opens <code>/{slug}</code>. <code>ShopProvider</code> loads the menu. If the shop is closed (<code>open=false</code>), <code>ShopClosedScreen</code> is shown.</li>
+    <li>Adding a drink saves a <b>line</b>: product, size, sugar, add-ons, note, quantity, plus a price snapshot. Lines are kept in <code>mb:cart:{slug}</code>, so a page refresh keeps the cart.</li>
+    <li>On the cart page every saved line is <b>re-priced</b> against the latest menu (<code>resolveLine</code>). Products that were removed or are out of stock are flagged, and the order can't be sent until they are removed.</li>
+    <li>The phone is checked in the browser. Name and phone are remembered in <code>mb:customer</code>.</li>
+    <li>KHQR is offered only if the shop uploaded a payment QR (<code>paymentQrUrl</code>); otherwise payment is cash.</li>
+    <li><code>POST /public/shops/{slug}/orders</code>. On success the cart is cleared and the page moves to <code>/{slug}/order/{token}</code>.</li>
+    <li>On <b>423</b> (shop closed), <b>400</b> or <b>409</b> (for example a product just went out of stock) the menu is reloaded, so the page shows the current state, and the Khmer error message is displayed.</li>
+  </ol>
+  <div class="note">The prices in the browser are for display only. The server recalculates every price, so editing the page can't change what the customer pays.</div>
+</section>
+<div class="pager"><a href="index.html"><small>← Back</small>Overview</a><a class="next" href="ShopApp.html"><small>Next →</small>2. Shop-owner site (shop)</a></div>
+
+</main>
+</div>
+</body>
+</html>
