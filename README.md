@@ -7,12 +7,13 @@ See [PROPOSAL.md](PROPOSAL.md) for the product overview.
 
 ```
 coffeeshopfree/
+├── docker-compose.yml       the whole stack: PostgreSQL 18 + API + nightly DB backup + 3 frontends
+├── .env.example             settings (template, safe to share)
+├── .env                     your real settings (copy of .env.example; never commit)
 ├── backend/                 Spring Boot 3.5 API (Java 17, PostgreSQL, Flyway, JWT)
-│   ├── Dockerfile           builds the API image
-│   ├── docker-compose.yml   PostgreSQL 18 + API + nightly DB backup
-│   ├── .env.example         backend settings (template, safe to share)
-│   └── .env                 your real settings (copy of .env.example; never commit)
+│   └── Dockerfile           builds the API image
 ├── frontend/                npm workspaces
+│   ├── Dockerfile           builds one frontend image (APP=client|shop|admin)
 │   ├── apps/client/         Customer menu        → http://localhost:3000/{slug}
 │   ├── apps/shop/           Shop-owner dashboard → http://localhost:3001
 │   ├── apps/admin/          Platform admin       → http://localhost:3002
@@ -26,14 +27,22 @@ coffeeshopfree/
 
 Requirements: Docker Desktop and Node 20+. Java 17 and Maven 3.9 are only needed if you run the backend without Docker.
 
-```bash
-# 1. Database + backend API in Docker  → http://localhost:8080/api  (Swagger: /swagger-ui.html)
-cd backend
-docker compose up -d --build         # PostgreSQL 18 + Spring Boot; dev seed data on first run
+**Everything in Docker** (from the project root; one file runs the backend and all 3 frontends):
 
-#    …or, to work on backend code: database in Docker, API with Maven (still in backend/)
+```bash
+docker compose up -d --build         # PostgreSQL 18 + Spring Boot + backups + 3 Next.js apps; dev seed data on first run
+docker compose ps                    # see what is running
+docker compose down                  # stop everything (data is kept)
+```
+
+**Working on the code** (hot reload):
+
+```bash
+# 1. Database (+ API) in Docker, from the project root
+docker compose up -d postgres backend db-backup
+#    …or, to work on backend code: only the database in Docker, API with Maven
 #    docker compose up -d postgres
-#    mvn spring-boot:run
+#    cd backend && mvn spring-boot:run
 
 # 2. Frontends (new terminal)
 cd frontend
@@ -41,7 +50,7 @@ npm install
 npm run dev                          # starts all 3 apps (or dev:client / dev:shop / dev:admin)
 ```
 
-Backend settings live in `backend/.env` (template: `backend/.env.example`). If port 8080 or 5432 is already used on your computer, set `API_PORT` / `DB_PORT` there. If you change `API_PORT`, also set `NEXT_PUBLIC_API_URL` in the frontends.
+Settings live in `.env` in the project root (template: `.env.example`). If port 8080 or 5432 is already used on your computer, set `API_PORT` / `DB_PORT` there. If you change `API_PORT`, also set `NEXT_PUBLIC_API_URL` (in `.env` for Docker, in the frontends' `.env.local` for `npm run dev`).
 
 ### Demo logins (dev seed)
 

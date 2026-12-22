@@ -1,0 +1,2 @@
+# local secrets (keep .env.example)
+.env

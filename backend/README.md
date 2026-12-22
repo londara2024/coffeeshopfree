@@ -25,12 +25,12 @@ There are two ways to run the backend:
 
 ### Option A: run with Docker (no Java needed)
 
-From the `backend/` folder, where `Dockerfile`, `docker-compose.yml` and `.env` are:
+One `docker-compose.yml` in the **project root** (next to `.env`) runs the whole stack: the database, the API, backups and the 3 frontends. Run the commands from the project root:
 
 ```bash
-cd backend
-docker compose up -d --build      # build the API image, start PostgreSQL 18 + the API + backups
-docker compose ps                 # both should become "healthy" (the API needs about 30 s)
+docker compose up -d --build      # build all images, start everything
+docker compose up -d --build postgres backend db-backup   # only the backend part
+docker compose ps                 # postgres + backend should become "healthy" (the API needs about 30 s)
 docker compose logs -f backend    # follow the API logs
 ```
 
@@ -50,13 +50,14 @@ How it is built (`backend/Dockerfile`, multi-stage):
 
 The first build takes several minutes because it downloads Maven and the dependencies. Later builds reuse the cache and take under a minute.
 
-**Settings:** `backend/.env` holds the settings (a copy of `backend/.env.example` with the local development values). Change values there, for example `JWT_SECRET`, `APP_ENCRYPTION_KEY`, or `API_PORT` / `DB_PORT` if 8080 or 5432 is already used on your computer. Docker Compose reads `.env` automatically.
+**Settings:** `.env` in the project root holds the settings (a copy of `.env.example` with the local development values). Change values there, for example `JWT_SECRET`, `APP_ENCRYPTION_KEY`, or `API_PORT` / `DB_PORT` if 8080 or 5432 is already used on your computer. Docker Compose reads `.env` automatically.
 
 | Service | Image | Host port | Volume |
 |---|---|---|---|
 | `postgres` | `postgres:18-alpine` | `127.0.0.1:${DB_PORT:-5432}` (this machine only) | `morning_bean_pgdata` → `/var/lib/postgresql` |
 | `backend` | `morning-bean-api:latest` (built from `backend/`) | `${API_PORT:-8080}` | `morning_bean_uploads` → `/app/uploads` |
 | `db-backup` | `postgres:18-alpine` | none | `morning_bean_backups` → `/backups` |
+| `client` / `shop` / `admin` | `morning-bean-<app>:latest` (built from `frontend/`) | `3000` / `3001` / `3002` | none |
 
 Inside Docker, the API reaches the database at `postgres:5432` (the service name), not `localhost`.
 
@@ -73,7 +74,7 @@ Inside Docker, the API reaches the database at `postgres:5432` (the service name
 
 #### Step 1: start only the database
 
-With Docker (from the `backend/` folder):
+With Docker (from the project root):
 
 ```bash
 docker compose up -d postgres

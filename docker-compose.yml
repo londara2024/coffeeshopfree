@@ -1,17 +1,28 @@
-# Morning Bean — backend stack (PostgreSQL + Spring Boot API + nightly DB backup)
+# Morning Bean — whole stack in one file:
+#   PostgreSQL + Spring Boot API + nightly DB backup + the 3 Next.js frontends
 #
-# Run these from the backend/ folder (where this file and .env are):
-#   docker compose up -d --build     build the API image and start both services
+# Run these from the project root (where this file and .env are):
+#   docker compose up -d --build     build the images and start everything
+#   docker compose up -d --build backend postgres db-backup   only the backend
 #   docker compose logs -f backend   follow the API logs
 #   docker compose down              stop (data is kept in the volumes)
 #   docker compose down -v           stop and DELETE the database + uploads
 #
-# Settings come from backend/.env (copy .env.example to .env and change the values).
+# Settings come from .env in this folder (copy .env.example to .env and change the values).
+#
+#   Customer menu  http://localhost:3000/morningbean   (CLIENT_PORT)
+#   Shop owner     http://localhost:3001/login         (SHOP_PORT)
+#   Admin          http://localhost:3002/login         (ADMIN_PORT)
+#   API            http://localhost:8080/api           (API_PORT; Swagger: /swagger-ui.html)
+# Ports taken by another project? Change them in .env (see .env.example).
 #
 # Backups: the db-backup service writes a compressed pg_dump every night to the
 # morning_bean_backups volume and keeps 14 days. Restore one with:
 #   docker compose exec -T postgres sh -c 'gunzip -c /backups/<file>.sql.gz | psql -U "$POSTGRES_USER" -d morning_bean'
 # Copy backups off the server too (another disk, cloud storage); a volume dies with the machine.
+#
+# Building on a small Docker VM (2 GB): build one image at a time, e.g.
+#   docker compose build backend; docker compose build client; docker compose build shop; docker compose build admin
 
 # Container logs are rotated (5 x 10 MB per service) so they can't fill the disk.
 # Fixed project name, so containers/volumes keep the same names whichever folder you run from.
@@ -23,7 +34,14 @@ x-logging: &logging
     max-size: "10m"
     max-file: "5"
 
+# Shared by the 3 frontends. NEXT_PUBLIC_* values are baked in at build time (they run in the
+# browser), so rebuild the frontends after changing them.
+x-frontend-args: &frontend-args
+  NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api}
+  NEXT_PUBLIC_MENU_BASE_URL: ${NEXT_PUBLIC_MENU_BASE_URL:-http://localhost:3000}
+
 services:
+  # ---------------------------------------------------------------- backend
   postgres:
     image: postgres:18-alpine
     container_name: morning-bean-postgres
@@ -51,7 +69,7 @@ services:
 
   backend:
     build:
-      context: .
+      context: ./backend
     image: morning-bean-api:latest
     container_name: morning-bean-api
     restart: unless-stopped
@@ -129,6 +147,49 @@ services:
     logging: *logging
     volumes:
       - morning_bean_backups:/backups
+
+  # --------------------------------------------------------------- frontend
+  client:
+    build:
+      context: ./frontend
+      args:
+        <<: *frontend-args
+        APP: client
+    image: morning-bean-client:latest
+    container_name: morning-bean-client
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "${CLIENT_PORT:-3000}:3000"
+    logging: *logging
+
+  shop:
+    build:
+      context: ./frontend
+      args:
+        <<: *frontend-args
+        APP: shop
+    image: morning-bean-shop:latest
+    container_name: morning-bean-shop
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "${SHOP_PORT:-3001}:3001"
+    logging: *logging
+
+  admin:
+    build:
+      context: ./frontend
+      args:
+        <<: *frontend-args
+        APP: admin
+    image: morning-bean-admin:latest
+    container_name: morning-bean-admin
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "${ADMIN_PORT:-3002}:3002"
+    logging: *logging
 
 volumes:
   morning_bean_pgdata:
