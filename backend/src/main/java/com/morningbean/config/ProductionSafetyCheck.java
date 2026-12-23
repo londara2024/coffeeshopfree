@@ -41,6 +41,13 @@ public class ProductionSafetyCheck {
         log.warn("Development settings in use (fine locally, NOT for production):\n - {}", String.join("\n - ", problems));
     }
 
+    /** https:// and not this machine (localhost / 127.0.0.1). */
+    static boolean isPublicHttps(String url) {
+        if (url == null) return false;
+        String u = url.trim().toLowerCase(java.util.Locale.ROOT);
+        return u.startsWith("https://") && !u.contains("localhost") && !u.contains("127.0.0.1");
+    }
+
     static List<String> problems(AppProperties p, boolean swaggerEnabled, String dbPassword) {
         List<String> out = new ArrayList<>();
         String secret = p.jwt().secret();
@@ -56,6 +63,11 @@ public class ProductionSafetyCheck {
             out.add("TELEGRAM_WEBHOOK_SECRET is the development default: set a long random value");
         if (p.cors().allowedOrigins().stream().anyMatch(o -> o.contains("localhost") || o.contains("127.0.0.1") || o.equals("*")))
             out.add("CORS_ALLOWED_ORIGINS contains localhost or *: list only your real https:// site addresses");
+        // Menu links and QR codes are built from CLIENT_BASE_URL; once printed, a wrong address can't be fixed.
+        if (!isPublicHttps(p.clientBaseUrl()))
+            out.add("CLIENT_BASE_URL is " + p.clientBaseUrl() + ": set the customer site's real https:// address (menu links and QR codes use it)");
+        if (!isPublicHttps(p.publicBaseUrl()))
+            out.add("PUBLIC_BASE_URL is " + p.publicBaseUrl() + ": set the API's real https:// address (uploaded image links use it)");
         if (dbPassword == null || dbPassword.isBlank() || DEV_DB_PASSWORD.equals(dbPassword) || dbPassword.length() < 12)
             out.add("DB_PASSWORD is the development default (or shorter than 12 characters): set a long random value");
         if (p.platform().effectiveKhqr() == null)

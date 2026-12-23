@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, useState, type InputHTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { cn, Icon } from "@mb/ui";
+import { inputErrorClass, selectClass } from "@/lib/ui";
 
 export function FieldError({ id, children }: { id?: string; children?: ReactNode }) {
   if (!children) return null;
@@ -10,6 +11,149 @@ export function FieldError({ id, children }: { id?: string; children?: ReactNode
       <Icon name="error" className="shrink-0 text-[16px]" />
       <span>{children}</span>
     </p>
+  );
+}
+
+export interface SelectOption<T extends string> {
+  value: T;
+  label: string;
+}
+
+/**
+ * Rounded dropdown, same size as the text inputs (inputClass). Custom-drawn (not a native
+ * <select>) so the open list has rounded corners too. Keyboard: Enter / Space / ↑ ↓ open it,
+ * ↑ ↓ Home End move, Enter picks, Esc / Tab close. A <label htmlFor={id}> names it.
+ */
+export function Select<T extends string>({
+  id,
+  value,
+  options,
+  onChange,
+  invalid,
+  className,
+}: {
+  id: string;
+  value: T;
+  options: SelectOption<T>[];
+  onChange: (value: T) => void;
+  invalid?: boolean;
+  className?: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(0);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const listId = `${id}-list`;
+  const selectedIndex = Math.max(0, options.findIndex((o) => o.value === value));
+  const selected = options[selectedIndex];
+
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", onDown);
+    return () => document.removeEventListener("pointerdown", onDown);
+  }, [open]);
+
+  useEffect(() => {
+    if (open) document.getElementById(`${listId}-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [open, active, listId]);
+
+  const openList = () => {
+    setActive(selectedIndex);
+    setOpen(true);
+  };
+  const pick = (i: number) => {
+    const o = options[i];
+    if (o) onChange(o.value);
+    setOpen(false);
+  };
+
+  const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>) => {
+    const last = options.length - 1;
+    if (!open) {
+      if (["Enter", " ", "ArrowDown", "ArrowUp"].includes(e.key)) {
+        e.preventDefault();
+        openList();
+      }
+      return;
+    }
+    const moves: Record<string, () => number> = {
+      ArrowDown: () => Math.min(last, active + 1),
+      ArrowUp: () => Math.max(0, active - 1),
+      Home: () => 0,
+      End: () => last,
+    };
+    if (moves[e.key]) {
+      e.preventDefault();
+      setActive(moves[e.key]());
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      pick(active);
+    } else if (e.key === "Escape") {
+      e.preventDefault();
+      setOpen(false);
+    } else if (e.key === "Tab") {
+      setOpen(false);
+    }
+  };
+
+  return (
+    <div ref={rootRef} className={cn("relative", className)}>
+      <button
+        id={id}
+        type="button"
+        role="combobox"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={listId}
+        aria-activedescendant={open ? `${listId}-${active}` : undefined}
+        aria-invalid={invalid ? true : undefined}
+        onClick={() => (open ? setOpen(false) : openList())}
+        onKeyDown={onKeyDown}
+        className={cn(selectClass, "flex items-center text-left", open && "border-light-primary", invalid && inputErrorClass)}
+      >
+        <span className="truncate">{selected?.label ?? ""}</span>
+      </button>
+      <Icon
+        name="expand_more"
+        className={cn(
+          "pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[20px] text-light-on-surface-variant transition-transform duration-state-change ease-state-change",
+          open && "rotate-180",
+        )}
+      />
+      {open && (
+        <ul
+          id={listId}
+          role="listbox"
+          aria-labelledby={id}
+          className="absolute top-full right-0 left-0 z-30 mt-1.5 max-h-64 min-w-max overflow-y-auto rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest p-1.5 shadow-lg"
+        >
+          {options.map((o, i) => {
+            const isSelected = o.value === value;
+            return (
+              <li
+                key={o.value}
+                id={`${listId}-${i}`}
+                role="option"
+                aria-selected={isSelected}
+                onPointerEnter={() => setActive(i)}
+                onPointerDown={(e) => e.preventDefault() /* keep focus on the button */}
+                onClick={() => pick(i)}
+                className={cn(
+                  "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2.5 font-body text-body-md text-light-on-surface",
+                  i === active && "bg-light-surface-container",
+                  isSelected && "font-title text-light-primary",
+                )}
+              >
+                <span>{o.label}</span>
+                {isSelected && <Icon name="check" className="text-[18px] text-light-primary" />}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
   );
 }
 

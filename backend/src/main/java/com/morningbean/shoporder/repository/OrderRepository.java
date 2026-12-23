@@ -30,7 +30,9 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
 
     List<CustomerOrder> findTop50ByShopIdAndIdGreaterThanOrderByIdDesc(Long shopId, Long afterId);
 
-    long countByShopIdAndStatusIn(Long shopId, Collection<OrderStatus> statuses);
+    /** Active (NEW / PREPARING) orders of one day: the sidebar badge, matching the Orders page's default day. */
+    long countByShopIdAndStatusInAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+            Long shopId, Collection<OrderStatus> statuses, Instant from, Instant to);
 
     long countByShopId(Long shopId);
 

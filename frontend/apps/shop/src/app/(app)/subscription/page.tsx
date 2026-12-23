@@ -19,7 +19,7 @@ import {
   type SubscriptionMethod,
   type SubscriptionPayment,
 } from "@mb/ui";
-import { ButtonSpinner, FieldError } from "@/components/fields";
+import { ButtonSpinner, FieldError, Select } from "@/components/fields";
 import { EmptyState, ErrorState, SuccessBanner } from "@/components/states";
 import { useShop } from "@/lib/shop-context";
 import { btnPrimary, inputClass, inputErrorClass } from "@/lib/ui";
@@ -244,18 +244,13 @@ export default function SubscriptionPage() {
                 <label htmlFor="pay-method" className="sr-only">
                   វិធីបង់ប្រាក់
                 </label>
-                <select
+                <Select
                   id="pay-method"
                   value={method}
-                  onChange={(e) => setMethod(e.target.value as SubscriptionMethod)}
-                  className={inputClass}
-                >
-                  {PAY_METHODS.map((m) => (
-                    <option key={m} value={m}>
-                      {SUBSCRIPTION_METHOD_LABEL[m]}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setMethod}
+                  options={PAY_METHODS.map((m) => ({ value: m, label: SUBSCRIPTION_METHOD_LABEL[m] }))}
+                  className="sm:min-w-44"
+                />
               </div>
               <FieldError>{refError}</FieldError>
               {formError && !refError && <ErrorBanner>{formError}</ErrorBanner>}

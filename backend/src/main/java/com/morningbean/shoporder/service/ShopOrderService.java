@@ -134,7 +134,10 @@ public class ShopOrderService {
                     ((Number) r[2]).longValue());
         }).toList();
 
-        long active = orders.countByShopIdAndStatusIn(shopId, ACTIVE);
+        // Only today's: the Orders page shows today by default, so an old order nobody finished
+        // must not keep a number on the badge with nothing to see behind it.
+        long active = orders.countByShopIdAndStatusInAndCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                shopId, ACTIVE, AppTime.startOfDay(today), AppTime.startOfNextDay(today));
         return new ShopDtos.Dashboard(todayTotals, monthTotals, top, active);
     }
 

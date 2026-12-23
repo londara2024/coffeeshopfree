@@ -14,6 +14,8 @@ export const card = "bg-light-surface-container-lowest rounded-xl border border-
 export const inputClass =
   "w-full rounded-lg bg-light-surface-container-lowest border border-light-outline-variant px-3.5 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant outline-none focus:border-light-primary transition-colors duration-state-change ease-state-change";
 export const inputErrorClass = "border-2 border-light-error focus:border-light-error";
+/** Dropdown trigger (<Select> in components/fields.tsx): same rounded border, padding and 44 px height as inputClass. */
+export const selectClass = `${inputClass} h-11 cursor-pointer pr-10`;
 
 export const labelClass = "font-title text-title-md text-light-on-surface";
 

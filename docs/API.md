@@ -209,7 +209,7 @@ Dashboard
 { "today": { "orderCount": 52, "totalUsd": 86.5, "totalKhr": 346000 },
   "month": { "orderCount": 1100, "totalUsd": 1940.0, "totalKhr": 7760000 },
   "topProducts": [{ "productId": 1, "productName": "ឡាតេទឹកកក", "imageUrl": null, "quantity": 120 }], // this month, top 5
-  "activeOrderCount": 2 }   // NEW + PREPARING (badge in sidebar)
+  "activeOrderCount": 2 }   // today's NEW + PREPARING (badge in sidebar; same day as the Orders page default)
 ```
 
 Categories

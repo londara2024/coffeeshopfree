@@ -13,9 +13,14 @@ class ProductionSafetyCheckTest {
     }
 
     private static AppProperties props(String secret, boolean seed, String encKey, List<String> cors, String env, String bakong) {
+        return props(secret, seed, encKey, cors, env, bakong, "https://api.example.com", "https://menu.example.com");
+    }
+
+    private static AppProperties props(String secret, boolean seed, String encKey, List<String> cors, String env, String bakong,
+                                       String publicBaseUrl, String clientBaseUrl) {
         return new AppProperties(
                 new AppProperties.Jwt(secret, Duration.ofDays(7), Duration.ofHours(12), Duration.ofMinutes(15)),
-                new AppProperties.Cors(cors), "https://api.example.com", "https://menu.example.com", "./uploads",
+                new AppProperties.Cors(cors), publicBaseUrl, clientBaseUrl, "./uploads",
                 new AppProperties.Telegram("", "Bot", "dev-webhook-secret", "https://api.telegram.org"),
                 encKey, new AppProperties.Platform("", bakong, "MORNING BEAN", "PHNOM PENH"), new AppProperties.Seed(seed), env,
                 new AppProperties.Security(true));
@@ -41,6 +46,16 @@ class ProductionSafetyCheckTest {
         AppProperties none = props("x".repeat(48), false, "y".repeat(40), List.of("https://shop.example.com"), "production", "");
         assertThat(ProductionSafetyCheck.problems(none, false, "a-long-random-db-password"))
                 .singleElement().asString().contains("KHQR");
+    }
+
+    @Test
+    void localhostOrHttpSiteAddressesAreReported() {
+        AppProperties p = props("x".repeat(48), false, "y".repeat(40), List.of("https://shop.example.com"), "production",
+                "morningbean@aclb", "http://api.example.com", "http://localhost:3003");
+        assertThat(ProductionSafetyCheck.problems(p, false, "a-long-random-db-password"))
+                .hasSize(2)
+                .anySatisfy(s -> assertThat(s).startsWith("CLIENT_BASE_URL"))
+                .anySatisfy(s -> assertThat(s).startsWith("PUBLIC_BASE_URL"));
     }
 
     @Test

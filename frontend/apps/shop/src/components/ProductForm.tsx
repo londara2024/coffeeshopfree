@@ -19,7 +19,7 @@ import { KHR_PER_USD } from "@/lib/config";
 import { useShop } from "@/lib/shop-context";
 import { btnPrimary, btnSecondary, card, inputClass, inputErrorClass, labelClass } from "@/lib/ui";
 import { errorMessage, fieldErrors, validateImageFile } from "@/lib/validation";
-import { ButtonSpinner, FieldError, Switch } from "./fields";
+import { ButtonSpinner, FieldError, Select, Switch } from "./fields";
 
 type SizeKey = Exclude<Size, "ONE">;
 const SIZE_KEYS: SizeKey[] = ["S", "M", "L"];
@@ -357,19 +357,13 @@ export function ProductForm({ product, categories }: { product?: ShopProduct; ca
             <label htmlFor="product-type" className={labelClass}>
               ប្រភេទផលិតផល
             </label>
-            <select
+            <Select
               id="product-type"
               value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className={cn(inputClass, errors.categoryId && inputErrorClass)}
-            >
-              <option value="">គ្មានប្រភេទ</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
+              onChange={setCategoryId}
+              invalid={!!errors.categoryId}
+              options={[{ value: "", label: "គ្មានប្រភេទ" }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))]}
+            />
             {categories.length === 0 && (
               <p className="font-body text-body-sm text-light-on-surface-variant">
                 មិនទាន់មានប្រភេទទេ ·{" "}
