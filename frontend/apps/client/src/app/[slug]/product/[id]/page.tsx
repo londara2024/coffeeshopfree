@@ -1,6 +1,6 @@
 "use client";
 
-import { Icon, ProductImage, SIZE_LABEL, SUGAR_LEVELS, cn, formatPrice, formatUsd, type PublicProduct, type Size } from "@mb/ui";
+import { DEFAULT_SUGAR_LEVEL, Icon, ProductImage, SIZE_LABEL, SUGAR_LEVELS, cn, formatPrice, formatUsd, type PublicProduct, type Size } from "@mb/ui";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -41,7 +41,7 @@ function ProductDetail({ product, slug }: { product: PublicProduct; slug: string
 
   const sizes = sortedSizes(product);
   const [size, setSize] = useState<Size | null>(defaultSize(product)?.size ?? null);
-  const [sugar, setSugar] = useState<number>(100);
+  const [sugar, setSugar] = useState<number>(DEFAULT_SUGAR_LEVEL);
   const [addonIds, setAddonIds] = useState<number[]>([]);
   const [note, setNote] = useState("");
   const [qty, setQty] = useState(1);

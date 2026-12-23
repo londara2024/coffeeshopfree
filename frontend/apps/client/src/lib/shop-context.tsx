@@ -11,6 +11,8 @@ export type ShopState =
 interface MenuFilter {
   category: number | "all";
   query: string;
+  /** 0-based menu page */
+  page: number;
 }
 
 interface ShopContextValue {
@@ -18,7 +20,8 @@ interface ShopContextValue {
   state: ShopState;
   /** Re-fetch the shop. `silent` keeps the current data on screen while loading. */
   reload: (silent?: boolean) => void;
-  /** Menu filter lives here so it survives navigating to a product and back. */
+  /** Menu filter lives here so it survives navigating to a product and back.
+   *  Changing the category or search goes back to the first page. */
   filter: MenuFilter;
   setFilter: (f: Partial<MenuFilter>) => void;
 }
@@ -27,7 +30,7 @@ const ShopContext = createContext<ShopContextValue | null>(null);
 
 export function ShopProvider({ slug, children }: { slug: string; children: ReactNode }) {
   const [state, setState] = useState<ShopState>({ status: "loading" });
-  const [filter, setFilterState] = useState<MenuFilter>({ category: "all", query: "" });
+  const [filter, setFilterState] = useState<MenuFilter>({ category: "all", query: "", page: 0 });
   const abortRef = useRef<AbortController | null>(null);
 
   const load = useCallback(
@@ -59,7 +62,15 @@ export function ShopProvider({ slug, children }: { slug: string; children: React
     if (state.status === "ready") document.title = `${state.shop.name} — ម៉ឺនុយ`;
   }, [state]);
 
-  const setFilter = useCallback((f: Partial<MenuFilter>) => setFilterState((prev) => ({ ...prev, ...f })), []);
+  const setFilter = useCallback(
+    (f: Partial<MenuFilter>) =>
+      setFilterState((prev) => {
+        const next = { ...prev, ...f };
+        const narrowed = next.category !== prev.category || next.query !== prev.query;
+        return narrowed && f.page === undefined ? { ...next, page: 0 } : next;
+      }),
+    [],
+  );
   const reload = useCallback((silent = false) => load(silent), [load]);
 
   const value = useMemo(() => ({ slug, state, reload, filter, setFilter }), [slug, state, reload, filter, setFilter]);

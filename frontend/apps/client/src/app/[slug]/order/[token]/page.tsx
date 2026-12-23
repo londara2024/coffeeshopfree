@@ -1,6 +1,6 @@
 "use client";
 
-import { ApiError, Icon, Spinner, apiFetch, cn, formatKhr, formatPrice, formatUsd, type PublicOrder } from "@mb/ui";
+import { ApiError, Icon, Spinner, apiFetch, cn, formatKhr, formatPrice, formatUsd, type OrderStatus, type PublicOrder } from "@mb/ui";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState, type ReactNode } from "react";
@@ -9,6 +9,11 @@ import { IconIllustration, RetryScreen, StatusScreen } from "@/components/Status
 import { useShopOrNull } from "@/lib/shop-context";
 
 type State = { status: "loading" } | { status: "ready"; order: PublicOrder } | { status: "error"; error: ApiError };
+
+/** The order page follows the order's progress itself (no Telegram needed): it re-reads the
+ *  status every 10 s while the tab is visible, until the shop completes or cancels the order. */
+const POLL_MS = 10_000;
+const isFinal = (s: OrderStatus) => s === "COMPLETED" || s === "CANCELLED";
 
 export default function OrderPage() {
   const { slug, token } = useParams<{ slug: string; token: string }>();
@@ -27,6 +32,22 @@ export default function OrderPage() {
       });
     return () => ctrl.abort();
   }, [token, attempt]);
+
+  const liveStatus = state.status === "ready" ? state.order.status : null;
+  useEffect(() => {
+    if (!liveStatus || isFinal(liveStatus)) return;
+    const ctrl = new AbortController();
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      apiFetch<PublicOrder>(`/public/orders/${encodeURIComponent(token)}`, { signal: ctrl.signal })
+        .then((order) => !ctrl.signal.aborted && setState({ status: "ready", order }))
+        .catch(() => {}); // a failed refresh keeps showing what we have; the next tick tries again
+    }, POLL_MS);
+    return () => {
+      window.clearInterval(id);
+      ctrl.abort();
+    };
+  }, [token, liveStatus]);
 
   if (state.status === "loading") {
     return (
@@ -69,23 +90,21 @@ function Confirmation({ order, slug }: { order: PublicOrder; slug: string }) {
 
   const actions = (
     <div className="flex w-full flex-col items-center gap-3 pt-2">
-      {order.telegramUrl && (
-        <a
-          href={order.telegramUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex w-full items-center justify-center gap-2.5 rounded-full bg-telegram px-6 py-3.5 font-label text-label-lg text-on-telegram shadow-sm transition-transform duration-state-change ease-state-change hover:opacity-95 active:scale-[0.99]"
+      <div className="flex flex-wrap items-center justify-center gap-1">
+        <Link
+          href={`/${menuSlug}`}
+          className="inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2.5 font-label text-label-lg text-light-primary transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
         >
-          <TelegramIcon />
-          <span>មើលការកុម្ម៉ង់ក្នុង Telegram</span>
-        </a>
-      )}
-      <Link
-        href={`/${menuSlug}`}
-        className="inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2.5 font-label text-label-lg text-light-primary transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
-      >
-        ត្រឡប់ទៅម៉ឺនុយ
-      </Link>
+          ត្រឡប់ទៅម៉ឺនុយ
+        </Link>
+        <Link
+          href={`/${menuSlug}/order?no=${order.orderNo}`}
+          className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-5 py-2.5 font-label text-label-lg text-light-primary transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
+        >
+          <Icon name="history" className="text-[18px]!" />
+          <span>ប្រវត្តិការកុម្ម៉ង់</span>
+        </Link>
+      </div>
     </div>
   );
 
@@ -104,6 +123,7 @@ function Confirmation({ order, slug }: { order: PublicOrder; slug: string }) {
               ? "សូមបង់ប្រាក់នៅហាង ពេលមកយកភេសជ្ជៈ"
               : "សូមបង់ប្រាក់តាម KHQR / ABA នៅហាង ពេលមកយកភេសជ្ជៈ"}
           </p>
+          <OrderProgress status={order.status} />
           {actions}
         </section>
       </Page>
@@ -123,6 +143,7 @@ function Confirmation({ order, slug }: { order: PublicOrder; slug: string }) {
           <p className="hidden font-body text-body-md text-pretty text-light-on-surface-variant md:block">
             សូមស្កេន KHQR នៅខាងស្តាំដើម្បីបង់ប្រាក់តាមកម្មវិធីធនាគាររបស់អ្នក។
           </p>
+          <OrderProgress status={order.status} />
         </div>
         <div className="flex justify-center md:col-span-5 md:col-start-8 md:row-span-2 md:row-start-1">
           <KhqrCard qrUrl={qrUrl} shopName={order.shop.name} usd={order.totalUsd} khr={order.totalKhr} />
@@ -186,10 +207,48 @@ function KhqrCard({ qrUrl, shopName, usd, khr }: { qrUrl: string; shopName: stri
   );
 }
 
-function TelegramIcon() {
+const STEPS: { status: OrderStatus; label: string; icon: string }[] = [
+  { status: "NEW", label: "ហាងបានទទួល", icon: "receipt_long" },
+  { status: "PREPARING", label: "កំពុងធ្វើ", icon: "coffee_maker" },
+  { status: "COMPLETED", label: "រួចរាល់", icon: "check_circle" },
+];
+
+/** Live order progress: received → preparing → ready, or a cancelled notice. */
+function OrderProgress({ status }: { status: OrderStatus }) {
+  if (status === "CANCELLED") {
+    return (
+      <p
+        role="status"
+        className="flex w-full items-center justify-center gap-2 rounded-xl bg-light-error-container/60 px-4 py-3 font-body text-body-md text-light-error"
+      >
+        <Icon name="cancel" className="shrink-0 text-[20px]!" />
+        <span>ហាងបានបោះបង់ការកុម្ម៉ង់នេះ</span>
+      </p>
+    );
+  }
+  const current = STEPS.findIndex((s) => s.status === status);
   return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-      <path d="M21.9 3.6c.3-.9-.6-1.7-1.5-1.4L2.6 9.1c-1 .4-.9 1.8.1 2.1l4.5 1.4 1.7 5.4c.3.9 1.4 1.1 2 .4l2.5-2.5 4.9 3.6c.8.6 1.9.1 2.1-.8l2.5-15.1zm-4.1 3.7l-8.4 7.6-.3 3-1.2-3.9 9.9-6.7z" />
-    </svg>
+    <ol aria-label="ដំណើរការនៃការកុម្ម៉ង់" className="flex w-full items-start justify-between gap-1">
+      {STEPS.map((step, i) => {
+        const done = i <= current;
+        const active = i === current;
+        return (
+          <li key={step.status} className="flex flex-1 flex-col items-center gap-1.5 text-center" aria-current={active ? "step" : undefined}>
+            <span
+              className={cn(
+                "flex h-10 w-10 items-center justify-center rounded-full transition-colors duration-state-change ease-state-change",
+                done ? "bg-light-primary text-light-on-primary" : "bg-light-surface-container-high text-light-outline",
+                active && status !== "COMPLETED" && "animate-pulse",
+              )}
+            >
+              <Icon name={step.icon} className="text-[20px]!" />
+            </span>
+            <span className={cn("font-label text-label-md", done ? "text-light-on-surface" : "text-light-on-surface-variant")}>
+              {step.label}
+            </span>
+          </li>
+        );
+      })}
+    </ol>
   );
 }

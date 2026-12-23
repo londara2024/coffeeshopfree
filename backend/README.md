@@ -25,11 +25,11 @@ There are two ways to run the backend:
 
 ### Option A: run with Docker (no Java needed)
 
-One `docker-compose.yml` in the **project root** (next to `.env`) runs the whole stack: the database, the API, backups and the 3 frontends. Run the commands from the project root:
+One `docker-compose.yml` in the **project root** runs the whole stack: the database, the API, backups and the 3 frontends. Settings come from `backend/.env` and `frontend/.env`; copy each folder's `.env.example` to `.env` once. Run the commands from the project root, and pass both settings files to every `docker compose up` / `down` / `build` (the short commands in the tables below leave them out for readability):
 
 ```bash
-docker compose up -d --build      # build all images, start everything
-docker compose up -d --build postgres backend db-backup   # only the backend part
+docker compose --env-file backend/.env --env-file frontend/.env up -d --build      # build all images, start everything
+docker compose --env-file backend/.env --env-file frontend/.env up -d --build postgres backend db-backup   # only the backend part
 docker compose ps                 # postgres + backend should become "healthy" (the API needs about 30 s)
 docker compose logs -f backend    # follow the API logs
 ```
@@ -50,14 +50,15 @@ How it is built (`backend/Dockerfile`, multi-stage):
 
 The first build takes several minutes because it downloads Maven and the dependencies. Later builds reuse the cache and take under a minute.
 
-**Settings:** `.env` in the project root holds the settings (a copy of `.env.example` with the local development values). Change values there, for example `JWT_SECRET`, `APP_ENCRYPTION_KEY`, or `API_PORT` / `DB_PORT` if 8080 or 5432 is already used on your computer. Docker Compose reads `.env` automatically.
+**Settings:** `backend/.env` holds the backend settings (a copy of `backend/.env.example` with the local development values). Change values there, for example `JWT_SECRET`, `APP_ENCRYPTION_KEY`, or `API_PORT` / `DB_PORT` if 8080 or 5432 is already used on your computer. The frontend's settings (API address, site ports) are in `frontend/.env`.
 
 | Service | Image | Host port | Volume |
 |---|---|---|---|
 | `postgres` | `postgres:18-alpine` | `127.0.0.1:${DB_PORT:-5432}` (this machine only) | `morning_bean_pgdata` → `/var/lib/postgresql` |
 | `backend` | `morning-bean-api:latest` (built from `backend/`) | `${API_PORT:-8080}` | `morning_bean_uploads` → `/app/uploads` |
 | `db-backup` | `postgres:18-alpine` | none | `morning_bean_backups` → `/backups` |
-| `client` / `shop` / `admin` | `morning-bean-<app>:latest` (built from `frontend/`) | `3000` / `3001` / `3002` | none |
+| `client` / `shop` / `admin` | `morning-bean-<app>:latest` (built from `frontend/`) | none (behind `proxy`) | none |
+| `proxy` | `nginx:1.29-alpine` | `${FRONTEND_PORT:-3000}`: `localhost` → client, `shop.localhost` → shop, `admin.localhost` → admin | none |
 
 Inside Docker, the API reaches the database at `postgres:5432` (the service name), not `localhost`.
 
@@ -293,7 +294,7 @@ A repository or DTO used by several features lives with the feature that owns it
 | `DB_USER` / `DB_PASSWORD` | `morningbean` / `morningbean` | Database login |
 | `PORT` | `8080` | HTTP port |
 | `JWT_SECRET` | dev value | HS256 key, **at least 32 bytes**. Always set it outside development. |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:3001,http://localhost:3002` | Frontend addresses, comma-separated |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:3001,http://localhost:3002` | Frontend addresses, comma-separated. In Docker also add `http://shop.localhost:<FRONTEND_PORT>` and `http://admin.localhost:<FRONTEND_PORT>` (the compose file does this by default) |
 | `PUBLIC_BASE_URL` | `http://localhost:8080` | Used to build image links (`/uploads/...`) |
 | `CLIENT_BASE_URL` | `http://localhost:3000` | Used to build each shop's menu link (`<base>/<slug>`) |
 | `UPLOAD_DIR` | `./uploads` | Where uploaded images are stored |
@@ -388,7 +389,7 @@ Flyway applies it on the next start. Then update the matching entity in `domain/
 | Problem | Fix |
 |---|---|
 | `Connection refused` to port 5432 | PostgreSQL isn't running. Run `docker compose up -d postgres`, or start your local service. |
-| `port is already allocated` when starting Docker | Another program uses 8080 or 5432. Set `API_PORT` / `DB_PORT` in `.env`, or stop the other program. |
+| `port is already allocated` when starting Docker | Another program uses 8080 or 5432. Set `API_PORT` / `DB_PORT` in `backend/.env`, or stop the other program. |
 | `backend` container restarts or is `unhealthy` | Check `docker compose logs backend`. It is usually a database setting or a migration error. |
 | `Schema-validation: missing column …` | An entity and the migration don't match. Add a new `V2__…sql` migration. |
 | `Port 8080 already in use` | Stop the other program, or run with `PORT=8081` and update `NEXT_PUBLIC_API_URL` in the frontends. |

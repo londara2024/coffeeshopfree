@@ -83,6 +83,20 @@ const badgeClass =
   "flex h-5 min-w-5 items-center justify-center rounded-full bg-light-primary px-1 font-label text-label-md text-light-on-primary tabular-nums";
 
 /** Favorites button: round icon + badge on mobile, "♥ ចូលចិត្ត (២)" pill on web. */
+/** Link to the customer's order history (phone + order number). */
+export function OrdersHeaderButton({ slug }: { slug: string }) {
+  return (
+    <Link
+      href={`/${slug}/order`}
+      aria-label="ប្រវត្តិការកុម្ម៉ង់"
+      className="relative inline-flex h-10 w-10 items-center justify-center gap-2 rounded-full bg-light-surface-container font-label text-label-lg text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container-high active:scale-95 md:h-auto md:w-auto md:px-4 md:py-2.5"
+    >
+      <Icon name="history" className="text-[20px]!" />
+      <span className="hidden md:inline">ប្រវត្តិ</span>
+    </Link>
+  );
+}
+
 export function FavoritesHeaderButton({ slug }: { slug: string }) {
   const { ids } = useFavorites();
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import type { PublicProduct } from "@mb/ui";
+import { DEFAULT_SUGAR_LEVEL, type PublicProduct } from "@mb/ui";
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { buildLine, defaultSize, MAX_LINES, MAX_QTY, parseCart, resolveLine, roundUsd, type CartLine, type NewLine } from "./cart";
 import { useShopOrNull } from "./shop-context";
@@ -12,7 +12,7 @@ interface CartContextValue {
   lines: CartLine[];
   ready: boolean;
   addLine: (input: NewLine) => AddResult;
-  /** Default size, no add-ons, 100% sugar when applicable. */
+  /** Default size, no add-ons, default sugar level (50%) when applicable. */
   quickAdd: (product: PublicProduct) => AddResult;
   setQuantity: (key: string, quantity: number) => void;
   removeLine: (key: string) => void;
@@ -51,7 +51,7 @@ export function CartProvider({ slug, children }: { slug: string; children: React
       return addLine({
         product,
         size: size.size,
-        sugarLevel: product.hasSugarLevel ? 100 : null,
+        sugarLevel: product.hasSugarLevel ? DEFAULT_SUGAR_LEVEL : null,
         addonIds: [],
         note: null,
         quantity: 1,

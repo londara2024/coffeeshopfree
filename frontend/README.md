@@ -18,7 +18,7 @@ All data comes from the Spring Boot backend (see [backend/README.md](../backend/
 ## 1. Quick start
 
 ### Requirements
-- Node.js 20 or newer (`node -v`), with npm
+- Node.js 20.12 or newer (`node -v`), with npm
 - The backend running at http://localhost:8080 (otherwise the pages show a "can't connect" message)
 
 ### Install and run (from `frontend/`)
@@ -54,7 +54,9 @@ npm run start -w @mb/shop          # run a production build
 
 ## 2. Configuration
 
-Each app reads a `.env.local` file in its own folder (`apps/<app>/.env.local`). Copy `.env.example` to start.
+All 3 apps read **one** settings file: `frontend/.env`. Copy `frontend/.env.example` to start (`cp .env.example .env`; PowerShell: `Copy-Item .env.example .env`). Each app's `next.config.ts` loads it, and values already set in the environment win.
+
+Docker uses the same file: the root `docker-compose.yml` is run with `--env-file frontend/.env` (plus `--env-file backend/.env`), so `NEXT_PUBLIC_*` are baked into the images and `FRONTEND_PORT` sets the one port all 3 sites share behind the nginx proxy (`frontend/proxy/nginx.conf`): `localhost:<port>` is the customer menu, `shop.localhost:<port>` the shop app, `admin.localhost:<port>` the admin app. Rebuild the images after changing it.
 
 | Variable | Default | Used by | Purpose |
 |---|---|---|---|
@@ -164,4 +166,4 @@ frontend/
 | Logged out right after login | The backend was restarted with a different `JWT_SECRET`. Log in again. |
 | `Port 3000 is already in use` | Stop the other program, or change the port in that app's `package.json` scripts. |
 | KHQR option missing in the cart | The shop hasn't uploaded a payment QR image yet (Settings page). |
-| Changed `.env.local` but nothing happened | Restart `npm run dev`; `NEXT_PUBLIC_*` values are read at startup. |
+| Changed `frontend/.env` but nothing happened | Restart `npm run dev`; `NEXT_PUBLIC_*` values are read at startup. |

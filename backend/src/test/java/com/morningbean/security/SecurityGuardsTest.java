@@ -91,6 +91,7 @@ class SecurityGuardsTest {
         assertThat(RateLimitFilter.match("POST", "/api/auth/shop/forgot-password/verify").name()).isEqualTo("reset-code");
         assertThat(RateLimitFilter.match("POST", "/api/public/shops/morningbean/orders").name()).isEqualTo("place-order");
         assertThat(RateLimitFilter.match("POST", "/api/public/orders").name()).isEqualTo("place-order");
+        assertThat(RateLimitFilter.match("POST", "/api/public/shops/morningbean/orders/lookup").name()).isEqualTo("order-lookup");
         assertThat(RateLimitFilter.match("PUT", "/api/shop/telegram/bot").name()).isEqualTo("telegram");
         assertThat(RateLimitFilter.match("POST", "/api/shop/me/logo").name()).isEqualTo("upload");
         assertThat(RateLimitFilter.match("GET", "/api/public/shops/x").name()).isEqualTo("public-read");

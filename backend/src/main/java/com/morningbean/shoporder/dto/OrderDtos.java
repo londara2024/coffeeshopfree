@@ -43,6 +43,11 @@ public final class OrderDtos {
             @jakarta.validation.constraints.Size(max = 30, message = "ជម្រើសបន្ថែមច្រើនពេក")
             List<@NotNull Long> addonIds) {}
 
+    /** Customer order history: the phone used when ordering, or an order number (#1024), or both. */
+    public record OrderLookupRequest(
+            @jakarta.validation.constraints.Size(max = 20, message = "លេខទូរស័ព្ទមិនត្រឹមត្រូវ") String phone,
+            @Min(value = 0, message = "លេខកុម្ម៉ង់មិនត្រឹមត្រូវ") @Max(value = 99_999_999, message = "លេខកុម្ម៉ង់មិនត្រឹមត្រូវ") Integer orderNo) {}
+
     public record CreateOrderRequest(
             @jakarta.validation.constraints.Size(max = 100, message = "ឈ្មោះវែងពេក") String customerName,
             @NotBlank(message = "សូមបញ្ចូលលេខទូរស័ព្ទ") @jakarta.validation.constraints.Size(max = 20, message = "លេខទូរស័ព្ទមិនត្រឹមត្រូវ") String customerPhone,

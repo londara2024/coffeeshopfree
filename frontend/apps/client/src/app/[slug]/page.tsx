@@ -1,16 +1,18 @@
 "use client";
 
-import { Icon } from "@mb/ui";
+import { Icon, Pagination, paginate } from "@mb/ui";
 import { useMemo } from "react";
 import { CartPill, ShopLogo } from "@/components/Headers";
-import { CartIconButton, CategoryChips, FavoritesHeaderButton, FloatingOrderBar, SearchBox } from "@/components/MenuParts";
+import { CartIconButton, CategoryChips, FavoritesHeaderButton, FloatingOrderBar, OrdersHeaderButton, SearchBox } from "@/components/MenuParts";
 import { ProductCard } from "@/components/ProductCard";
 import { useShop, useShopContext } from "@/lib/shop-context";
+
+const PAGE_SIZE = 12; // fills the 2 / 3 / 4-column grid evenly
 
 export default function MenuPage() {
   const shop = useShop();
   const { slug, filter, setFilter } = useShopContext();
-  const { category, query } = filter;
+  const { category, query, page } = filter;
 
   // Drop a remembered category that no longer exists.
   const activeCategory = category !== "all" && !shop.categories.some((c) => c.id === category) ? "all" : category;
@@ -24,7 +26,13 @@ export default function MenuPage() {
     );
   }, [shop.products, activeCategory, query]);
 
+  const paged = paginate(products, page, PAGE_SIZE);
+
   const setQuery = (v: string) => setFilter({ query: v });
+  const goToPage = (p: number) => {
+    setFilter({ page: p });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="flex min-h-screen flex-col pb-28 md:pb-0">
@@ -36,6 +44,7 @@ export default function MenuPage() {
           </div>
           <SearchBox value={query} onChange={setQuery} className="hidden max-w-md flex-1 md:flex" />
           <div className="flex shrink-0 items-center gap-2 md:gap-3">
+            <OrdersHeaderButton slug={slug} />
             <FavoritesHeaderButton slug={slug} />
             <CartIconButton slug={slug} />
             <span className="hidden md:inline-flex">
@@ -51,11 +60,14 @@ export default function MenuPage() {
 
         <section aria-label="បញ្ជីភេសជ្ជៈ">
           {products.length > 0 ? (
-            <div className="grid grid-cols-2 items-stretch gap-gutter-md md:grid-cols-3 md:gap-5 lg:grid-cols-4">
-              {products.map((p) => (
-                <ProductCard key={p.id} product={p} slug={slug} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-2 items-stretch gap-gutter-md md:grid-cols-3 md:gap-5 lg:grid-cols-4">
+                {paged.items.map((p) => (
+                  <ProductCard key={p.id} product={p} slug={slug} />
+                ))}
+              </div>
+              <Pagination page={paged.page} totalPages={paged.totalPages} onChange={goToPage} className="mt-4 justify-center md:mt-6" />
+            </>
           ) : (
             <div className="flex flex-col items-center gap-2 py-12 text-center md:py-16">
               <Icon name="local_cafe" className="text-[32px]! text-light-on-surface-variant md:text-[36px]!" />

@@ -7,6 +7,16 @@ export function khmerDigits(value: number | string): string {
   return String(value).replace(/[0-9]/g, (d) => KHMER_DIGITS[Number(d)]);
 }
 
+/**
+ * One page of an already-loaded list. `page` is 0-based and clamped into range, so a page that
+ * no longer exists (after a delete or a narrower filter) shows the last page instead of nothing.
+ */
+export function paginate<T>(items: readonly T[], page: number, pageSize: number): { items: T[]; page: number; totalPages: number } {
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const p = Math.min(Math.max(0, page), totalPages - 1);
+  return { items: items.slice(p * pageSize, (p + 1) * pageSize), page: p, totalPages };
+}
+
 /** 1.5 → "$1.50" */
 export function formatUsd(value: number): string {
   return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -24,6 +34,8 @@ export function formatPrice(usd: number, khr: number): string {
 
 export const SIZE_LABEL: Record<Size, string> = { S: "តូច", M: "កណ្តាល", L: "ធំ", ONE: "ធម្មតា" };
 export const SUGAR_LEVELS = [0, 25, 50, 75, 100] as const;
+/** Sugar level picked until the customer chooses another (product page and quick add). */
+export const DEFAULT_SUGAR_LEVEL = 50;
 
 export const ORDER_STATUS_LABEL: Record<OrderStatus, string> = {
   NEW: "ថ្មី",

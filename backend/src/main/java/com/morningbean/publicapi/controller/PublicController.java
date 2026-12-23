@@ -8,6 +8,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -65,6 +66,17 @@ public class PublicController {
     public OrderDtos.PublicOrder placeOrder(@Valid @RequestBody OrderDtos.PlaceOrderRequest req,
                                             @RequestHeader(name = IDEMPOTENCY_HEADER, required = false) String idempotencyKey) {
         return service.placeOrder(req, idempotencyKey);
+    }
+
+    @Operation(summary = "Customer order history (phone or order number)",
+            description = "Send `phone` (the number used when ordering) → that phone's latest 50 orders at this shop, newest first "
+                    + "(empty when none). Send `orderNo` (shown as #1024) → that one order, 404 if there is none. Send both → the "
+                    + "phone's orders if that phone placed that order, else 404. Each order has its `token` for `GET /orders/{token}`. "
+                    + "Tight rate limit.")
+    @PostMapping("/shops/{slug}/orders/lookup")
+    public List<OrderDtos.PublicOrder> orderHistory(@PathVariable String slug,
+                                                    @Valid @RequestBody OrderDtos.OrderLookupRequest req) {
+        return service.orderHistory(slug, req);
     }
 
     @Operation(summary = "Get an order by its public token", description = "Used by the order confirmation page.")

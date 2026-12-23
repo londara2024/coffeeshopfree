@@ -52,6 +52,15 @@ public interface OrderRepository extends JpaRepository<CustomerOrder, Long> {
                                @Param("excluded") OrderStatus excluded,
                                Pageable pageable);
 
+    /** Order history lookup by order number (unique per shop). */
+    Optional<CustomerOrder> findByShopIdAndOrderNo(Long shopId, int orderNo);
+
+    /** Order history lookup: the phone must have placed this order number at this shop. */
+    boolean existsByShopIdAndOrderNoAndCustomerPhone(Long shopId, int orderNo, String customerPhone);
+
+    /** A customer's latest orders at one shop (index idx_orders_shop_phone). */
+    List<CustomerOrder> findTop50ByShopIdAndCustomerPhoneOrderByCreatedAtDescIdDesc(Long shopId, String customerPhone);
+
     /** Earlier order of the same checkout (Idempotency-Key), if any. */
     Optional<CustomerOrder> findByShopIdAndIdempotencyKey(Long shopId, String idempotencyKey);
 }

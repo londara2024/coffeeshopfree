@@ -1,6 +1,7 @@
 "use client";
 
-import { Icon, ProductImage, Spinner, formatPrice, type PublicProduct } from "@mb/ui";
+import { Icon, Pagination, ProductImage, Spinner, formatPrice, paginate, type PublicProduct } from "@mb/ui";
+import { useState } from "react";
 import Link from "next/link";
 import { BackToMenuPill, DesktopHeader, MobileTitleHeader, primaryPillClass } from "@/components/Headers";
 import { defaultSize } from "@/lib/cart";
@@ -9,6 +10,7 @@ import { useShop, useShopContext } from "@/lib/shop-context";
 import { OUT_OF_STOCK, useQuickAdd } from "@/lib/use-quick-add";
 
 const TITLE = "ភេសជ្ជៈដែលខ្ញុំចូលចិត្ត";
+const PAGE_SIZE = 10;
 
 export default function FavoritesPage() {
   const shop = useShop();
@@ -17,6 +19,13 @@ export default function FavoritesPage() {
   const products = ids
     .map((id) => shop.products.find((p) => p.id === id))
     .filter((p): p is PublicProduct => p !== undefined);
+  const [page, setPage] = useState(0);
+  // paginate() moves back a page when the last favorite on this page is removed.
+  const paged = paginate(products, page, PAGE_SIZE);
+  const goToPage = (p: number) => {
+    setPage(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -36,10 +45,11 @@ export default function FavoritesPage() {
             <InfoLine />
           </div>
           <section aria-label="បញ្ជីភេសជ្ជៈដែលចូលចិត្ត" className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
-            {products.map((p) => (
+            {paged.items.map((p) => (
               <FavoriteRow key={p.id} product={p} slug={slug} />
             ))}
           </section>
+          <Pagination page={paged.page} totalPages={paged.totalPages} onChange={goToPage} className="justify-center" />
         </main>
       )}
     </div>

@@ -144,6 +144,14 @@ export interface PlaceOrderRequest extends CreateOrderRequest {
   shopId?: number | null;
   shopName?: string | null;
 }
+/**
+ * POST /public/shops/{slug}/orders/lookup → PublicOrder[]. Send `phone` (that phone's latest 50
+ * orders, newest first) or `orderNo` (that one order); with both, the phone must own the order.
+ */
+export interface OrderLookupRequest {
+  phone?: string;
+  orderNo?: number;
+}
 export interface PublicOrder {
   orderNo: number;
   token: string;

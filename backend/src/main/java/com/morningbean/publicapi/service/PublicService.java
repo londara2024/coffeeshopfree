@@ -182,6 +182,37 @@ public class PublicService {
         return mapper.publicOrder(order, shop);
     }
 
+    /**
+     * A customer's orders at one shop, found by phone or by order number:
+     * <ul>
+     *   <li>phone only → that phone's latest 50 orders, newest first (empty list when none);</li>
+     *   <li>order number only → that one order (404 when there is none);</li>
+     *   <li>both → the phone's latest 50 orders, if that phone placed that order (404 otherwise,
+     *       with one message whichever field is wrong).</li>
+     * </ul>
+     */
+    @Transactional(readOnly = true)
+    public List<OrderDtos.PublicOrder> orderHistory(String slug, OrderDtos.OrderLookupRequest req) {
+        Shop shop = shops.findBySlugAndDeletedAtIsNull(InputRules.normalizeSlug(slug))
+                .orElseThrow(() -> ApiException.notFound(Msg.SHOP_NOT_FOUND));
+        String phone = InputRules.trimToNull(InputRules.normalizePhone(req.phone()));
+        Integer orderNo = req.orderNo();
+        if (phone == null && orderNo == null) throw ApiException.validation("phone", Msg.ORDER_LOOKUP_REQUIRED);
+        if (phone != null && !InputRules.isValidPhone(phone)) throw ApiException.validation("phone", Msg.PHONE_INVALID);
+
+        if (phone == null) {
+            CustomerOrder order = orders.findByShopIdAndOrderNo(shop.getId(), orderNo)
+                    .orElseThrow(() -> ApiException.notFound(Msg.ORDER_NOT_FOUND));
+            return List.of(mapper.publicOrder(order, shop));
+        }
+        if (orderNo != null && !orders.existsByShopIdAndOrderNoAndCustomerPhone(shop.getId(), orderNo, phone)) {
+            throw ApiException.notFound(Msg.ORDER_LOOKUP_NO_MATCH);
+        }
+        return orders.findTop50ByShopIdAndCustomerPhoneOrderByCreatedAtDescIdDesc(shop.getId(), phone).stream()
+                .map(o -> mapper.publicOrder(o, shop))
+                .toList();
+    }
+
     @Transactional(readOnly = true)
     public OrderDtos.PublicOrder order(String token) {
         if (token == null || !token.matches("[0-9a-fA-F]{32}")) throw ApiException.notFound(Msg.ORDER_NOT_FOUND);

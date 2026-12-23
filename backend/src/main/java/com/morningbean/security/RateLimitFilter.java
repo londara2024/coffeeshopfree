@@ -40,6 +40,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
             new Rule("slug-check", "GET", "/api/auth/shop/slug-available", 60, Duration.ofMinutes(1)),
             // customers in one café often share one Wi-Fi IP, so this stays generous
             new Rule("place-order", "POST", "/api/public/**/orders", 30, Duration.ofMinutes(1)),
+            // order history by phone + order number: tight, so order numbers can't be guessed for a known phone
+            new Rule("order-lookup", "POST", "/api/public/shops/*/orders/lookup", 10, Duration.ofMinutes(1)),
             new Rule("telegram", "*", "/api/shop/telegram/**", 20, Duration.ofMinutes(1)),
             new Rule("upload", "POST", "/api/shop/{uploads,me/logo,me/payment-qr}", 30, Duration.ofMinutes(1)),
             new Rule("public-read", "GET", "/api/public/**", 600, Duration.ofMinutes(1)));

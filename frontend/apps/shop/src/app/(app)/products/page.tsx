@@ -1,14 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   cn,
   ErrorBanner,
   formatPrice,
   Icon,
+  Pagination,
   ProductImage,
   Spinner,
+  paginate,
   type ShopCategory,
   type ShopProduct,
 } from "@mb/ui";
@@ -38,6 +40,8 @@ function StatusTag({ product }: { product: ShopProduct }) {
   );
 }
 
+const PAGE_SIZE = 10;
+
 const editBtn =
   "inline-flex items-center gap-1 rounded-full bg-light-surface-container px-3 py-1.5 font-label text-label-md text-light-on-surface hover:bg-light-surface-container-high";
 const deleteBtn =
@@ -53,6 +57,7 @@ export default function ProductsPage() {
   const [toDelete, setToDelete] = useState<ShopProduct | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
 
   const categories = useLoad(() => api<ShopCategory[]>("/shop/categories"), [api]);
   const products = useLoad(() => {
@@ -65,6 +70,14 @@ export default function ProductsPage() {
 
   // "No category" is filtered client-side (the API has no filter for null).
   const list = (products.data ?? []).filter((p) => categoryId !== "none" || p.categoryId === null);
+  // A new filter or search starts again at page 1; paginate() keeps the page in range after a delete.
+  useEffect(() => setPage(0), [categoryId, q]);
+  const paged = paginate(list, page, PAGE_SIZE);
+
+  function goToPage(p: number) {
+    setPage(p);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   async function toggleVisible(p: ShopProduct) {
     setToggling(p.id);
@@ -186,7 +199,7 @@ export default function ProductsPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-light-outline-variant/40">
-                  {list.map((p) => {
+                  {paged.items.map((p) => {
                     const faded = !p.visible || p.outOfStock;
                     return (
                       <tr
@@ -241,7 +254,7 @@ export default function ProductsPage() {
 
           {/* Phone cards */}
           <ul className="flex flex-col gap-3 md:hidden" aria-label="បញ្ជីផលិតផល">
-            {list.map((p) => {
+            {paged.items.map((p) => {
               const faded = !p.visible || p.outOfStock;
               return (
                 <li key={p.id} className={cn(card, "flex flex-col gap-3 p-3", faded && "bg-light-surface-container-low")}>
@@ -276,6 +289,8 @@ export default function ProductsPage() {
               );
             })}
           </ul>
+
+          <Pagination page={paged.page} totalPages={paged.totalPages} onChange={goToPage} />
         </>
       )}
 

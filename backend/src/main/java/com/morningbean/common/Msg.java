@@ -9,6 +9,9 @@ public final class Msg {
     public static final String NOT_FOUND = "រកមិនឃើញទិន្នន័យ";
     public static final String SHOP_NOT_FOUND = "រកមិនឃើញហាងនេះទេ";
     public static final String ORDER_NOT_FOUND = "រកមិនឃើញការកុម្ម៉ង់នេះទេ";
+    public static final String ORDER_LOOKUP_REQUIRED = "សូមបញ្ចូលលេខទូរស័ព្ទ ឬលេខកុម្ម៉ង់";
+    /** Order history lookup: phone + order number don't match (never says which one is wrong). */
+    public static final String ORDER_LOOKUP_NO_MATCH = "រកមិនឃើញការកុម្ម៉ង់ ដែលត្រូវនឹងលេខទូរស័ព្ទ និងលេខកុម្ម៉ង់នេះទេ";
     public static final String PRODUCT_NOT_FOUND = "រកមិនឃើញផលិតផលនេះទេ";
     public static final String CATEGORY_NOT_FOUND = "រកមិនឃើញប្រភេទនេះទេ";
     public static final String PAYMENT_NOT_FOUND = "រកមិនឃើញការបង់ប្រាក់នេះទេ";

@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from "react";
-import { cn } from "./format";
+import { cn, khmerDigits } from "./format";
 
 /** Material Symbols Outlined icon. `filled` sets FILL 1. */
 export function Icon({
@@ -69,5 +69,42 @@ export function ErrorBanner({ children }: { children: ReactNode }) {
       <Icon name="error" className="mt-0.5 text-[18px]" />
       <span>{children}</span>
     </div>
+  );
+}
+
+/** Previous / next page buttons with "page / total" in Khmer digits. Hidden when there is one page. */
+export function Pagination({
+  page,
+  totalPages,
+  onChange,
+  className,
+}: {
+  /** 0-based */
+  page: number;
+  totalPages: number;
+  onChange: (page: number) => void;
+  className?: string;
+}) {
+  if (totalPages <= 1) return null;
+  const btn =
+    "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container disabled:opacity-40 disabled:hover:bg-light-surface-container-lowest";
+  return (
+    <nav className={cn("flex items-center justify-end gap-3", className)} aria-label="ទំព័រ">
+      <button type="button" className={btn} disabled={page <= 0} onClick={() => onChange(page - 1)} aria-label="ទំព័រមុន">
+        <Icon name="chevron_left" className="text-[20px]" />
+      </button>
+      <span className="font-body text-body-md text-light-on-surface-variant tabular-nums">
+        {khmerDigits(page + 1)} / {khmerDigits(totalPages)}
+      </span>
+      <button
+        type="button"
+        className={btn}
+        disabled={page >= totalPages - 1}
+        onClick={() => onChange(page + 1)}
+        aria-label="ទំព័របន្ទាប់"
+      >
+        <Icon name="chevron_right" className="text-[20px]" />
+      </button>
+    </nav>
   );
 }

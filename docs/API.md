@@ -66,6 +66,7 @@ Interactive docs generated from the code: **http://localhost:8080/swagger-ui.htm
 | POST | `/public/shops/{slug}/orders` | `CreateOrderRequest` (+ optional header `Idempotency-Key`) | `201 PublicOrder`. `423 SHOP_CLOSED` if the shop is closed. |
 | POST | `/public/orders` | `PlaceOrderRequest` (+ optional header `Idempotency-Key`) | `201 PublicOrder`. The shop is chosen by `shopId` and/or `shopName` in the body (see below). |
 | GET | `/public/orders/{token}` | – | `PublicOrder` |
+| POST | `/public/shops/{slug}/orders/lookup` | `{ "phone": "012345678" }` or `{ "orderNo": 1024 }` (or both) | `[PublicOrder]` for the order history page `/{slug}/order`. `phone` → that phone's latest 50 orders at this shop, newest first (`[]` when none). `orderNo` → that one order, `404` if none. Both → the phone's orders if that phone placed that order, else `404`. Neither → `400`. Rate limit 10/min per IP. |
 | GET | `/public/products?shopId=&shopName=&categoryId=&q=&page=0&size=20` | – | `PublicProductPage` (below) |
 | GET | `/public/products/{id}` | – | `PublicProductItem`. `404 NOT_FOUND` if the product is hidden or deleted, or its shop is closed. |
 

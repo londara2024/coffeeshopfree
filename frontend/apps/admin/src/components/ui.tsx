@@ -6,7 +6,6 @@ import {
   PAYMENT_STATUS_LABEL,
   PLAN_STATUS_LABEL,
   cn,
-  khmerDigits,
   type PlanStatus,
   type SubscriptionPaymentStatus,
 } from "@mb/ui";
@@ -82,38 +81,8 @@ export function FilterTabs<T extends string>({
   );
 }
 
-export function Pagination({
-  page,
-  totalPages,
-  onChange,
-}: {
-  page: number;
-  totalPages: number;
-  onChange: (page: number) => void;
-}) {
-  if (totalPages <= 1) return null;
-  const btn =
-    "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container disabled:opacity-40 disabled:hover:bg-light-surface-container-lowest";
-  return (
-    <nav className="flex items-center justify-end gap-3" aria-label="ទំព័រ">
-      <button type="button" className={btn} disabled={page <= 0} onClick={() => onChange(page - 1)} aria-label="ទំព័រមុន">
-        <Icon name="chevron_left" className="text-[20px]" />
-      </button>
-      <span className="font-body text-body-md text-light-on-surface-variant tabular-nums">
-        {khmerDigits(page + 1)} / {khmerDigits(totalPages)}
-      </span>
-      <button
-        type="button"
-        className={btn}
-        disabled={page >= totalPages - 1}
-        onClick={() => onChange(page + 1)}
-        aria-label="ទំព័របន្ទាប់"
-      >
-        <Icon name="chevron_right" className="text-[20px]" />
-      </button>
-    </nav>
-  );
-}
+/** Shared with the shop and client apps. */
+export { Pagination } from "@mb/ui";
 
 /** Simple accessible modal dialog. Closes on Escape and on backdrop click. */
 export function Modal({
