@@ -25,7 +25,7 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: "CLOSED", label: "បានបិទ" },
 ];
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 /** "012345678" → "012 345 678" */
 function formatPhone(phone: string) {
@@ -245,9 +245,11 @@ export default function ShopsPage() {
       {data && (
         <div className="flex items-center justify-between gap-4">
           <span className="font-body text-body-sm text-light-on-surface-variant">
-            សរុប {khmerDigits(data.totalItems)} ហាង
+            {data.totalItems === 0
+              ? `សរុប ០ ហាង`
+              : `${khmerDigits(data.page * PAGE_SIZE + 1)}–${khmerDigits(data.page * PAGE_SIZE + data.items.length)} នៃ ${khmerDigits(data.totalItems)} ហាង`}
           </span>
-          <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />
+          <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} alwaysShow />
         </div>
       )}
 

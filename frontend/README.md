@@ -19,7 +19,7 @@ All data comes from the Spring Boot backend (see [backend/README.md](../backend/
 
 ### Requirements
 - Node.js 20.12 or newer (`node -v`), with npm
-- The backend running at http://localhost:8080 (otherwise the pages show a "can't connect" message)
+- The backend running at http://localhost:8081 (otherwise the pages show a "can't connect" message)
 
 ### Install and run (from `frontend/`)
 
@@ -29,8 +29,8 @@ npm install            # installs all 3 apps + the shared package at once
 npm run dev            # starts all 3 apps
 # or one at a time:
 npm run dev:client     # http://localhost:3000
-npm run dev:shop       # http://localhost:3001
-npm run dev:admin      # http://localhost:3002
+npm run dev:shop       # http://localhost:3001/shop
+npm run dev:admin      # http://localhost:3002/admin
 ```
 
 ### Try it
@@ -38,8 +38,8 @@ npm run dev:admin      # http://localhost:3002
 | Open | Login |
 |---|---|
 | http://localhost:3000/morningbean | none (demo shop menu) |
-| http://localhost:3001/login | phone `012345678` / password `123456` |
-| http://localhost:3002/login | `admin@morningbean.local` / `Admin@123` (leave the code empty) |
+| http://localhost:3001/shop/login | phone `012345678` / password `123456` |
+| http://localhost:3002/admin/login | `admin@morningbean.local` / `Admin@123` (leave the code empty) |
 
 ### Other commands
 
@@ -56,11 +56,11 @@ npm run start -w @mb/shop          # run a production build
 
 All 3 apps read **one** settings file: `frontend/.env`. Copy `frontend/.env.example` to start (`cp .env.example .env`; PowerShell: `Copy-Item .env.example .env`). Each app's `next.config.ts` loads it, and values already set in the environment win.
 
-Docker uses the same file: the root `docker-compose.yml` is run with `--env-file frontend/.env` (plus `--env-file backend/.env`), so `NEXT_PUBLIC_*` are baked into the images and `FRONTEND_PORT` sets the one port all 3 sites share behind the nginx proxy (`frontend/proxy/nginx.conf`): `localhost:<port>` is the customer menu, `shop.localhost:<port>` the shop app, `admin.localhost:<port>` the admin app. Rebuild the images after changing it.
+Docker uses the same file: the root `docker-compose.yml` is run with `--env-file frontend/.env` (plus `--env-file backend/.env`), so `NEXT_PUBLIC_*` are baked into the images and `FRONTEND_PORT` sets the one port all 3 sites share behind the nginx proxy (`frontend/proxy/nginx.conf`): `localhost:<port>` is the customer menu, `localhost:<port>/shop` the shop app, `localhost:<port>/admin` the admin app (the shop and admin apps have `basePath` `/shop` and `/admin`, also with `npm run dev`). Rebuild the images after changing it.
 
 | Variable | Default | Used by | Purpose |
 |---|---|---|---|
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8080/api` | all 3 | Backend address |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8081/api` | all 3 | Backend address |
 | `NEXT_PUBLIC_MENU_BASE_URL` | `http://localhost:3000` | shop | Customer-site address shown on the register page |
 
 > If you change the ports or domains, also update `CORS_ALLOWED_ORIGINS` and `CLIENT_BASE_URL` in the backend.

@@ -11,11 +11,11 @@
 #   docker compose --env-file backend/.env --env-file frontend/.env down -v   stop and DELETE the database + uploads
 #   docker compose logs -f backend   follow the API logs
 #
-# The 3 sites share one port (FRONTEND_PORT, frontend/.env) behind the proxy, by subdomain:
+# The 3 sites share one address (FRONTEND_PORT, frontend/.env) behind the proxy, by path:
 #   Customer menu  http://localhost:3000/morningbean
-#   Shop owner     http://shop.localhost:3000/login
-#   Admin          http://admin.localhost:3000/login
-#   API            http://localhost:8080/api           (API_PORT, backend/.env; Swagger: /swagger-ui.html)
+#   Shop owner     http://localhost:3000/shop/login
+#   Admin          http://localhost:3000/admin/login
+#   API            http://localhost:8081/api           (API_PORT, backend/.env; Swagger: /swagger-ui.html)
 # Ports taken by another project? Change them in those files.
 #
 # Backups: the db-backup service writes a compressed pg_dump every night to the
@@ -39,13 +39,14 @@ x-logging: &logging
 # Shared by the 3 frontends. NEXT_PUBLIC_* values are baked in at build time (they run in the
 # browser), so rebuild the frontends after changing them.
 x-frontend-args: &frontend-args
-  NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8080/api}
+  NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8081/api}
   NEXT_PUBLIC_MENU_BASE_URL: ${NEXT_PUBLIC_MENU_BASE_URL:-http://localhost:${FRONTEND_PORT:-3000}}
 
 services:
   # ---------------------------------------------------------------- backend
   postgres:
-    image: postgres:18-alpine
+    # POSTGRES_VERSION in backend/.env (default 18; backend/.env.production uses 17)
+    image: postgres:${POSTGRES_VERSION:-18}-alpine
     container_name: morning-bean-postgres
     restart: unless-stopped
     environment:
@@ -53,6 +54,10 @@ services:
       POSTGRES_USER: ${DB_USER:-morningbean}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-morningbean}
       POSTGRES_INITDB_ARGS: "--encoding=UTF8"
+      # Each major version keeps its data in its own folder of the volume (18's own default layout),
+      # so switching POSTGRES_VERSION never mixes data files. It does start with an empty database:
+      # move data with pg_dump / restore.
+      PGDATA: /var/lib/postgresql/${POSTGRES_VERSION:-18}/docker
       TZ: Asia/Phnom_Penh
     ports:
       # Only reachable from this machine (psql / admin tools). The API talks to it over the
@@ -60,7 +65,7 @@ services:
       - "127.0.0.1:${DB_PORT:-5432}:5432"
     logging: *logging
     volumes:
-      # PostgreSQL 18+ images keep data under /var/lib/postgresql/18/docker, so mount the parent folder
+      # Data is under /var/lib/postgresql/<version>/docker (PGDATA above), so mount the parent folder
       - morning_bean_pgdata:/var/lib/postgresql
       - morning_bean_backups:/backups:ro
     healthcheck:
@@ -79,13 +84,15 @@ services:
       postgres:
         condition: service_healthy
     environment:
+      # inside the container the API listens on 8080; API_PORT is the port on your computer
+      PORT: "8080"
       DB_URL: jdbc:postgresql://postgres:5432/morning_bean
       DB_USER: ${DB_USER:-morningbean}
       DB_PASSWORD: ${DB_PASSWORD:-morningbean}
       # Dev default only — set a long random JWT_SECRET in backend/.env for anything real
       JWT_SECRET: ${JWT_SECRET:-dev-only-morning-bean-jwt-secret-change-me-0123456789}
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://shop.localhost:3000,http://admin.localhost:3000,http://localhost:3001,http://localhost:3002}
-      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8080}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:${FRONTEND_PORT:-3000},http://localhost:3001,http://localhost:3002}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8081}
       CLIENT_BASE_URL: ${CLIENT_BASE_URL:-http://localhost:3000}
       # Encrypts shop bot tokens; set once in backend/.env and never change it (empty = uses JWT_SECRET)
       APP_ENCRYPTION_KEY: ${APP_ENCRYPTION_KEY:-}
@@ -105,7 +112,8 @@ services:
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError}
     ports:
-      - "${API_PORT:-8080}:8080"
+      # API_BIND=127.0.0.1 in production: only the https reverse proxy on this server can reach it
+      - "${API_BIND:-0.0.0.0}:${API_PORT:-8081}:8080"
     logging: *logging
     # give in-flight requests time to finish on "docker compose stop" (server.shutdown=graceful)
     stop_grace_period: 30s
@@ -114,7 +122,7 @@ services:
 
   # Nightly database backup (pg_dump + gzip); keeps BACKUP_KEEP_DAYS days.
   db-backup:
-    image: postgres:18-alpine
+    image: postgres:${POSTGRES_VERSION:-18}-alpine
     container_name: morning-bean-db-backup
     restart: unless-stopped
     depends_on:
@@ -187,14 +195,15 @@ services:
     depends_on: [backend]
     logging: *logging
 
-  # One port for the 3 sites: picks the app by subdomain (see frontend/proxy/nginx.conf).
+  # One address for the 3 sites: /shop → shop, /admin → admin, the rest → customer menu (frontend/proxy/nginx.conf).
   proxy:
     image: nginx:1.29-alpine
     container_name: morning-bean-proxy
     restart: unless-stopped
     depends_on: [client, shop, admin]
     ports:
-      - "${FRONTEND_PORT:-3000}:80"
+      # FRONTEND_BIND=127.0.0.1 in production: only the https reverse proxy on this server can reach it
+      - "${FRONTEND_BIND:-0.0.0.0}:${FRONTEND_PORT:-3000}:80"
     volumes:
       - ./frontend/proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     logging: *logging

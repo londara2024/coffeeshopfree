@@ -35,7 +35,7 @@
   <h1>Morning Bean – Frontend Guide</h1>
   <p>A guide to the three Next.js websites and the shared package: what each page does, which files belong to it, which API it calls, and how it works.</p>
   <p>Stack: Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · npm workspaces (monorepo) · qrcode.react.</p>
-  <p>Folder: <code>frontend/</code> · Backend API: <code>http://localhost:8080/api</code> · Backend guide: <a href="../controllers/index.html">controllers</a></p>
+  <p>Folder: <code>frontend/</code> · Backend API: <code>http://localhost:8081/api</code> · Backend guide: <a href="../controllers/index.html">controllers</a></p>
 </header>
 
 <section id="overview">
@@ -88,7 +88,7 @@ npm run typecheck      # TypeScript check for every app
 npm run build          # production build for every app</code></pre>
   <table>
     <tr><th>Environment variable</th><th>Used by</th><th>Default</th><th>Meaning</th></tr>
-    <tr><td><code>NEXT_PUBLIC_API_URL</code></td><td>all apps (<code>@mb/ui/api.ts</code>)</td><td><code>http://localhost:8080/api</code></td><td>Where the Spring Boot API runs.</td></tr>
+    <tr><td><code>NEXT_PUBLIC_API_URL</code></td><td>all apps (<code>@mb/ui/api.ts</code>)</td><td><code>http://localhost:8081/api</code></td><td>Where the Spring Boot API runs.</td></tr>
     <tr><td><code>NEXT_PUBLIC_MENU_BASE_URL</code></td><td>shop (<code>lib/config.ts</code>)</td><td><code>http://localhost:3000</code></td><td>Customer-site address; the QR code points to <code>{this}/{slug}</code>.</td></tr>
   </table>
   <p>Each app has a <code>.env.example</code>; copy it to <code>.env.local</code> to change values. The backend must allow the app's origin in <code>CORS_ALLOWED_ORIGINS</code>.</p>

@@ -1,7 +1,7 @@
 import type { ApiErrorBody } from "./types";
 
 export const API_BASE_URL =
-  (typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_URL) || "http://localhost:8080/api";
+  (typeof process !== "undefined" && process.env.NEXT_PUBLIC_API_URL) || "http://localhost:8081/api";
 
 export class ApiError extends Error {
   status: number;

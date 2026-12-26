@@ -26,7 +26,7 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: "REJECTED", label: "បានបដិសេធ" },
 ];
 
-const PAGE_SIZE = 20;
+const PAGE_SIZE = 10;
 
 export default function PaymentsPage() {
   const { api } = useAdmin();
@@ -204,9 +204,11 @@ export default function PaymentsPage() {
       {data && (
         <div className="flex items-center justify-between gap-4">
           <span className="font-body text-body-sm text-light-on-surface-variant">
-            សរុប {khmerDigits(data.totalItems)} ប្រតិបត្តិការ
+            {data.totalItems === 0
+              ? `សរុប ០ ប្រតិបត្តិការ`
+              : `${khmerDigits(data.page * PAGE_SIZE + 1)}–${khmerDigits(data.page * PAGE_SIZE + data.items.length)} នៃ ${khmerDigits(data.totalItems)} ប្រតិបត្តិការ`}
           </span>
-          <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} />
+          <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} alwaysShow />
         </div>
       )}
 

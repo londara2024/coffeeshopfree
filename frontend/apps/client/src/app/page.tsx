@@ -1,6 +1,12 @@
 import { Icon } from "@mb/ui";
 import Link from "next/link";
 
+/**
+ * The shop owner app. In Docker it sits behind the same address at /shop (a separate Next.js app,
+ * so plain <a> links, not <Link>); with npm run dev set NEXT_PUBLIC_SHOP_APP_URL=http://localhost:3001/shop.
+ */
+const SHOP_APP_URL = (process.env.NEXT_PUBLIC_SHOP_APP_URL || "/shop").replace(/\/+$/, "");
+
 export default function HomePage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-light-surface px-page-margin py-12 md:p-8">
@@ -31,11 +37,33 @@ export default function HomePage() {
         </ul>
         <Link
           href="/morningbean"
-          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-light-primary px-6 py-3.5 font-label text-label-lg text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change hover:bg-light-primary-container active:scale-[0.99]"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-6 py-3.5 font-label text-label-lg text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
         >
           <span>មើលម៉ឺនុយសាកល្បង</span>
           <Icon name="arrow_forward" className="text-[18px]!" />
         </Link>
+
+        <div className="flex w-full items-center gap-3" aria-hidden="true">
+          <span className="h-px flex-1 bg-light-outline-variant/60" />
+          <span className="font-label text-label-md text-light-on-surface-variant">សម្រាប់ម្ចាស់ហាង</span>
+          <span className="h-px flex-1 bg-light-outline-variant/60" />
+        </div>
+
+        <div className="flex w-full flex-col items-center gap-3">
+          <a
+            href={`${SHOP_APP_URL}/register`}
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-light-primary px-6 py-3.5 font-label text-label-lg text-light-on-primary shadow-sm transition-transform duration-state-change ease-state-change hover:bg-light-primary-container active:scale-[0.99]"
+          >
+            <Icon name="storefront" className="text-[20px]!" />
+            <span>បង្កើតហាងរបស់អ្នក</span>
+          </a>
+          <p className="font-body text-body-md text-light-on-surface-variant">
+            មានគណនីរួចហើយ?{" "}
+            <a href={`${SHOP_APP_URL}/login`} className="font-label text-light-primary hover:underline">
+              ចូលគណនី
+            </a>
+          </p>
+        </div>
       </section>
     </main>
   );

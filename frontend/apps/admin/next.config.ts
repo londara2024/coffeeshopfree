@@ -8,6 +8,9 @@ const sharedEnv = path.resolve(__dirname, "../../.env");
 if (fs.existsSync(sharedEnv)) process.loadEnvFile(sharedEnv);
 
 const nextConfig: NextConfig = {
+  // Served under /admin on the same address as the customer site (localhost:3003/admin/...,
+  // or yourdomain.com/admin/... live); npm run dev: localhost:3002/admin.
+  basePath: "/admin",
   transpilePackages: ["@mb/ui"],
 };
 

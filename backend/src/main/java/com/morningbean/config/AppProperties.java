@@ -9,7 +9,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 public record AppProperties(
         @DefaultValue Jwt jwt,
         @DefaultValue Cors cors,
-        @DefaultValue("http://localhost:8080") String publicBaseUrl,
+        @DefaultValue("http://localhost:8081") String publicBaseUrl,
         @DefaultValue("http://localhost:3000") String clientBaseUrl,
         @DefaultValue("./uploads") String uploadDir,
         @DefaultValue Telegram telegram,

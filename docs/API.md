@@ -1,9 +1,9 @@
 # Morning Bean REST API (contract)
 
-Base URL: `http://localhost:8080/api`. All bodies are JSON (UTF-8) unless marked *multipart*.
+Base URL: `http://localhost:8081/api`. All bodies are JSON (UTF-8) unless marked *multipart*.
 This file is the single source of truth: the Spring Boot backend implements it and the
 three Next.js apps call it. TypeScript mirrors live in `frontend/packages/ui/src/types.ts`.
-Interactive docs generated from the code: **http://localhost:8080/swagger-ui.html** (OpenAPI JSON at `/v3/api-docs`).
+Interactive docs generated from the code: **http://localhost:8081/swagger-ui.html** (OpenAPI JSON at `/v3/api-docs`).
 
 ## Conventions
 
@@ -26,7 +26,7 @@ Interactive docs generated from the code: **http://localhost:8080/swagger-ui.htm
   - `OrderStatus`: `NEW` `PREPARING` `COMPLETED` `CANCELLED`
   - `PaymentQrType`: `KHQR` `ABA`
   - `SubscriptionPaymentStatus`: `PENDING` `VERIFIED` `REJECTED`; `SubscriptionMethod`: `KHQR_BAKONG` `ABA` `CASH` `OTHER`
-- **Uploaded files** are served without auth at `GET /uploads/{filename}` (outside `/api`). API responses return absolute URLs (`http://localhost:8080/uploads/abc.jpg`).
+- **Uploaded files** are served without auth at `GET /uploads/{filename}` (outside `/api`). API responses return absolute URLs (`http://localhost:8081/uploads/abc.jpg`).
 - **CORS** is allowed for `http://localhost:3000`, `http://localhost:3001` and `http://localhost:3002` (configurable).
 
 ## Shared objects

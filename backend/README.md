@@ -34,7 +34,7 @@ docker compose ps                 # postgres + backend should become "healthy" (
 docker compose logs -f backend    # follow the API logs
 ```
 
-The API is then at **http://localhost:8080/api** and Swagger at http://localhost:8080/swagger-ui.html.
+The API is then at **http://localhost:8081/api** and Swagger at http://localhost:8081/swagger-ui.html.
 
 | Command | What it does |
 |---|---|
@@ -50,15 +50,15 @@ How it is built (`backend/Dockerfile`, multi-stage):
 
 The first build takes several minutes because it downloads Maven and the dependencies. Later builds reuse the cache and take under a minute.
 
-**Settings:** `backend/.env` holds the backend settings (a copy of `backend/.env.example` with the local development values). Change values there, for example `JWT_SECRET`, `APP_ENCRYPTION_KEY`, or `API_PORT` / `DB_PORT` if 8080 or 5432 is already used on your computer. The frontend's settings (API address, site ports) are in `frontend/.env`.
+**Settings:** `backend/.env` holds the backend settings (a copy of `backend/.env.example` with the local development values). Change values there, for example `JWT_SECRET`, `APP_ENCRYPTION_KEY`, or `API_PORT` / `DB_PORT` if 8081 or 5432 is already used on your computer. The frontend's settings (API address, site ports) are in `frontend/.env`.
 
 | Service | Image | Host port | Volume |
 |---|---|---|---|
 | `postgres` | `postgres:18-alpine` | `127.0.0.1:${DB_PORT:-5432}` (this machine only) | `morning_bean_pgdata` → `/var/lib/postgresql` |
-| `backend` | `morning-bean-api:latest` (built from `backend/`) | `${API_PORT:-8080}` | `morning_bean_uploads` → `/app/uploads` |
+| `backend` | `morning-bean-api:latest` (built from `backend/`) | `${API_PORT:-8081}` | `morning_bean_uploads` → `/app/uploads` |
 | `db-backup` | `postgres:18-alpine` | none | `morning_bean_backups` → `/backups` |
 | `client` / `shop` / `admin` | `morning-bean-<app>:latest` (built from `frontend/`) | none (behind `proxy`) | none |
-| `proxy` | `nginx:1.29-alpine` | `${FRONTEND_PORT:-3000}`: `localhost` → client, `shop.localhost` → shop, `admin.localhost` → admin | none |
+| `proxy` | `nginx:1.29-alpine` | `${FRONTEND_PORT:-3000}`: `/shop` → shop, `/admin` → admin, everything else → client | none |
 
 Inside Docker, the API reaches the database at `postgres:5432` (the service name), not `localhost`.
 
@@ -83,7 +83,7 @@ docker compose up -d postgres
 
 This starts `postgres:18-alpine` on port **5432** with database `morning_bean`, user `morningbean` and password `morningbean`. The data is kept in the named volume `morning_bean_pgdata`.
 
-> If the `backend` container is also running, stop it first (`docker compose stop backend`), otherwise port 8080 is already taken.
+> If the `backend` container is also running, stop it first (`docker compose stop backend`), otherwise port 8081 is already taken.
 
 Without Docker, create the database and user in your local PostgreSQL (14 or newer):
 
@@ -103,13 +103,13 @@ On startup:
 2. **Hibernate** checks that the entities match the tables (`ddl-auto=validate`). It never changes the schema itself.
 3. The **dev seeder** fills the database with demo data if it is empty.
 
-The API is ready at **http://localhost:8080/api**.
+The API is ready at **http://localhost:8081/api**.
 
 | Link | What |
 |---|---|
-| http://localhost:8080/swagger-ui.html | **Swagger UI**: interactive API docs (see [section 3](#3-api-documentation-swagger)) |
-| http://localhost:8080/v3/api-docs | OpenAPI 3 JSON |
-| http://localhost:8080/actuator/health | Health check |
+| http://localhost:8081/swagger-ui.html | **Swagger UI**: interactive API docs (see [section 3](#3-api-documentation-swagger)) |
+| http://localhost:8081/v3/api-docs | OpenAPI 3 JSON |
+| http://localhost:8081/actuator/health | Health check |
 
 ### Other commands
 
@@ -141,7 +141,7 @@ The seed also adds the demo menu (7 products in 4 categories), today's orders, 3
 
 ## 3. API documentation (Swagger)
 
-Open **http://localhost:8080/swagger-ui.html** while the API is running.
+Open **http://localhost:8081/swagger-ui.html** while the API is running.
 
 - **Groups** (the "Select a definition" dropdown, top right):
 
@@ -161,7 +161,7 @@ Open **http://localhost:8080/swagger-ui.html** while the API is running.
 2. Click **Authorize** (top right), paste the token **without** the word `Bearer`, then click **Authorize** and **Close**.
 3. Every 🔒 endpoint now sends the token. It is kept after a page reload.
 
-**Import into Postman/Insomnia:** import the URL `http://localhost:8080/v3/api-docs/1-all`.
+**Import into Postman/Insomnia:** import the URL `http://localhost:8081/v3/api-docs/1-all`.
 
 **Where it is configured:**
 - `config/OpenApiConfig.java`: title, description, the JWT scheme, the groups, and the standard error responses.
@@ -292,10 +292,10 @@ A repository or DTO used by several features lives with the feature that owns it
 |---|---|---|
 | `DB_URL` | `jdbc:postgresql://localhost:5432/morning_bean` | JDBC URL |
 | `DB_USER` / `DB_PASSWORD` | `morningbean` / `morningbean` | Database login |
-| `PORT` | `8080` | HTTP port |
+| `PORT` | `8081` | HTTP port (Docker sets 8080 inside the container; `API_PORT` is the port on your computer) |
 | `JWT_SECRET` | dev value | HS256 key, **at least 32 bytes**. Always set it outside development. |
-| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:3001,http://localhost:3002` | Frontend addresses, comma-separated. In Docker also add `http://shop.localhost:<FRONTEND_PORT>` and `http://admin.localhost:<FRONTEND_PORT>` (the compose file does this by default) |
-| `PUBLIC_BASE_URL` | `http://localhost:8080` | Used to build image links (`/uploads/...`) |
+| `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:3001,http://localhost:3002` | Frontend addresses, comma-separated. In Docker the 3 sites share one address, `http://localhost:<FRONTEND_PORT>` (the compose file adds it by default) |
+| `PUBLIC_BASE_URL` | `http://localhost:8081` | Used to build image links (`/uploads/...`) |
 | `CLIENT_BASE_URL` | `http://localhost:3000` | Used to build each shop's menu link (`<base>/<slug>`) |
 | `UPLOAD_DIR` | `./uploads` | Where uploaded images are stored |
 | `APP_ENV` | `dev` | `production` = strict startup checks (see section 5) and no reset codes in the log |
@@ -389,7 +389,7 @@ Flyway applies it on the next start. Then update the matching entity in `domain/
 | Problem | Fix |
 |---|---|
 | `Connection refused` to port 5432 | PostgreSQL isn't running. Run `docker compose up -d postgres`, or start your local service. |
-| `port is already allocated` when starting Docker | Another program uses 8080 or 5432. Set `API_PORT` / `DB_PORT` in `backend/.env`, or stop the other program. |
+| `port is already allocated` when starting Docker | Another program uses 8081 or 5432. Set `API_PORT` / `DB_PORT` in `backend/.env`, or stop the other program. |
 | `backend` container restarts or is `unhealthy` | Check `docker compose logs backend`. It is usually a database setting or a migration error. |
 | `Schema-validation: missing column …` | An entity and the migration don't match. Add a new `V2__…sql` migration. |
 | `Port 8080 already in use` | Stop the other program, or run with `PORT=8081` and update `NEXT_PUBLIC_API_URL` in the frontends. |

@@ -6,3 +6,5 @@ uploads/
 
 # local secrets (keep .env.example)
 .env
+.env.*
+!.env.example

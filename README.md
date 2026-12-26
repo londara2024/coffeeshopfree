@@ -55,16 +55,16 @@ npm install
 npm run dev                          # starts all 3 apps (or dev:client / dev:shop / dev:admin)
 ```
 
-Settings live next to their code: backend settings in `backend/.env` (template: `backend/.env.example`), frontend settings in `frontend/.env` (template: `frontend/.env.example`; used by both Docker and `npm run dev`). Always pass both files to `docker compose` as above. If port 8080 or 5432 is already used on your computer, set `API_PORT` / `DB_PORT` in `backend/.env`; if you change `API_PORT`, also set `NEXT_PUBLIC_API_URL` in `frontend/.env`. In Docker the 3 sites share one port, `FRONTEND_PORT` in `frontend/.env` (default 3000), and a small nginx proxy picks the site by subdomain: `localhost`, `shop.localhost`, `admin.localhost`. If you change it, also update `CORS_ALLOWED_ORIGINS` and `CLIENT_BASE_URL` in `backend/.env`.
+Settings live next to their code: backend settings in `backend/.env` (template: `backend/.env.example`), frontend settings in `frontend/.env` (template: `frontend/.env.example`; used by both Docker and `npm run dev`). Always pass both files to `docker compose` as above. If port 8081 or 5432 is already used on your computer, set `API_PORT` / `DB_PORT` in `backend/.env`; if you change `API_PORT`, also set `NEXT_PUBLIC_API_URL` in `frontend/.env`. In Docker the 3 sites share one port, `FRONTEND_PORT` in `frontend/.env` (default 3000), and a small nginx proxy picks the site by path: `/` customer menu, `/shop` shop owner, `/admin` admin. If you change it, also update `CORS_ALLOWED_ORIGINS` and `CLIENT_BASE_URL` in `backend/.env`.
 
 ### Demo logins (dev seed)
 
 | App | Docker (one port) | `npm run dev` | Login |
 |---|---|---|---|
 | Customer menu | http://localhost:3000/morningbean | http://localhost:3000/morningbean | no login |
-| Shop owner | http://shop.localhost:3000/login | http://localhost:3001/login | phone `012345678` / password `123456` |
-| Admin | http://admin.localhost:3000/login | http://localhost:3002/login | `admin@morningbean.local` / `Admin@123` (2FA off, leave the code empty) |
-| API docs (Swagger) | http://localhost:8080/swagger-ui.html | use **Authorize** with a token from a login endpoint |
+| Shop owner | http://localhost:3000/shop/login | http://localhost:3001/shop/login | phone `012345678` / password `123456` |
+| Admin | http://localhost:3000/admin/login | http://localhost:3002/admin/login | `admin@morningbean.local` / `Admin@123` (2FA off, leave the code empty) |
+| API docs (Swagger) | http://localhost:8081/swagger-ui.html | use **Authorize** with a token from a login endpoint |
 
 ## Authentication
 
@@ -79,6 +79,6 @@ Settings live next to their code: backend settings in `backend/.env` (template: 
 | `DB_URL` / `DB_USER` / `DB_PASSWORD` | local docker values | backend |
 | `JWT_SECRET` | dev-only value; **change in production** | backend |
 | `TELEGRAM_BOT_TOKEN` | empty (messages are only logged) | backend |
-| `NEXT_PUBLIC_API_URL` | `http://localhost:8080/api` | all 3 frontends (`frontend/.env`) |
+| `NEXT_PUBLIC_API_URL` | `http://localhost:8081/api` | all 3 frontends (`frontend/.env`) |
 
 More detail: [backend/README.md](backend/README.md), [docs/API.md](docs/API.md), [database/DATABASE.md](database/DATABASE.md).

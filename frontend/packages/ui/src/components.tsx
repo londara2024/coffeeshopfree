@@ -72,20 +72,24 @@ export function ErrorBanner({ children }: { children: ReactNode }) {
   );
 }
 
-/** Previous / next page buttons with "page / total" in Khmer digits. Hidden when there is one page. */
+/** Previous / next page buttons with "page / total" in Khmer digits. Hidden when there is one page, unless alwaysShow. */
 export function Pagination({
   page,
   totalPages,
   onChange,
   className,
+  alwaysShow = false,
 }: {
   /** 0-based */
   page: number;
   totalPages: number;
   onChange: (page: number) => void;
   className?: string;
+  /** Keep the (disabled) buttons visible even when everything fits on one page. */
+  alwaysShow?: boolean;
 }) {
-  if (totalPages <= 1) return null;
+  totalPages = Math.max(1, totalPages);
+  if (totalPages <= 1 && !alwaysShow) return null;
   const btn =
     "inline-flex h-9 w-9 items-center justify-center rounded-lg border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container disabled:opacity-40 disabled:hover:bg-light-surface-container-lowest";
   return (
