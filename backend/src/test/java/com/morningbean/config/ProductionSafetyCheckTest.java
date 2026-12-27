@@ -23,12 +23,17 @@ class ProductionSafetyCheckTest {
 
     private static AppProperties props(String secret, boolean seed, String encKey, List<String> cors, String env, String bakong,
                                        String publicBaseUrl, String clientBaseUrl, boolean allowHttpUrls) {
+        return props(secret, seed, encKey, cors, env, bakong, publicBaseUrl, clientBaseUrl, allowHttpUrls, false);
+    }
+
+    private static AppProperties props(String secret, boolean seed, String encKey, List<String> cors, String env, String bakong,
+                                       String publicBaseUrl, String clientBaseUrl, boolean allowHttpUrls, boolean allowSwagger) {
         return new AppProperties(
                 new AppProperties.Jwt(secret, Duration.ofDays(7), Duration.ofHours(12), Duration.ofMinutes(15)),
                 new AppProperties.Cors(cors), publicBaseUrl, clientBaseUrl, "./uploads",
                 new AppProperties.Telegram("", "Bot", "dev-webhook-secret", "https://api.telegram.org"),
                 encKey, new AppProperties.Platform("", bakong, "MORNING BEAN", "PHNOM PENH"), new AppProperties.Seed(seed), env,
-                new AppProperties.Security(true, allowHttpUrls));
+                new AppProperties.Security(true, allowHttpUrls, allowSwagger));
     }
 
     @Test
@@ -62,6 +67,18 @@ class ProductionSafetyCheckTest {
         AppProperties local = props("x".repeat(48), false, "y".repeat(40), List.of("http://192.168.18.30:3000"), "production",
                 "morningbean@aclb", "http://localhost:8081", "http://127.0.0.1:3000", true);
         assertThat(ProductionSafetyCheck.problems(local, false, "a-long-random-db-password")).hasSize(2);
+    }
+
+    @Test
+    void swaggerInProductionNeedsExplicitOptIn() {
+        AppProperties off = props("x".repeat(48), false, "y".repeat(40), List.of("https://shop.example.com"), "production",
+                "morningbean@aclb", "https://api.example.com", "https://menu.example.com", false, false);
+        assertThat(ProductionSafetyCheck.problems(off, true, "a-long-random-db-password"))
+                .singleElement().asString().startsWith("SWAGGER_ENABLED");
+
+        AppProperties on = props("x".repeat(48), false, "y".repeat(40), List.of("https://shop.example.com"), "production",
+                "morningbean@aclb", "https://api.example.com", "https://menu.example.com", false, true);
+        assertThat(ProductionSafetyCheck.problems(on, true, "a-long-random-db-password")).isEmpty();
     }
 
     @Test

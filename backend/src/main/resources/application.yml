@@ -69,6 +69,8 @@ app:
     # true = production accepts http:// site addresses (never localhost), for a server on a private
     # home/office network without https. Everything else in production stays strict.
     allow-http-urls: ${APP_ALLOW_HTTP_URLS:false}
+    # true = production may run with SWAGGER_ENABLED=true (API description open to anyone who can reach the API)
+    allow-swagger: ${APP_ALLOW_SWAGGER:false}
   jwt:
     # HS256 key; must be at least 32 bytes. Override with JWT_SECRET in every real environment.
     secret: ${JWT_SECRET:dev-only-morning-bean-jwt-secret-change-me-0123456789}

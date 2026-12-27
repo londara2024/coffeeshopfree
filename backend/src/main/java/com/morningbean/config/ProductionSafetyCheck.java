@@ -37,6 +37,10 @@ public class ProductionSafetyCheck {
         if (props.isProduction() && props.security().allowHttpUrls()) {
             log.warn("APP_ALLOW_HTTP_URLS=true: site addresses may use http:// (private network only; logins are not encrypted)");
         }
+        if (props.isProduction() && props.security().allowSwagger()
+                && env.getProperty("springdoc.api-docs.enabled", Boolean.class, true)) {
+            log.warn("APP_ALLOW_SWAGGER=true: the API description (/swagger-ui.html) is open to everyone who can reach the API");
+        }
         if (problems.isEmpty()) return;
         if (props.isProduction()) {
             throw new IllegalStateException("Unsafe settings for APP_ENV=production:\n - " + String.join("\n - ", problems));
@@ -66,8 +70,8 @@ public class ProductionSafetyCheck {
             out.add("SEED_ENABLED=true creates demo accounts with known passwords: set SEED_ENABLED=false");
         if (p.encryptionKey() == null || p.encryptionKey().isBlank())
             out.add("APP_ENCRYPTION_KEY is empty: set a long random value (and never change it)");
-        if (swaggerEnabled)
-            out.add("SWAGGER_ENABLED=true publishes the full API description: set SWAGGER_ENABLED=false");
+        if (swaggerEnabled && !p.security().allowSwagger())
+            out.add("SWAGGER_ENABLED=true publishes the full API description: set SWAGGER_ENABLED=false (or APP_ALLOW_SWAGGER=true to keep it on purpose)");
         if (!p.telegram().botToken().isBlank() && DEV_WEBHOOK_SECRET.equals(p.telegram().webhookSecret()))
             out.add("TELEGRAM_WEBHOOK_SECRET is the development default: set a long random value");
         if (p.cors().allowedOrigins().stream().anyMatch(o -> o.contains("localhost") || o.contains("127.0.0.1") || o.equals("*")))

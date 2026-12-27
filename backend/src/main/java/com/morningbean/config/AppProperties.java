@@ -61,9 +61,12 @@ public record AppProperties(
     /**
      * @param allowHttpUrls lets APP_ENV=production accept http:// (not localhost) site addresses, for a
      *                      server on a private home/office network without https. Off by default.
+     * @param allowSwagger  lets APP_ENV=production run with SWAGGER_ENABLED=true (API description public
+     *                      to everyone who can reach the API). Off by default.
      */
     public record Security(@DefaultValue("true") boolean rateLimitEnabled,
-                           @DefaultValue("false") boolean allowHttpUrls) {}
+                           @DefaultValue("false") boolean allowHttpUrls,
+                           @DefaultValue("false") boolean allowSwagger) {}
 
     /** APP_ENV=production turns on the strict startup checks (see ProductionSafetyCheck). */
     public boolean isProduction() {
