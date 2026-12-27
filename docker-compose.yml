@@ -117,8 +117,9 @@ services:
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError}
     ports:
-      # API_BIND=127.0.0.1 in production: only the https reverse proxy on this server can reach it
-      - "${API_BIND:-0.0.0.0}:${API_PORT:-8081}:8081"
+      # API_BIND empty = every address, IPv4 and IPv6 (0.0.0.0 and [::]).
+      # API_BIND=127.0.0.1 = only this server (behind an https reverse proxy).
+      - "${API_BIND:+${API_BIND}:}${API_PORT:-8081}:8081"
     logging: *logging
     # give in-flight requests time to finish on "docker compose stop" (server.shutdown=graceful)
     stop_grace_period: 30s
@@ -207,8 +208,10 @@ services:
     restart: unless-stopped
     depends_on: [client, shop, admin]
     ports:
-      # FRONTEND_BIND=127.0.0.1 in production: only the https reverse proxy on this server can reach it
-      - "${FRONTEND_BIND:-0.0.0.0}:${FRONTEND_PORT:-3000}:80"
+      # nginx listens on 3000 inside the container (frontend/proxy/nginx.conf).
+      # FRONTEND_BIND empty = every address, IPv4 and IPv6 (0.0.0.0 and [::]).
+      # FRONTEND_BIND=127.0.0.1 = only this server (behind an https reverse proxy).
+      - "${FRONTEND_BIND:+${FRONTEND_BIND}:}${FRONTEND_PORT:-3000}:3000"
     volumes:
       - ./frontend/proxy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
     logging: *logging
