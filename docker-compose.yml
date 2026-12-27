@@ -109,6 +109,11 @@ services:
       APP_RATE_LIMIT_ENABLED: ${APP_RATE_LIMIT_ENABLED:-true}
       FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
       SEED_ENABLED: ${SEED_ENABLED:-true}
+      # first admin, created once when no admin exists (production: the demo seed is off)
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      ADMIN_NAME: ${ADMIN_NAME:-Super Admin}
+      ADMIN_TOTP_SECRET: ${ADMIN_TOTP_SECRET:-}
       SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
       JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError}
     ports:

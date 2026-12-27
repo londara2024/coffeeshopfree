@@ -98,6 +98,14 @@ app:
     khqr-payload: ${PLATFORM_KHQR_PAYLOAD:}
   seed:
     enabled: ${SEED_ENABLED:true}
+  # First admin, created once at startup when no admin exists (see AdminBootstrap).
+  # Needed in production, where the demo seed is off. Changing it later does not change the password.
+  bootstrap-admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+    name: ${ADMIN_NAME:Super Admin}
+    # Optional base32 secret (16+ chars): turns on 2FA with an authenticator app.
+    totp-secret: ${ADMIN_TOTP_SECRET:}
 
 springdoc:
   api-docs:

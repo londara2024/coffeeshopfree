@@ -135,7 +135,7 @@ The seed also adds the demo menu (7 products in 4 categories), today's orders, 3
 
 **Start again with a clean database:** run `docker compose down -v`, then `docker compose up -d`, then start the API.
 
-> ⚠️ Set `SEED_ENABLED=false` in production.
+> ⚠️ Set `SEED_ENABLED=false` in production, and create the first admin with `ADMIN_EMAIL` / `ADMIN_PASSWORD` instead (see the settings table).
 
 ---
 
@@ -310,6 +310,9 @@ A repository or DTO used by several features lives with the feature that owns it
 | `PLATFORM_MERCHANT_NAME` / `PLATFORM_CITY` | `MORNING BEAN` / `PHNOM PENH` | Name and city shown in the bank app (Latin letters, max 25 / 15) |
 | `PLATFORM_KHQR_PAYLOAD` | empty | Instead of the account: paste the full KHQR text from your bank app. Its checksum is verified; a broken one is not shown. |
 | `SEED_ENABLED` | `true` | Insert demo data into an empty database |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` | *(empty)* | First admin, created once at startup when no admin exists (password at least 10 characters). Changing them later does not change the password. Invalid values stop the startup with a clear message. |
+| `ADMIN_NAME` | `Super Admin` | Name of that first admin |
+| `ADMIN_TOTP_SECRET` | *(empty)* | Optional base32 secret (16+ characters): turns on 2FA for the first admin; add the same key to an authenticator app |
 | `SWAGGER_ENABLED` | `true` | Swagger UI and `/v3/api-docs`. Set `false` in production. |
 
 Example (PowerShell):
