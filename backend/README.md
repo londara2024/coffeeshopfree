@@ -292,7 +292,7 @@ A repository or DTO used by several features lives with the feature that owns it
 |---|---|---|
 | `DB_URL` | `jdbc:postgresql://localhost:5432/morning_bean` | JDBC URL |
 | `DB_USER` / `DB_PASSWORD` | `morningbean` / `morningbean` | Database login |
-| `PORT` | `8081` | HTTP port (Docker sets 8080 inside the container; `API_PORT` is the port on your computer) |
+| `PORT` | `8081` | HTTP port (also inside the Docker container; `API_PORT` is the port on your computer) |
 | `JWT_SECRET` | dev value | HS256 key, **at least 32 bytes**. Always set it outside development. |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:3000,http://localhost:3001,http://localhost:3002` | Frontend addresses, comma-separated. In Docker the 3 sites share one address, `http://localhost:<FRONTEND_PORT>` (the compose file adds it by default) |
 | `PUBLIC_BASE_URL` | `http://localhost:8081` | Used to build image links (`/uploads/...`) |
@@ -395,7 +395,7 @@ Flyway applies it on the next start. Then update the matching entity in `domain/
 | `port is already allocated` when starting Docker | Another program uses 8081 or 5432. Set `API_PORT` / `DB_PORT` in `backend/.env`, or stop the other program. |
 | `backend` container restarts or is `unhealthy` | Check `docker compose logs backend`. It is usually a database setting or a migration error. |
 | `Schema-validation: missing column …` | An entity and the migration don't match. Add a new `V2__…sql` migration. |
-| `Port 8080 already in use` | Stop the other program, or run with `PORT=8081` and update `NEXT_PUBLIC_API_URL` in the frontends. |
+| `Port 8081 already in use` | Stop the other program, or run with `PORT=8082` and update `NEXT_PUBLIC_API_URL` in the frontends. |
 | Browser shows a CORS error | Add the frontend address to `CORS_ALLOWED_ORIGINS`. |
 | Images don't load | Check that `PUBLIC_BASE_URL` is the address the browser can reach. |
 | Need the demo data again | `docker compose down -v`, then `docker compose up -d`. |

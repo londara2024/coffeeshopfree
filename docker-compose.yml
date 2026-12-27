@@ -84,8 +84,8 @@ services:
       postgres:
         condition: service_healthy
     environment:
-      # inside the container the API listens on 8080; API_PORT is the port on your computer
-      PORT: "8080"
+      # inside the container the API listens on 8081; API_PORT is the port on your computer
+      PORT: "8081"
       DB_URL: jdbc:postgresql://postgres:5432/morning_bean
       DB_USER: ${DB_USER:-morningbean}
       DB_PASSWORD: ${DB_PASSWORD:-morningbean}
@@ -118,7 +118,7 @@ services:
       JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError}
     ports:
       # API_BIND=127.0.0.1 in production: only the https reverse proxy on this server can reach it
-      - "${API_BIND:-0.0.0.0}:${API_PORT:-8081}:8080"
+      - "${API_BIND:-0.0.0.0}:${API_PORT:-8081}:8081"
     logging: *logging
     # give in-flight requests time to finish on "docker compose stop" (server.shutdown=graceful)
     stop_grace_period: 30s

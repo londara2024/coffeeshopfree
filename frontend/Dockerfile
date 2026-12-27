@@ -12,7 +12,7 @@ RUN npm ci
 FROM deps AS build
 ARG APP=client
 # NEXT_PUBLIC_* values are baked in at build time (they run in the browser)
-ARG NEXT_PUBLIC_API_URL=http://localhost:8080/api
+ARG NEXT_PUBLIC_API_URL=http://localhost:8081/api
 ARG NEXT_PUBLIC_MENU_BASE_URL=http://localhost:3000
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     NEXT_PUBLIC_MENU_BASE_URL=$NEXT_PUBLIC_MENU_BASE_URL \

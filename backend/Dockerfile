@@ -40,11 +40,11 @@ ENV TZ=Asia/Phnom_Penh \
     JAVA_OPTS="-XX:MaxRAMPercentage=75 -XX:+ExitOnOutOfMemoryError"
 
 USER app
-EXPOSE 8080
+EXPOSE 8081
 VOLUME ["/app/uploads"]
 
 # Healthy when Spring Boot reports UP (uses bash's /dev/tcp, so no curl needed)
 HEALTHCHECK --interval=15s --timeout=5s --start-period=60s --retries=5 \
-  CMD bash -c 'exec 3<>/dev/tcp/127.0.0.1/${PORT:-8080} && printf "GET /actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && grep -q "\"UP\"" <&3'
+  CMD bash -c 'exec 3<>/dev/tcp/127.0.0.1/${PORT:-8081} && printf "GET /actuator/health HTTP/1.0\r\nHost: localhost\r\n\r\n" >&3 && grep -q "\"UP\"" <&3'
 
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -jar /app/app.jar"]
