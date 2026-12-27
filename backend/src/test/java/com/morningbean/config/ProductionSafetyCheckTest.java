@@ -18,12 +18,17 @@ class ProductionSafetyCheckTest {
 
     private static AppProperties props(String secret, boolean seed, String encKey, List<String> cors, String env, String bakong,
                                        String publicBaseUrl, String clientBaseUrl) {
+        return props(secret, seed, encKey, cors, env, bakong, publicBaseUrl, clientBaseUrl, false);
+    }
+
+    private static AppProperties props(String secret, boolean seed, String encKey, List<String> cors, String env, String bakong,
+                                       String publicBaseUrl, String clientBaseUrl, boolean allowHttpUrls) {
         return new AppProperties(
                 new AppProperties.Jwt(secret, Duration.ofDays(7), Duration.ofHours(12), Duration.ofMinutes(15)),
                 new AppProperties.Cors(cors), publicBaseUrl, clientBaseUrl, "./uploads",
                 new AppProperties.Telegram("", "Bot", "dev-webhook-secret", "https://api.telegram.org"),
                 encKey, new AppProperties.Platform("", bakong, "MORNING BEAN", "PHNOM PENH"), new AppProperties.Seed(seed), env,
-                new AppProperties.Security(true));
+                new AppProperties.Security(true, allowHttpUrls));
     }
 
     @Test
@@ -46,6 +51,17 @@ class ProductionSafetyCheckTest {
         AppProperties none = props("x".repeat(48), false, "y".repeat(40), List.of("https://shop.example.com"), "production", "");
         assertThat(ProductionSafetyCheck.problems(none, false, "a-long-random-db-password"))
                 .singleElement().asString().contains("KHQR");
+    }
+
+    @Test
+    void allowHttpUrlsAcceptsPrivateNetworkHttpButNeverLocalhost() {
+        AppProperties lan = props("x".repeat(48), false, "y".repeat(40), List.of("http://192.168.18.30:3000"), "production",
+                "morningbean@aclb", "http://192.168.18.30:8081", "http://192.168.18.30:3000", true);
+        assertThat(ProductionSafetyCheck.problems(lan, false, "a-long-random-db-password")).isEmpty();
+
+        AppProperties local = props("x".repeat(48), false, "y".repeat(40), List.of("http://192.168.18.30:3000"), "production",
+                "morningbean@aclb", "http://localhost:8081", "http://127.0.0.1:3000", true);
+        assertThat(ProductionSafetyCheck.problems(local, false, "a-long-random-db-password")).hasSize(2);
     }
 
     @Test

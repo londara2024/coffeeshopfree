@@ -34,6 +34,9 @@ public class ProductionSafetyCheck {
     public void check() {
         List<String> problems = problems(props, env.getProperty("springdoc.api-docs.enabled", Boolean.class, true),
                 env.getProperty("spring.datasource.password", ""));
+        if (props.isProduction() && props.security().allowHttpUrls()) {
+            log.warn("APP_ALLOW_HTTP_URLS=true: site addresses may use http:// (private network only; logins are not encrypted)");
+        }
         if (problems.isEmpty()) return;
         if (props.isProduction()) {
             throw new IllegalStateException("Unsafe settings for APP_ENV=production:\n - " + String.join("\n - ", problems));
@@ -43,9 +46,15 @@ public class ProductionSafetyCheck {
 
     /** https:// and not this machine (localhost / 127.0.0.1). */
     static boolean isPublicHttps(String url) {
+        return isPublicUrl(url, false);
+    }
+
+    /** Not this machine (localhost / 127.0.0.1), and https:// (or also http:// when allowHttp). */
+    static boolean isPublicUrl(String url, boolean allowHttp) {
         if (url == null) return false;
         String u = url.trim().toLowerCase(java.util.Locale.ROOT);
-        return u.startsWith("https://") && !u.contains("localhost") && !u.contains("127.0.0.1");
+        boolean scheme = u.startsWith("https://") || (allowHttp && u.startsWith("http://"));
+        return scheme && !u.contains("localhost") && !u.contains("127.0.0.1");
     }
 
     static List<String> problems(AppProperties p, boolean swaggerEnabled, String dbPassword) {
@@ -64,10 +73,12 @@ public class ProductionSafetyCheck {
         if (p.cors().allowedOrigins().stream().anyMatch(o -> o.contains("localhost") || o.contains("127.0.0.1") || o.equals("*")))
             out.add("CORS_ALLOWED_ORIGINS contains localhost or *: list only your real https:// site addresses");
         // Menu links and QR codes are built from CLIENT_BASE_URL; once printed, a wrong address can't be fixed.
-        if (!isPublicHttps(p.clientBaseUrl()))
-            out.add("CLIENT_BASE_URL is " + p.clientBaseUrl() + ": set the customer site's real https:// address (menu links and QR codes use it)");
-        if (!isPublicHttps(p.publicBaseUrl()))
-            out.add("PUBLIC_BASE_URL is " + p.publicBaseUrl() + ": set the API's real https:// address (uploaded image links use it)");
+        boolean allowHttp = p.security().allowHttpUrls();
+        String hint = allowHttp ? "" : " (private network without https: APP_ALLOW_HTTP_URLS=true)";
+        if (!isPublicUrl(p.clientBaseUrl(), allowHttp))
+            out.add("CLIENT_BASE_URL is " + p.clientBaseUrl() + ": set the customer site's real https:// address (menu links and QR codes use it)" + hint);
+        if (!isPublicUrl(p.publicBaseUrl(), allowHttp))
+            out.add("PUBLIC_BASE_URL is " + p.publicBaseUrl() + ": set the API's real https:// address (uploaded image links use it)" + hint);
         if (dbPassword == null || dbPassword.isBlank() || DEV_DB_PASSWORD.equals(dbPassword) || dbPassword.length() < 12)
             out.add("DB_PASSWORD is the development default (or shorter than 12 characters): set a long random value");
         if (p.platform().effectiveKhqr() == null)

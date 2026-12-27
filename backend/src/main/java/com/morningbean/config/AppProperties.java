@@ -58,7 +58,12 @@ public record AppProperties(
 
     public record Seed(@DefaultValue("true") boolean enabled) {}
 
-    public record Security(@DefaultValue("true") boolean rateLimitEnabled) {}
+    /**
+     * @param allowHttpUrls lets APP_ENV=production accept http:// (not localhost) site addresses, for a
+     *                      server on a private home/office network without https. Off by default.
+     */
+    public record Security(@DefaultValue("true") boolean rateLimitEnabled,
+                           @DefaultValue("false") boolean allowHttpUrls) {}
 
     /** APP_ENV=production turns on the strict startup checks (see ProductionSafetyCheck). */
     public boolean isProduction() {

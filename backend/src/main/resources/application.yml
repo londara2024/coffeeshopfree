@@ -66,6 +66,9 @@ app:
   security:
     # Per-IP request limits + 429 (see RateLimitFilter). Only switch off for load tests.
     rate-limit-enabled: ${APP_RATE_LIMIT_ENABLED:true}
+    # true = production accepts http:// site addresses (never localhost), for a server on a private
+    # home/office network without https. Everything else in production stays strict.
+    allow-http-urls: ${APP_ALLOW_HTTP_URLS:false}
   jwt:
     # HS256 key; must be at least 32 bytes. Override with JWT_SECRET in every real environment.
     secret: ${JWT_SECRET:dev-only-morning-bean-jwt-secret-change-me-0123456789}
