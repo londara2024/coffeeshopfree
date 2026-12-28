@@ -60,9 +60,12 @@ services:
       PGDATA: /var/lib/postgresql/${POSTGRES_VERSION:-18}/docker
       TZ: Asia/Phnom_Penh
     ports:
-      # Only reachable from this machine (psql / admin tools). The API talks to it over the
-      # internal Docker network. Never publish the database to the internet.
-      - "127.0.0.1:${DB_PORT:-5432}:5432"
+      # DB_BIND unset = only this machine (127.0.0.1). The API talks to it over the internal
+      # Docker network either way.
+      # DB_BIND=0.0.0.0 = reachable on every IP of this machine, e.g. 192.168.18.30:5432 from
+      # other PCs on the LAN (pgAdmin, DBeaver, psql). Use a strong DB_PASSWORD and never
+      # forward this port on the router: the database must not be on the internet.
+      - "${DB_BIND:-127.0.0.1}:${DB_PORT:-5432}:5432"
     logging: *logging
     volumes:
       # Data is under /var/lib/postgresql/<version>/docker (PGDATA above), so mount the parent folder
@@ -87,6 +90,7 @@ services:
       # inside the container the API listens on 8081; API_PORT is the port on your computer
       PORT: "8081"
       DB_URL: jdbc:postgresql://postgres:5432/morning_bean
+      BACKUP_DIR: /backups
       DB_USER: ${DB_USER:-morningbean}
       DB_PASSWORD: ${DB_PASSWORD:-morningbean}
       # Dev default only — set a long random JWT_SECRET in backend/.env for anything real
@@ -127,6 +131,8 @@ services:
     stop_grace_period: 30s
     volumes:
       - morning_bean_uploads:/app/uploads
+      # admin "Backup" page: lists / downloads backups and asks db-backup for a new one
+      - morning_bean_backups:/backups
 
   # Nightly database backup (pg_dump + gzip); keeps BACKUP_KEEP_DAYS days.
   db-backup:
@@ -141,7 +147,7 @@ services:
       PGDATABASE: morning_bean
       PGUSER: ${DB_USER:-morningbean}
       PGPASSWORD: ${DB_PASSWORD:-morningbean}
-      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
       BACKUP_HOUR: ${BACKUP_HOUR:-03}
       TZ: Asia/Phnom_Penh
     entrypoint: ["/bin/sh", "-c"]
@@ -157,10 +163,24 @@ services:
           find /backups -name '*.part' -delete
           find /backups -name 'morning_bean_*.sql.gz' -mtime +"$$BACKUP_KEEP_DAYS" -delete
         }
+        # The admin "Backup now" button: the API writes the request time into /backups/requests/latest;
+        # a new value there means "make a backup now". The folder is writable for the API's user.
+        mkdir -p /backups/requests && chmod 777 /backups/requests
+        seen="$$(cat /backups/requests/latest 2>/dev/null)"
         backup   # one at start-up, so a fresh install has a backup right away
+        last_day="$$(date +%Y%m%d)"
         while true; do
-          sleep 3600
-          [ "$$(date +%H)" = "$$BACKUP_HOUR" ] && backup
+          sleep 5
+          now="$$(cat /backups/requests/latest 2>/dev/null)"
+          if [ "$$now" != "$$seen" ]; then
+            seen="$$now"
+            echo "backup requested by admin"
+            backup
+          fi
+          if [ "$$(date +%H)" = "$$BACKUP_HOUR" ] && [ "$$last_day" != "$$(date +%Y%m%d)" ]; then
+            last_day="$$(date +%Y%m%d)"
+            backup
+          fi
         done
     logging: *logging
     volumes:
@@ -177,6 +197,9 @@ services:
     container_name: morning-bean-client
     restart: unless-stopped
     depends_on: [backend]
+    environment:
+      # APP_ENV=dev shows the "view demo menu" (MorningBean) button on the home page
+      APP_ENV: ${APP_ENV:-dev}
     logging: *logging
 
   shop:

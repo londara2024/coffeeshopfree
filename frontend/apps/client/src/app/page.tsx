@@ -1,4 +1,14 @@
 import { Icon } from "@mb/ui";
+import Link from "next/link";
+
+// Read APP_ENV on each request (not at build time), so one image works for dev and production.
+export const dynamic = "force-dynamic";
+
+/** The demo shop (MorningBean) only exists with dev seed data: show its button only in dev. */
+function isDev() {
+  const env = process.env.APP_ENV;
+  return env ? env === "dev" : process.env.NODE_ENV === "development";
+}
 
 /**
  * The shop owner app. In Docker it sits behind the same address at /shop (a separate Next.js app,
@@ -7,6 +17,7 @@ import { Icon } from "@mb/ui";
 const SHOP_APP_URL = (process.env.NEXT_PUBLIC_SHOP_APP_URL || "/shop").replace(/\/+$/, "");
 
 export default function HomePage() {
+  const showDemo = isDev();
   return (
     <main className="flex min-h-screen items-center justify-center bg-light-surface px-page-margin py-12 md:p-8">
       <section className="flex w-full max-w-sm flex-col items-center gap-5 text-center md:max-w-md md:rounded-2xl md:border md:border-light-outline-variant/60 md:bg-light-surface-container-lowest md:p-10 md:shadow-sm">
@@ -34,6 +45,16 @@ export default function HomePage() {
             </li>
           ))}
         </ul>
+        {showDemo && (
+          <Link
+            href="/morningbean"
+            className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-6 py-3.5 font-label text-label-lg text-light-on-surface transition-colors duration-state-change ease-state-change hover:bg-light-surface-container"
+          >
+            <span>មើលម៉ឺនុយសាកល្បង</span>
+            <Icon name="arrow_forward" className="text-[18px]!" />
+          </Link>
+        )}
+
         <div className="flex w-full items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-light-outline-variant/60" />
           <span className="font-label text-label-md text-light-on-surface-variant">សម្រាប់ម្ចាស់ហាង</span>

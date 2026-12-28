@@ -11,13 +11,20 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 /** Stores JPG/PNG images (max 2 MB) under {@code app.upload-dir}; served at {@code /uploads/**}. */
 @Service
 public class UploadService {
+    private static final Logger log = LoggerFactory.getLogger(UploadService.class);
     public static final long MAX_BYTES = 2L * 1024 * 1024;
+    /** Names storeImage() creates: 32 hex characters + .jpg/.png, after /uploads/. */
+    private static final Pattern STORED_NAME = Pattern.compile("/uploads/([0-9a-f]{32}\\.(?:jpg|png))$");
 
     private final Path dir;
     private final String baseUrl;
@@ -70,6 +77,23 @@ public class UploadService {
             throw new UncheckedIOException("Could not store upload", e);
         }
         return baseUrl + name;
+    }
+
+    /**
+     * Deletes a file this service stored, given its URL (any host: the URL may have been saved under an
+     * older PUBLIC_BASE_URL). Other URLs (external links) are ignored. Best effort: never throws.
+     */
+    public void deleteStored(String url) {
+        if (url == null) return;
+        Matcher m = STORED_NAME.matcher(url.trim());
+        if (!m.find()) return;
+        Path target = dir.resolve(m.group(1)).normalize();
+        if (!target.startsWith(dir)) return;
+        try {
+            Files.deleteIfExists(target);
+        } catch (IOException e) {
+            log.warn("Could not delete upload {}: {}", target.getFileName(), e.toString());
+        }
     }
 
     /** Detects JPEG ({@code FF D8 FF}) or PNG ({@code 89 50 4E 47 0D 0A 1A 0A}) by magic bytes. */

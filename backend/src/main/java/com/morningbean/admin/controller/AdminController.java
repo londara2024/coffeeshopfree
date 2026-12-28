@@ -1,7 +1,9 @@
 package com.morningbean.admin.controller;
 
 import com.morningbean.admin.dto.AdminDtos;
+import com.morningbean.admin.service.AdminBackupService;
 import com.morningbean.admin.service.AdminService;
+import com.morningbean.admin.service.AdminShopDeleteService;
 import com.morningbean.admin.service.AdminSettingsService;
 import com.morningbean.auth.service.AdminAuthService;
 import com.morningbean.auth.dto.AuthDtos;
@@ -9,7 +11,12 @@ import com.morningbean.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -28,11 +35,44 @@ public class AdminController {
     private final AdminService admin;
     private final AdminAuthService adminAuth;
     private final AdminSettingsService settings;
+    private final AdminShopDeleteService shopDelete;
+    private final AdminBackupService backups;
 
-    public AdminController(AdminService admin, AdminAuthService adminAuth, AdminSettingsService settings) {
+    public AdminController(AdminService admin, AdminAuthService adminAuth, AdminSettingsService settings,
+                           AdminShopDeleteService shopDelete, AdminBackupService backups) {
         this.admin = admin;
         this.adminAuth = adminAuth;
         this.settings = settings;
+        this.shopDelete = shopDelete;
+        this.backups = backups;
+    }
+
+    @Operation(summary = "List database backups",
+            description = "Backups made by the db-backup container (nightly and on request), newest first. "
+                    + "`available` is false when the backup service isn't set up.")
+    @GetMapping("/backups")
+    public AdminDtos.BackupList backups() {
+        return backups.list();
+    }
+
+    @Operation(summary = "Make a database backup now",
+            description = "Asks the db-backup container for a backup; it appears in the list within a few seconds.")
+    @PostMapping("/backups")
+    @ResponseStatus(org.springframework.http.HttpStatus.ACCEPTED)
+    public AdminDtos.BackupList requestBackup() {
+        return backups.requestBackup(CurrentUser.adminId());
+    }
+
+    @Operation(summary = "Download a database backup",
+            description = "A gzipped SQL file (pg_dump). Restore: gunzip, then psql -f. Contains ALL data: keep it safe.")
+    @GetMapping("/backups/{name:.+}")
+    public ResponseEntity<FileSystemResource> downloadBackup(@PathVariable String name) {
+        var file = backups.file(CurrentUser.adminId(), name);
+        return ResponseEntity.ok()
+                .contentType(MediaType.parseMediaType("application/gzip"))
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(name).build().toString())
+                .header(HttpHeaders.CACHE_CONTROL, "no-store")
+                .body(new FileSystemResource(file));
     }
 
     @Operation(summary = "Get the subscription payment QR",
@@ -96,6 +136,16 @@ public class AdminController {
     @PostMapping("/shops/{id:\\d+}/close")
     public AdminDtos.AdminShop close(@PathVariable long id) {
         return admin.close(CurrentUser.adminId(), id);
+    }
+
+    @Operation(summary = "Delete a shop permanently",
+            description = "Removes the shop and everything that belongs to it: categories, products, orders, "
+                    + "subscription payments, Telegram bot and uploaded images. Cannot be undone. "
+                    + "`confirm` must be the shop's slug.")
+    @DeleteMapping("/shops/{id:\\d+}")
+    public AdminDtos.DeletedShop deleteShop(@PathVariable long id,
+                                            @RequestParam @jakarta.validation.constraints.Size(max = 100) String confirm) {
+        return shopDelete.delete(CurrentUser.adminId(), id, confirm);
     }
 
     @Operation(summary = "Reopen a shop", description = "Back to PAID or FREE, depending on the expiry date. Returns 400 if it has expired.")

@@ -298,6 +298,19 @@ export interface AdminPaymentPage extends Page<AdminPayment> {
   summary: { revenueThisMonthUsd: number; pendingCount: number };
 }
 
+/** A database backup (gzipped SQL) made by the db-backup container. */
+export interface BackupFile {
+  name: string;
+  sizeBytes: number;
+  createdAt: string;
+}
+export interface BackupList {
+  /** false = the backup service isn't set up (e.g. API running without Docker). */
+  available: boolean;
+  items: BackupFile[];
+  lastRequestAt: string | null;
+}
+
 /** Where shops pay the subscription (admin settings). */
 export interface PaymentQrSettings {
   /** Uploaded QR image or a link to one; null = the KHQR from the server settings is used. */

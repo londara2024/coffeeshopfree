@@ -105,6 +105,9 @@ app:
     enabled: ${SEED_ENABLED:true}
   # First admin, created once at startup when no admin exists (see AdminBootstrap).
   # Needed in production, where the demo seed is off. Changing it later does not change the password.
+  # Folder shared with the db-backup container (Docker: /backups), for the admin "Backup" page.
+  backup:
+    dir: ${BACKUP_DIR:}
   bootstrap-admin:
     email: ${ADMIN_EMAIL:}
     password: ${ADMIN_PASSWORD:}

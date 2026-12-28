@@ -10,6 +10,7 @@ const NAV = [
   { href: "/shops", label: "ហាងទាំងអស់", icon: "storefront" },
   { href: "/payments", label: "ការបង់ប្រាក់", icon: "payments" },
   { href: "/payment-qr", label: "QR បង់ប្រាក់", icon: "qr_code_2" },
+  { href: "/backups", label: "បម្រុងទុកទិន្នន័យ", icon: "backup" },
 ];
 
 function Brand() {

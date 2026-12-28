@@ -46,6 +46,15 @@ public final class AdminDtos {
      * {@code khqrPayload}: the KHQR from PLATFORM_BAKONG_ACCOUNT / PLATFORM_KHQR_PAYLOAD, used when no
      * image is set (read-only here).
      */
+    /** A database backup made by the db-backup container (gzipped SQL from pg_dump). */
+    public record BackupFile(String name, long sizeBytes, OffsetDateTime createdAt) {}
+
+    /** {@code available}: the backup folder is set up; {@code lastRequestAt}: last "Backup now". */
+    public record BackupList(boolean available, List<BackupFile> items, OffsetDateTime lastRequestAt) {}
+
+    /** What was removed with the shop (rows deleted by the database's ON DELETE CASCADE). */
+    public record DeletedShop(long id, String name, String slug, long orders, long products, long payments) {}
+
     public record PaymentQrSettings(String qrImageUrl, String payLink, String khqrPayload) {}
 
     /** Empty or null = remove. Links must start with https:// or http://. */

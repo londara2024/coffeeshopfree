@@ -49,6 +49,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
 
     long countByShopIdAndDeletedAtIsNull(Long shopId);
 
+    /** Image URLs of every product of the shop (also deleted ones), for removing the files. */
+    @Query("select p.imageUrl from Product p where p.shopId = :shopId and p.imageUrl is not null")
+    List<String> findImageUrlsByShop(@Param("shopId") Long shopId);
+
     @Query("select p.categoryId, count(p) from Product p where p.shopId = :shopId and p.deletedAt is null "
             + "and p.categoryId is not null group by p.categoryId")
     List<Object[]> countByCategory(@Param("shopId") Long shopId);

@@ -48,6 +48,11 @@ export default function ShopsPage() {
   const [menuFor, setMenuFor] = useState<number | null>(null);
   const [detail, setDetail] = useState<ShopDetail | null>(null);
   const [confirmClose, setConfirmClose] = useState<AdminShop | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState<ShopDetail | AdminShop | null>(null);
+  const [deleteText, setDeleteText] = useState("");
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
 
   useEffect(() => {
@@ -110,6 +115,38 @@ export default function ShopsPage() {
     }
   }
 
+  async function openDelete(shop: AdminShop) {
+    setMenuFor(null);
+    setDeleteText("");
+    setDeleteError(null);
+    setConfirmDelete(shop);
+    try {
+      // counts for the warning; the dialog works without them
+      setConfirmDelete(await api<ShopDetail>(`/admin/shops/${shop.id}`));
+    } catch {
+      /* keep the basic shop info */
+    }
+  }
+
+  async function deleteShop() {
+    if (!confirmDelete) return;
+    const shop = confirmDelete;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await api(`/admin/shops/${shop.id}?confirm=${encodeURIComponent(deleteText.trim())}`, { method: "DELETE" });
+      setConfirmDelete(null);
+      setNotice(`បានលុបហាង «${shop.name}» និងទិន្នន័យទាំងអស់របស់វា`);
+      // the last row of a page: go back one page (that reloads); otherwise reload this page
+      if (data && data.items.length === 1 && page > 0) setPage(page - 1);
+      else await load();
+    } catch (e) {
+      setDeleteError(e instanceof ApiError ? e.message : "មិនអាចលុបហាងបានទេ");
+    } finally {
+      setDeleting(false);
+    }
+  }
+
   const summary = data?.summary;
 
   return (
@@ -148,6 +185,17 @@ export default function ShopsPage() {
       </section>
 
       {error && <ErrorBanner>{error}</ErrorBanner>}
+      {notice && (
+        <div role="status" className="flex items-start justify-between gap-3 rounded-md bg-light-secondary-container px-3 py-2.5 text-body-sm text-light-on-secondary-container">
+          <span className="flex items-center gap-2">
+            <Icon name="check_circle" className="text-[18px]" />
+            {notice}
+          </span>
+          <button type="button" onClick={() => setNotice(null)} aria-label="បិទ" className="shrink-0">
+            <Icon name="close" className="text-[18px]" />
+          </button>
+        </div>
+      )}
 
       <section
         aria-label="តារាងហាងកាហ្វេ"
@@ -231,6 +279,12 @@ export default function ShopsPage() {
                               }}
                             />
                           )}
+                          <MenuItem
+                            icon="delete_forever"
+                            label="លុប"
+                            className="text-light-error"
+                            onClick={() => void openDelete(shop)}
+                          />
                         </div>
                       )}
                     </td>
@@ -306,6 +360,62 @@ export default function ShopsPage() {
             បិទ
           </button>
         </div>
+      </Modal>
+
+      <Modal open={!!confirmDelete} onClose={() => !deleting && setConfirmDelete(null)} title="លុបហាងនេះជាអចិន្ត្រៃយ៍?">
+        {confirmDelete && (
+          <form
+            noValidate
+            className="flex flex-col gap-4"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (deleteText.trim().toLowerCase() === confirmDelete.slug.toLowerCase()) void deleteShop();
+            }}
+          >
+            <div className="flex items-start gap-2 rounded-md bg-light-error-container px-3 py-2.5 text-body-sm text-light-on-error-container">
+              <Icon name="warning" className="mt-0.5 shrink-0 text-[18px]" />
+              <span>
+                ហាង <strong>{confirmDelete.name}</strong> នឹងត្រូវលុបជាមួយទិន្នន័យទាំងអស់របស់វា៖ ប្រភេទ ផលិតផល
+                {"productCount" in confirmDelete ? ` (${khmerDigits(confirmDelete.productCount)})` : ""} ការកុម្ម៉ង់
+                {"orderCount" in confirmDelete ? ` (${khmerDigits(confirmDelete.orderCount)})` : ""} ការបង់ប្រាក់ Telegram
+                និងរូបភាព។ <strong>មិនអាចយកមកវិញបានទេ។</strong>
+              </span>
+            </div>
+            <label className="flex flex-col gap-1.5">
+              <span className="font-body text-body-md text-light-on-surface">
+                វាយ <strong className="font-mono">{confirmDelete.slug}</strong> ដើម្បីបញ្ជាក់
+              </span>
+              <input
+                className={inputClass}
+                value={deleteText}
+                onChange={(e) => setDeleteText(e.target.value)}
+                autoComplete="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                aria-label="ឈ្មោះ URL របស់ហាង"
+              />
+            </label>
+            {deleteError && <ErrorBanner>{deleteError}</ErrorBanner>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setConfirmDelete(null)}
+                className="rounded-lg border border-light-outline-variant px-4 py-2 font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container disabled:opacity-60"
+              >
+                បោះបង់
+              </button>
+              <button
+                type="submit"
+                disabled={deleting || deleteText.trim().toLowerCase() !== confirmDelete.slug.toLowerCase()}
+                className="inline-flex items-center gap-2 rounded-lg bg-light-error px-4 py-2 font-label text-label-lg text-light-on-error hover:opacity-90 disabled:opacity-50"
+              >
+                {deleting && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />}
+                លុបជាអចិន្ត្រៃយ៍
+              </button>
+            </div>
+          </form>
+        )}
       </Modal>
     </>
   );

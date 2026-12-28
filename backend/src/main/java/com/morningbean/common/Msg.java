@@ -8,6 +8,9 @@ public final class Msg {
     public static final String FORBIDDEN = "អ្នកមិនមានសិទ្ធិប្រើមុខងារនេះទេ";
     public static final String NOT_FOUND = "រកមិនឃើញទិន្នន័យ";
     public static final String SHOP_NOT_FOUND = "រកមិនឃើញហាងនេះទេ";
+    public static final String BACKUP_UNAVAILABLE = "សេវាបម្រុងទុក (db-backup) មិនដំណើរការទេ សូមពិនិត្យ Docker";
+    public static final String BACKUP_NOT_FOUND = "រកមិនឃើញឯកសារបម្រុងទុកនេះទេ";
+    public static final String SHOP_DELETE_CONFIRM = "សូមវាយឈ្មោះ URL របស់ហាងឱ្យត្រូវ ដើម្បីបញ្ជាក់ការលុប";
     public static final String ORDER_NOT_FOUND = "រកមិនឃើញការកុម្ម៉ង់នេះទេ";
     public static final String ORDER_LOOKUP_REQUIRED = "សូមបញ្ចូលលេខទូរស័ព្ទ ឬលេខកុម្ម៉ង់";
     /** Order history lookup: phone + order number don't match (never says which one is wrong). */
