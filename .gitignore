@@ -1,0 +1,3 @@
+# Python cache (docs/tools)
+__pycache__/
+*.pyc
