@@ -103,6 +103,13 @@ app:
     khqr-payload: ${PLATFORM_KHQR_PAYLOAD:}
   seed:
     enabled: ${SEED_ENABLED:true}
+  # Only the Morning Bean demo shop + menu (slug morningbean) for the home page's "demo menu"
+  # button, without the rest of the demo data. Created once (see DemoShopSeeder).
+  demo-shop:
+    enabled: ${DEMO_SHOP_ENABLED:false}
+    phone: ${DEMO_SHOP_PHONE:012345678}
+    # empty = nobody can log in as the demo shop
+    password: ${DEMO_SHOP_PASSWORD:}
   # First admin, created once at startup when no admin exists (see AdminBootstrap).
   # Needed in production, where the demo seed is off. Changing it later does not change the password.
   bootstrap-admin:

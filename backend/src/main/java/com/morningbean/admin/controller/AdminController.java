@@ -2,12 +2,14 @@ package com.morningbean.admin.controller;
 
 import com.morningbean.admin.dto.AdminDtos;
 import com.morningbean.admin.service.AdminService;
+import com.morningbean.admin.service.AdminSettingsService;
 import com.morningbean.auth.service.AdminAuthService;
 import com.morningbean.auth.dto.AuthDtos;
 import com.morningbean.security.CurrentUser;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @Tag(name = "6. Admin", description = "Platform administration. Needs an **admin** token.")
@@ -24,10 +27,34 @@ import org.springframework.web.bind.annotation.RestController;
 public class AdminController {
     private final AdminService admin;
     private final AdminAuthService adminAuth;
+    private final AdminSettingsService settings;
 
-    public AdminController(AdminService admin, AdminAuthService adminAuth) {
+    public AdminController(AdminService admin, AdminAuthService adminAuth, AdminSettingsService settings) {
         this.admin = admin;
         this.adminAuth = adminAuth;
+        this.settings = settings;
+    }
+
+    @Operation(summary = "Get the subscription payment QR",
+            description = "The QR image (uploaded or a link) and optional payment link shops see on their subscription page, "
+                    + "plus the KHQR from the server settings that is used when no image is set.")
+    @GetMapping("/settings/payment-qr")
+    public AdminDtos.PaymentQrSettings paymentQr() {
+        return settings.paymentQr();
+    }
+
+    @Operation(summary = "Set the subscription payment QR link and payment link",
+            description = "`qrImageUrl`: link to a QR image; `payLink`: payment link. https:// or http://, at most 255 characters. Empty = remove.")
+    @PutMapping("/settings/payment-qr")
+    public AdminDtos.PaymentQrSettings updatePaymentQr(@Valid @RequestBody AdminDtos.UpdatePaymentQrRequest req) {
+        return settings.updatePaymentQr(CurrentUser.adminId(), req);
+    }
+
+    @Operation(summary = "Upload the subscription payment QR image",
+            description = "Multipart field `file`: JPG or PNG, at most 2 MB. Becomes the QR image; the payment link is kept.")
+    @PostMapping(path = "/settings/payment-qr/image", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public AdminDtos.PaymentQrSettings uploadPaymentQr(@RequestParam("file") MultipartFile file) {
+        return settings.uploadPaymentQr(CurrentUser.adminId(), file);
     }
 
     @Operation(summary = "Get my admin profile")

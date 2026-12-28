@@ -47,6 +47,7 @@ public class SubscriptionService {
                 AppTime.toOffset(shop.getTrialEndsAt()), AppTime.toOffset(shop.getExpiresAt()),
                 trialDays, daysUsed, daysLeft, DtoMapper.money(settings.monthlyFeeUsd()),
                 props.platform().effectiveKhqr(),
+                settings.get(SettingsService.PLATFORM_QR_IMAGE_URL), settings.get(SettingsService.PLATFORM_PAY_LINK),
                 payments.findByShopIdOrderByCreatedAtDescIdDesc(shopId).stream().map(mapper::subscriptionPayment).toList());
     }
 

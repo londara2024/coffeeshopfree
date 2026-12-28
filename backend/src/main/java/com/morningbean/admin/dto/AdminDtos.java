@@ -39,4 +39,17 @@ public final class AdminDtos {
             PaymentSummary summary, List<AdminPayment> items, int page, int size, long totalItems, int totalPages) {}
 
     public record RejectRequest(@Size(max = 255, message = "មូលហេតុវែងពេក") String reason) {}
+
+    /**
+     * Where shops pay the subscription. {@code qrImageUrl}: uploaded QR image or a link to one (shown
+     * instead of the KHQR built from the server settings). {@code payLink}: optional payment link.
+     * {@code khqrPayload}: the KHQR from PLATFORM_BAKONG_ACCOUNT / PLATFORM_KHQR_PAYLOAD, used when no
+     * image is set (read-only here).
+     */
+    public record PaymentQrSettings(String qrImageUrl, String payLink, String khqrPayload) {}
+
+    /** Empty or null = remove. Links must start with https:// or http://. */
+    public record UpdatePaymentQrRequest(
+            @Size(max = 255, message = "តំណវែងពេក (អតិបរមា ២៥៥ តួ)") String qrImageUrl,
+            @Size(max = 255, message = "តំណវែងពេក (អតិបរមា ២៥៥ តួ)") String payLink) {}
 }

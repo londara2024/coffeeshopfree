@@ -261,6 +261,8 @@ Subscription
 { "planStatus": "FREE", "closedReason": null, "trialEndsAt": "...", "expiresAt": "...",
   "trialDays": 90, "daysUsed": 67, "daysLeft": 23, "monthlyFeeUsd": 1.0,
   "platformKhqrPayload": "000201...",   // valid static KHQR (checksum verified) to render as a QR; null if not configured
+  "platformQrImageUrl": null,           // QR image the admin uploaded or linked; shown instead of the KHQR when set
+  "platformPayLink": null,              // optional payment link set by the admin
   "payments": [SubscriptionPayment] }
 // SubscriptionPayment
 { "id": 9, "createdAt": "...", "amountUsd": 1.0, "method": "KHQR_BAKONG", "referenceNo": "...",
@@ -284,6 +286,9 @@ A closed shop (`CLOSED`) can still log in and use `/shop/me`, `/shop/subscriptio
 | GET | `/admin/payments?status=&page=0&size=20` | – | `AdminPaymentPage` |
 | POST | `/admin/payments/{id}/approve` | – | `AdminPayment`. Sets VERIFIED and extends the shop's `expiresAt` by `months` from max(now, expiresAt); shop → `PAID` |
 | POST | `/admin/payments/{id}/reject` | `{ "reason": "..." }` | `AdminPayment` |
+| GET | `/admin/settings/payment-qr` | – | `{ qrImageUrl, payLink, khqrPayload }`: the QR (image or link) and payment link shops pay the subscription with; `khqrPayload` is the KHQR from the server settings, used when no image is set |
+| PUT | `/admin/settings/payment-qr` | `{ "qrImageUrl": "https://…", "payLink": "https://…" }` | same. http(s) only, max 255 chars; empty = remove |
+| POST | `/admin/settings/payment-qr/image` | *multipart* `file` (JPG/PNG, max 2 MB) | same. The upload becomes `qrImageUrl`; `payLink` is kept |
 
 ```jsonc
 // AdminShop

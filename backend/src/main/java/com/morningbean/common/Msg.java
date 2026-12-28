@@ -64,6 +64,8 @@ public final class Msg {
     public static final String FILE_REQUIRED = "សូមជ្រើសរើសរូបភាព";
     public static final String FILE_TYPE = "សូមជ្រើសរើសរូបភាព JPG ឬ PNG";
     public static final String FILE_TOO_LARGE = "ទំហំរូបភាពមិនអាចលើស 2MB";
+    public static final String URL_INVALID = "តំណមិនត្រឹមត្រូវ (ត្រូវចាប់ផ្តើមដោយ https:// ឬ http://)";
+    public static final String URL_TOO_LONG = "តំណវែងពេក (អតិបរមា ២៥៥ តួ)";
 
     public static final String TELEGRAM_NOT_LINKED = "មិនទាន់បានភ្ជាប់ Telegram នៅឡើយទេ";
     public static final String TELEGRAM_TOKEN_FORMAT = "Bot Token មិនត្រឹមត្រូវ (ឧទាហរណ៍ 123456789:AAH...)";

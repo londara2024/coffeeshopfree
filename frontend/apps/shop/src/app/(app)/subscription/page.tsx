@@ -195,7 +195,15 @@ export default function SubscriptionPage() {
                 <span className="font-display text-label-md text-light-on-surface-variant">Morning Bean</span>
                 <span className="font-display text-title-lg text-light-on-surface tabular-nums">{formatUsd(sub.monthlyFeeUsd)}</span>
               </div>
-              {sub.platformKhqrPayload ? (
+              {sub.platformQrImageUrl ? (
+                // QR uploaded or linked by the platform admin
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={sub.platformQrImageUrl}
+                  alt="QR បង់ប្រាក់"
+                  className="h-44 w-44 object-contain"
+                />
+              ) : sub.platformKhqrPayload ? (
                 <QRCodeSVG value={sub.platformKhqrPayload} size={152} level="M" aria-label="KHQR Bakong Payment Code" />
               ) : (
                 <span className="py-10 font-body text-body-sm text-light-on-surface-variant">មិនមាន QR</span>
@@ -211,6 +219,18 @@ export default function SubscriptionPage() {
                 {formatUsd(sub.monthlyFeeUsd)}។
               </p>
             </div>
+
+            {sub.platformPayLink && (
+              <a
+                href={sub.platformPayLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center justify-center gap-2 self-start rounded-full bg-light-primary px-5 py-2.5 font-label text-label-lg text-light-on-primary shadow-sm transition-colors duration-state-change ease-state-change hover:bg-light-primary/90"
+              >
+                <Icon name="open_in_new" className="text-[18px]" />
+                <span>បង់ប្រាក់តាមតំណ</span>
+              </a>
+            )}
 
             <div className="inline-flex items-center gap-2 self-start rounded-lg border border-light-outline-variant/60 bg-light-surface-container px-4 py-2.5">
               <Icon name="schedule" className="shrink-0 text-[18px] text-light-primary" />

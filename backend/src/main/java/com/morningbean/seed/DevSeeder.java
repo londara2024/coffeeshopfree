@@ -101,8 +101,8 @@ public class DevSeeder implements CommandLineRunner {
 
         // ---------------------------------------------------------------- demo shop
         Shop demo = new Shop();
-        demo.setName("Morning Bean");
-        demo.setSlug("morningbean");
+        demo.setName(DemoMenu.NAME);
+        demo.setSlug(DemoMenu.SLUG);
         demo.setPhone("012345678");
         demo.setPasswordHash(shopPassword);
         demo.setPaymentQrType(PaymentQrType.KHQR);
@@ -115,29 +115,13 @@ public class DevSeeder implements CommandLineRunner {
         shops.save(demo);
         long sid = demo.getId();
 
-        Category coffee = category(sid, "កាហ្វេ", 1);
-        Category tea = category(sid, "តែ", 2);
-        category(sid, "ទឹកផ្លែឈើ", 3);
-        Category bakery = category(sid, "នំ", 4);
-
-        Product latte = product(sid, coffee, "ឡាតេទឹកកក", "កាហ្វេអេស្ប្រេសូ ជាមួយទឹកដោះគោស្រស់ និងទឹកកក", true, 1);
-        latte.addSize(new ProductSize(Size.S, usd("1.25"), 5000, false));
-        latte.addSize(new ProductSize(Size.M, usd("1.50"), 6000, true));
-        latte.addSize(new ProductSize(Size.L, usd("2.00"), 8000, false));
-        latte.addAddon(new ProductAddon("គុជ", usd("0"), 0, 1));
-        latte.addAddon(new ProductAddon("ក្រែមឈីស", usd("0"), 0, 2));
-        products.save(latte);
-
-        Product americano = single(sid, coffee, "អាមេរិកាណូ", "1.25", 5000, true, 2);
-        Product milkCoffee = single(sid, coffee, "កាហ្វេទឹកដោះគោ", "1.00", 4000, true, 3);
-        Product greenTea = single(sid, tea, "តែបៃតងទឹកដោះគោ", "1.75", 7000, true, 4);
-        Product bubbleTea = single(sid, tea, "តែគុជ", "2.00", 8000, true, 5);
-        bubbleTea.setOutOfStock(true);
-        bubbleTea.setVisible(false);
-        Product cappuccino = single(sid, coffee, "កាពូឈីណូក្តៅ", "1.50", 6000, true, 6);
-        Product croissant = single(sid, bakery, "នំក្រូសង់", "1.75", 7000, false, 7);
-        products.saveAll(List.of(americano, milkCoffee, greenTea, bubbleTea, cappuccino, croissant));
-        products.flush();
+        DemoMenu.Items menu = DemoMenu.create(sid, categories, products);
+        Product latte = menu.latte();
+        Product americano = menu.americano();
+        Product milkCoffee = menu.milkCoffee();
+        Product greenTea = menu.greenTea();
+        Product cappuccino = menu.cappuccino();
+        Product croissant = menu.croissant();
 
         // ---------------------------------------------------------------- demo orders
         Instant startOfToday = AppTime.startOfDay(AppTime.today());
@@ -255,37 +239,13 @@ public class DevSeeder implements CommandLineRunner {
 
     // ---------------------------------------------------------------- helpers
 
-    private static BigDecimal usd(String v) {
-        return new BigDecimal(v).setScale(2);
-    }
-
     private Category category(long shopId, String name, int sort) {
-        Category c = new Category();
-        c.setShopId(shopId);
-        c.setName(name);
-        c.setSortOrder(sort);
-        return categories.save(c);
-    }
-
-    private static Product product(long shopId, Category c, String name, String description, boolean sugar, int sort) {
-        Product p = new Product();
-        p.setShopId(shopId);
-        p.setCategoryId(c.getId());
-        p.setName(name);
-        p.setDescription(description);
-        p.setImageUrl(null);
-        p.setHasSugarLevel(sugar);
-        p.setVisible(true);
-        p.setOutOfStock(false);
-        p.setSortOrder(sort);
-        return p;
+        return DemoMenu.category(categories, shopId, name, sort);
     }
 
     private static Product single(long shopId, Category c, String name, String priceUsd, int priceKhr,
                                   boolean sugar, int sort) {
-        Product p = product(shopId, c, name, null, sugar, sort);
-        p.addSize(new ProductSize(Size.ONE, usd(priceUsd), priceKhr, true));
-        return p;
+        return DemoMenu.single(shopId, c, name, priceUsd, priceKhr, sugar, sort);
     }
 
     private static CustomerOrder order(long shopId, int no, Instant at, String name, String phone, OrderType type,
@@ -348,7 +308,7 @@ public class DevSeeder implements CommandLineRunner {
                          Long reviewer, LocalDate start, LocalDate end) {
         SubscriptionPayment p = new SubscriptionPayment();
         p.setShopId(shopId);
-        p.setAmountUsd(usd("1.00"));
+        p.setAmountUsd(DemoMenu.usd("1.00"));
         p.setMonths(1);
         p.setMethod(SubscriptionMethod.KHQR_BAKONG);
         p.setReferenceNo(ref);

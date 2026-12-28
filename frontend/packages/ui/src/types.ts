@@ -244,6 +244,10 @@ export interface Subscription {
   daysLeft: number;
   monthlyFeeUsd: number;
   platformKhqrPayload: string;
+  /** QR image the admin uploaded or linked; shown instead of platformKhqrPayload when set. */
+  platformQrImageUrl: string | null;
+  /** Optional payment link the admin set. */
+  platformPayLink: string | null;
   payments: SubscriptionPayment[];
 }
 
@@ -292,4 +296,13 @@ export interface AdminPayment {
 }
 export interface AdminPaymentPage extends Page<AdminPayment> {
   summary: { revenueThisMonthUsd: number; pendingCount: number };
+}
+
+/** Where shops pay the subscription (admin settings). */
+export interface PaymentQrSettings {
+  /** Uploaded QR image or a link to one; null = the KHQR from the server settings is used. */
+  qrImageUrl: string | null;
+  payLink: string | null;
+  /** KHQR built from the server settings (read-only), used when qrImageUrl is empty. */
+  khqrPayload: string | null;
 }

@@ -62,7 +62,7 @@ public final class ShopDtos {
     public record Subscription(
             PlanStatus planStatus, ClosedReason closedReason, OffsetDateTime trialEndsAt, OffsetDateTime expiresAt,
             int trialDays, long daysUsed, long daysLeft, BigDecimal monthlyFeeUsd, String platformKhqrPayload,
-            List<SubscriptionPaymentDto> payments) {}
+            String platformQrImageUrl, String platformPayLink, List<SubscriptionPaymentDto> payments) {}
 
     public record CreatePaymentRequest(
             @NotBlank(message = "សូមបញ្ចូលលេខយោង") @Size(max = 64, message = "លេខយោងវែងពេក") String referenceNo,
