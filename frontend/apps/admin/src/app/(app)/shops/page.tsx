@@ -300,7 +300,7 @@ export default function ShopsPage() {
         <div className="flex items-center justify-between gap-4">
           <span className="font-body text-body-sm text-light-on-surface-variant">
             {data.totalItems === 0
-              ? `សរុប ០ ហាង`
+              ? `សរុប 0 ហាង`
               : `${khmerDigits(data.page * PAGE_SIZE + 1)}–${khmerDigits(data.page * PAGE_SIZE + data.items.length)} នៃ ${khmerDigits(data.totalItems)} ហាង`}
           </span>
           <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} alwaysShow />

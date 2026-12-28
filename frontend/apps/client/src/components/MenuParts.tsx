@@ -82,7 +82,7 @@ export function CategoryChips({
 const badgeClass =
   "flex h-5 min-w-5 items-center justify-center rounded-full bg-light-primary px-1 font-label text-label-md text-light-on-primary tabular-nums";
 
-/** Favorites button: round icon + badge on mobile, "♥ ចូលចិត្ត (២)" pill on web. */
+/** Favorites button: round icon + badge on mobile, "♥ ចូលចិត្ត (2)" pill on web. */
 /** Link to the customer's order history (phone + order number). */
 export function OrdersHeaderButton({ slug }: { slug: string }) {
   return (
@@ -127,7 +127,7 @@ export function CartIconButton({ slug }: { slug: string }) {
   );
 }
 
-/** Mobile floating bar "ការកុម្ម៉ង់របស់ខ្ញុំ · ៣ មុខ | $4.75 · 19,000៛". Hidden when empty and on web. */
+/** Mobile floating bar "ការកុម្ម៉ង់របស់ខ្ញុំ · 3 មុខ | $4.75 · 19,000៛". Hidden when empty and on web. */
 export function FloatingOrderBar({ slug }: { slug: string }) {
   const { count, totalUsd, totalKhr } = useCartSummary();
   if (count === 0) return null;

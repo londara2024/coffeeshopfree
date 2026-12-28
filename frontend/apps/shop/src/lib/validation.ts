@@ -11,19 +11,19 @@ export function normalizePhone(value: string): string {
 export function validatePhone(value: string): string | null {
   const v = normalizePhone(value);
   if (!v) return "សូមបញ្ចូលលេខទូរស័ព្ទ";
-  if (!/^\d{8,15}$/.test(v)) return "លេខទូរស័ព្ទត្រូវមានតែលេខ ៨ ដល់ ១៥ ខ្ទង់";
+  if (!/^\d{8,15}$/.test(v)) return "លេខទូរស័ព្ទត្រូវមានតែលេខ 8 ដល់ 15 ខ្ទង់";
   return null;
 }
 
 export function validatePassword(value: string): string | null {
   if (!value) return "សូមបញ្ចូលពាក្យសម្ងាត់";
-  if (value.length < 6) return "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួអក្សរ";
+  if (value.length < 6) return "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច 6 តួអក្សរ";
   return null;
 }
 
 export function validateSlug(value: string): string | null {
   if (!value) return "សូមបញ្ចូលអាសយដ្ឋានហាង";
-  if (!SLUG_RE.test(value)) return "ប្រើតែអក្សរ a-z លេខ 0-9 និង - ចន្លោះ ៣ ដល់ ៤០ តួ";
+  if (!SLUG_RE.test(value)) return "ប្រើតែអក្សរ a-z លេខ 0-9 និង - ចន្លោះ 3 ដល់ 40 តួ";
   return null;
 }
 

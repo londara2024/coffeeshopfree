@@ -37,8 +37,8 @@ public final class OrderDtos {
             @NotNull(message = "សូមជ្រើសរើសផលិតផល") Long productId,
             Size size,
             Integer sugarLevel,
-            @NotNull(message = "ចំនួនត្រូវនៅចន្លោះ ១ ដល់ ៩៩") @Min(value = 1, message = "ចំនួនត្រូវនៅចន្លោះ ១ ដល់ ៩៩")
-            @Max(value = 99, message = "ចំនួនត្រូវនៅចន្លោះ ១ ដល់ ៩៩") Integer quantity,
+            @NotNull(message = "ចំនួនត្រូវនៅចន្លោះ 1 ដល់ 99") @Min(value = 1, message = "ចំនួនត្រូវនៅចន្លោះ 1 ដល់ 99")
+            @Max(value = 99, message = "ចំនួនត្រូវនៅចន្លោះ 1 ដល់ 99") Integer quantity,
             @jakarta.validation.constraints.Size(max = 255, message = "ចំណាំវែងពេក") String note,
             @jakarta.validation.constraints.Size(max = 30, message = "ជម្រើសបន្ថែមច្រើនពេក")
             List<@NotNull Long> addonIds) {}
@@ -53,8 +53,8 @@ public final class OrderDtos {
             @NotBlank(message = "សូមបញ្ចូលលេខទូរស័ព្ទ") @jakarta.validation.constraints.Size(max = 20, message = "លេខទូរស័ព្ទមិនត្រឹមត្រូវ") String customerPhone,
             @NotNull(message = "សូមជ្រើសរើសប្រភេទការកុម្ម៉ង់") OrderType orderType,
             @NotNull(message = "សូមជ្រើសរើសវិធីបង់ប្រាក់") PaymentMethod paymentMethod,
-            @NotNull(message = "ការកុម្ម៉ង់ត្រូវមាន ១ ដល់ ៥០ មុខ")
-            @jakarta.validation.constraints.Size(min = 1, max = 50, message = "ការកុម្ម៉ង់ត្រូវមាន ១ ដល់ ៥០ មុខ")
+            @NotNull(message = "ការកុម្ម៉ង់ត្រូវមាន 1 ដល់ 50 មុខ")
+            @jakarta.validation.constraints.Size(min = 1, max = 50, message = "ការកុម្ម៉ង់ត្រូវមាន 1 ដល់ 50 មុខ")
             List<@Valid @NotNull CreateOrderItem> items) {}
 
     /**
@@ -68,8 +68,8 @@ public final class OrderDtos {
             @NotBlank(message = "សូមបញ្ចូលលេខទូរស័ព្ទ") @jakarta.validation.constraints.Size(max = 20, message = "លេខទូរស័ព្ទមិនត្រឹមត្រូវ") String customerPhone,
             @NotNull(message = "សូមជ្រើសរើសប្រភេទការកុម្ម៉ង់") OrderType orderType,
             @NotNull(message = "សូមជ្រើសរើសវិធីបង់ប្រាក់") PaymentMethod paymentMethod,
-            @NotNull(message = "ការកុម្ម៉ង់ត្រូវមាន ១ ដល់ ៥០ មុខ")
-            @jakarta.validation.constraints.Size(min = 1, max = 50, message = "ការកុម្ម៉ង់ត្រូវមាន ១ ដល់ ៥០ មុខ")
+            @NotNull(message = "ការកុម្ម៉ង់ត្រូវមាន 1 ដល់ 50 មុខ")
+            @jakarta.validation.constraints.Size(min = 1, max = 50, message = "ការកុម្ម៉ង់ត្រូវមាន 1 ដល់ 50 មុខ")
             List<@Valid @NotNull CreateOrderItem> items) {
 
         public CreateOrderRequest toCreateOrderRequest() {

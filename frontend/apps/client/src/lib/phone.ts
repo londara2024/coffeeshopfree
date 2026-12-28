@@ -12,4 +12,4 @@ export function isValidPhone(phone: string): boolean {
   return /^\d{8,15}$/.test(phone);
 }
 
-export const PHONE_ERROR = "សូមបញ្ចូលលេខទូរស័ព្ទឲ្យបានត្រឹមត្រូវ (៨ ដល់ ១៥ ខ្ទង់)";
+export const PHONE_ERROR = "សូមបញ្ចូលលេខទូរស័ព្ទឲ្យបានត្រឹមត្រូវ (8 ដល់ 15 ខ្ទង់)";

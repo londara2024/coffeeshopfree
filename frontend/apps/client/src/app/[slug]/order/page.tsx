@@ -26,7 +26,7 @@ import { readStored, writeStored } from "@/lib/storage";
 
 const TITLE = "ប្រវត្តិការកុម្ម៉ង់";
 const PAGE_SIZE = 10;
-const ORDER_NO_ERROR = "សូមបញ្ចូលលេខកុម្ម៉ង់ (ឧ. ១០២៤)";
+const ORDER_NO_ERROR = "សូមបញ្ចូលលេខកុម្ម៉ង់ (ឧ. 1024)";
 
 /** "#១០២៤" / " 1024 " → 1024; null when it isn't a number. */
 function parseOrderNo(input: string): number | null {
@@ -202,7 +202,7 @@ export default function OrderHistoryPage() {
                 key="orderNo"
                 type="text"
                 inputMode="numeric"
-                placeholder="១០២៤"
+                placeholder="1024"
                 value={orderNo}
                 onChange={(e) => setOrderNo(e.target.value)}
                 aria-invalid={!!inputError}

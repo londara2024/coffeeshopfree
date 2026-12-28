@@ -70,8 +70,8 @@ public final class MenuDtos {
             Boolean hasSugarLevel,
             Boolean visible,
             Boolean outOfStock,
-            @NotNull(message = "ត្រូវមានតម្លៃយ៉ាងតិច ១ ទំហំ និងច្រើនបំផុត ៤")
-            @jakarta.validation.constraints.Size(min = 1, max = 4, message = "ត្រូវមានតម្លៃយ៉ាងតិច ១ ទំហំ និងច្រើនបំផុត ៤")
+            @NotNull(message = "ត្រូវមានតម្លៃយ៉ាងតិច 1 ទំហំ និងច្រើនបំផុត 4")
+            @jakarta.validation.constraints.Size(min = 1, max = 4, message = "ត្រូវមានតម្លៃយ៉ាងតិច 1 ទំហំ និងច្រើនបំផុត 4")
             List<@Valid @NotNull ProductSizeDto> sizes,
             @jakarta.validation.constraints.Size(max = 30, message = "ជម្រើសបន្ថែមច្រើនពេក")
             List<@Valid @NotNull AddonRequest> addons) {}

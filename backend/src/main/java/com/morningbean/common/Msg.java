@@ -35,16 +35,16 @@ public final class Msg {
     public static final String REQUIRED = "សូមបំពេញព័ត៌មាននេះ";
     public static final String TOO_LONG = "អក្សរវែងពេក";
     public static final String INVALID_VALUE = "តម្លៃមិនត្រឹមត្រូវ";
-    public static final String PHONE_INVALID = "លេខទូរស័ព្ទត្រូវមាន ៨ ដល់ ១៥ ខ្ទង់";
-    public static final String PASSWORD_SHORT = "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៦ តួ និងមិនវែងពេក (អក្សរឡាតាំងច្រើនបំផុត ៧២ តួ)";
+    public static final String PHONE_INVALID = "លេខទូរស័ព្ទត្រូវមាន 8 ដល់ 15 ខ្ទង់";
+    public static final String PASSWORD_SHORT = "ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច 6 តួ និងមិនវែងពេក (អក្សរឡាតាំងច្រើនបំផុត 72 តួ)";
     public static final String CURRENT_PASSWORD_WRONG = "ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវ";
-    public static final String ADMIN_PASSWORD_RULE = "ពាក្យសម្ងាត់អ្នកគ្រប់គ្រងត្រូវមានយ៉ាងតិច ១០ តួ";
+    public static final String ADMIN_PASSWORD_RULE = "ពាក្យសម្ងាត់អ្នកគ្រប់គ្រងត្រូវមានយ៉ាងតិច 10 តួ";
     public static final String ORDER_STATUS_LOCKED = "មិនអាចប្តូរស្ថានភាពការកុម្ម៉ង់នេះបានទេ";
     public static final String ORDER_CANCELLED_PAID = "ការកុម្ម៉ង់ដែលបានបោះបង់ មិនអាចកំណត់ថាបានបង់ប្រាក់ទេ";
     public static final String PASSWORD_SAME = "ពាក្យសម្ងាត់ថ្មីត្រូវខុសពីពាក្យសម្ងាត់ចាស់";
     public static final String FIELD_NOT_ALLOWED = "មិនអនុញ្ញាតឲ្យបញ្ជូនព័ត៌មាននេះទេ";
     public static final String ORDER_TOO_LARGE = "ការកុម្ម៉ង់នេះមានតម្លៃខ្ពស់ពេក សូមបន្ថយចំនួន";
-    public static final String SLUG_INVALID = "URL ត្រូវមាន ៣ ដល់ ៤០ តួ (a-z, 0-9, -)";
+    public static final String SLUG_INVALID = "URL ត្រូវមាន 3 ដល់ 40 តួ (a-z, 0-9, -)";
     public static final String SLUG_RESERVED = "ឈ្មោះ URL នេះមិនអាចប្រើបានទេ";
     public static final String SLUG_TAKEN = "ឈ្មោះ URL នេះមានគេប្រើរួចហើយ";
     public static final String PHONE_TAKEN = "លេខទូរស័ព្ទនេះបានចុះឈ្មោះរួចហើយ";
@@ -56,9 +56,9 @@ public final class Msg {
     public static final String SIZE_INVALID = "ទំហំនេះមិនមានសម្រាប់ផលិតផលនេះទេ";
     public static final String SUGAR_INVALID = "កម្រិតស្ករមិនត្រឹមត្រូវ (0, 25, 50, 75, 100)";
     public static final String ADDON_INVALID = "ជម្រើសបន្ថែមមិនត្រឹមត្រូវ";
-    public static final String ITEMS_COUNT = "ការកុម្ម៉ង់ត្រូវមាន ១ ដល់ ៥០ មុខ";
-    public static final String QUANTITY_RANGE = "ចំនួនត្រូវនៅចន្លោះ ១ ដល់ ៩៩";
-    public static final String SIZES_COUNT = "ត្រូវមានតម្លៃយ៉ាងតិច ១ ទំហំ និងច្រើនបំផុត ៤";
+    public static final String ITEMS_COUNT = "ការកុម្ម៉ង់ត្រូវមាន 1 ដល់ 50 មុខ";
+    public static final String QUANTITY_RANGE = "ចំនួនត្រូវនៅចន្លោះ 1 ដល់ 99";
+    public static final String SIZES_COUNT = "ត្រូវមានតម្លៃយ៉ាងតិច 1 ទំហំ និងច្រើនបំផុត 4";
     public static final String SIZES_DUPLICATE = "ទំហំមិនអាចស្ទួនគ្នាបានទេ";
     public static final String SIZES_DEFAULT = "ត្រូវជ្រើសតម្លៃលំនាំដើមតែមួយ";
     public static final String ADDONS_DUPLICATE = "ជម្រើសបន្ថែមមិនអាចស្ទួនគ្នាបានទេ";
@@ -68,7 +68,7 @@ public final class Msg {
     public static final String FILE_TYPE = "សូមជ្រើសរើសរូបភាព JPG ឬ PNG";
     public static final String FILE_TOO_LARGE = "ទំហំរូបភាពមិនអាចលើស 2MB";
     public static final String URL_INVALID = "តំណមិនត្រឹមត្រូវ (ត្រូវចាប់ផ្តើមដោយ https:// ឬ http://)";
-    public static final String URL_TOO_LONG = "តំណវែងពេក (អតិបរមា ២៥៥ តួ)";
+    public static final String URL_TOO_LONG = "តំណវែងពេក (អតិបរមា 255 តួ)";
 
     public static final String TELEGRAM_NOT_LINKED = "មិនទាន់បានភ្ជាប់ Telegram នៅឡើយទេ";
     public static final String TELEGRAM_TOKEN_FORMAT = "Bot Token មិនត្រឹមត្រូវ (ឧទាហរណ៍ 123456789:AAH...)";

@@ -59,6 +59,6 @@ public final class AdminDtos {
 
     /** Empty or null = remove. Links must start with https:// or http://. */
     public record UpdatePaymentQrRequest(
-            @Size(max = 255, message = "តំណវែងពេក (អតិបរមា ២៥៥ តួ)") String qrImageUrl,
-            @Size(max = 255, message = "តំណវែងពេក (អតិបរមា ២៥៥ តួ)") String payLink) {}
+            @Size(max = 255, message = "តំណវែងពេក (អតិបរមា 255 តួ)") String qrImageUrl,
+            @Size(max = 255, message = "តំណវែងពេក (អតិបរមា 255 តួ)") String payLink) {}
 }

@@ -1,10 +1,11 @@
 import type { OrderStatus, PlanStatus, Size, SubscriptionMethod, SubscriptionPaymentStatus } from "./types";
 
-const KHMER_DIGITS = ["០", "១", "២", "៣", "៤", "៥", "៦", "៧", "៨", "៩"];
-
-/** 12 → "១២" */
+/**
+ * Numbers are shown with English digits (0-9) everywhere: 12 → "12".
+ * Kept as one helper so every count, date and badge goes through the same place.
+ */
 export function khmerDigits(value: number | string): string {
-  return String(value).replace(/[0-9]/g, (d) => KHMER_DIGITS[Number(d)]);
+  return String(value);
 }
 
 /**
@@ -65,13 +66,13 @@ export const SUBSCRIPTION_METHOD_LABEL: Record<SubscriptionMethod, string> = {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/** ISO → "០៨/១២/២០២៦" */
+/** ISO → "08/12/2026" */
 export function formatDateKh(iso: string): string {
   const d = new Date(iso);
   return khmerDigits(`${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`);
 }
 
-/** ISO → "០៨/១២/២០២៦ · ១០:១៥" */
+/** ISO → "08/12/2026 · 10:15" */
 export function formatDateTimeKh(iso: string): string {
   const d = new Date(iso);
   return `${formatDateKh(iso)} · ${khmerDigits(`${pad(d.getHours())}:${pad(d.getMinutes())}`)}`;
@@ -86,7 +87,7 @@ export function formatTime(iso: string): string {
 const KH_DAYS = ["អាទិត្យ", "ចន្ទ", "អង្គារ", "ពុធ", "ព្រហស្បតិ៍", "សុក្រ", "សៅរ៍"];
 const KH_MONTHS = ["មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា", "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"];
 
-/** Date → "ថ្ងៃអង្គារ ទី ០៨ ខែធ្នូ ឆ្នាំ ២០២៦" */
+/** Date → "ថ្ងៃអង្គារ ទី 08 ខែធ្នូ ឆ្នាំ 2026" */
 export function formatLongDateKh(date: Date = new Date()): string {
   return `ថ្ងៃ${KH_DAYS[date.getDay()]} ទី ${khmerDigits(pad(date.getDate()))} ខែ${KH_MONTHS[date.getMonth()]} ឆ្នាំ ${khmerDigits(date.getFullYear())}`;
 }

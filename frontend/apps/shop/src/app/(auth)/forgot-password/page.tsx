@@ -103,7 +103,7 @@ export default function ForgotPasswordPage() {
     reset();
     const code = digits.join("");
     if (!/^\d{6}$/.test(code)) {
-      setErrors({ code: "សូមបញ្ចូលលេខកូដ ៦ ខ្ទង់" });
+      setErrors({ code: "សូមបញ្ចូលលេខកូដ 6 ខ្ទង់" });
       return;
     }
     setBusy(true);
@@ -234,7 +234,7 @@ export default function ForgotPasswordPage() {
               </p>
             </header>
             <div className="flex flex-col gap-1.5">
-              <div className="grid grid-cols-6 gap-2" role="group" aria-label="លេខកូដ ៦ ខ្ទង់">
+              <div className="grid grid-cols-6 gap-2" role="group" aria-label="លេខកូដ 6 ខ្ទង់">
                 {digits.map((d, i) => (
                   <input
                     key={i}

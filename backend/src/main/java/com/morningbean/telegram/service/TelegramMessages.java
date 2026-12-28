@@ -84,7 +84,7 @@ public final class TelegramMessages {
 
     public static String passwordResetCode(String code) {
         return "🔐 លេខកូដកំណត់ពាក្យសម្ងាត់ថ្មីរបស់អ្នកគឺ: " + code
-                + "\nលេខកូដនេះមានសុពលភាព ១០ នាទី។ កុំចែករំលែកលេខកូដនេះជាមួយអ្នកដទៃ។";
+                + "\nលេខកូដនេះមានសុពលភាព 10 នាទី។ កុំចែករំលែកលេខកូដនេះជាមួយអ្នកដទៃ។";
     }
 
     public static String linked(String shopName) {

@@ -133,7 +133,7 @@ export default function SubscriptionPage() {
       return;
     }
     if (ref.length < 4 || ref.length > 64) {
-      setRefError("លេខយោងត្រូវមានចន្លោះ ៤ ដល់ ៦៤ តួ");
+      setRefError("លេខយោងត្រូវមានចន្លោះ 4 ដល់ 64 តួ");
       return;
     }
     setRefError(null);

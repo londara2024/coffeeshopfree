@@ -85,7 +85,7 @@ export function BackToMenuPill({ slug }: { slug: string }) {
   );
 }
 
-/** Web pill "☕ ការកុម្ម៉ង់ · ៣ មុខ  $4.75" linking to the cart. */
+/** Web pill "☕ ការកុម្ម៉ង់ · 3 មុខ  $4.75" linking to the cart. */
 export function CartPill({ slug, showTotal }: { slug: string; showTotal?: boolean }) {
   const { count, totalUsd } = useCartSummary();
   return (

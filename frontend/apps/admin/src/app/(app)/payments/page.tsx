@@ -205,7 +205,7 @@ export default function PaymentsPage() {
         <div className="flex items-center justify-between gap-4">
           <span className="font-body text-body-sm text-light-on-surface-variant">
             {data.totalItems === 0
-              ? `សរុប ០ ប្រតិបត្តិការ`
+              ? `សរុប 0 ប្រតិបត្តិការ`
               : `${khmerDigits(data.page * PAGE_SIZE + 1)}–${khmerDigits(data.page * PAGE_SIZE + data.items.length)} នៃ ${khmerDigits(data.totalItems)} ប្រតិបត្តិការ`}
           </span>
           <Pagination page={data.page} totalPages={data.totalPages} onChange={setPage} alwaysShow />

@@ -27,7 +27,7 @@ export default function AdminLoginPage() {
       return;
     }
     if (code && !/^\d{6}$/.test(code)) {
-      setError("លេខកូដផ្ទៀងផ្ទាត់ត្រូវមាន ៦ ខ្ទង់");
+      setError("លេខកូដផ្ទៀងផ្ទាត់ត្រូវមាន 6 ខ្ទង់");
       return;
     }
     setSubmitting(true);
@@ -114,7 +114,7 @@ export default function AdminLoginPage() {
               className={`${inputClass} text-center font-mono text-title-md tracking-widest tabular-nums`}
             />
             <span className="font-body text-body-md text-light-on-surface-variant">
-              បញ្ចូលលេខកូដ ៦ ខ្ទង់សម្រាប់ការផ្ទៀងផ្ទាត់ ២ ជំហាន
+              បញ្ចូលលេខកូដ 6 ខ្ទង់សម្រាប់ការផ្ទៀងផ្ទាត់ 2 ជំហាន
             </span>
           </div>
 
