@@ -197,7 +197,7 @@ export default function PaymentQrPage() {
                   onChange={(e) => setPayLink(e.target.value)}
                 />
                 <span className="font-body text-body-sm text-light-on-surface-variant">
-                  ហាងអាចចុចតំណនេះដើម្បីបង់ប្រាក់ពីទូរស័ព្ទ (ឧ. ABA Pay link)
+                  ហាងអាចចុចតំណនេះដើម្បីបង់ប្រាក់ពីទូរស័ព្ទ (ឧ. ABA Pay link) — ទុកទទេបាន បើមិនប្រើ
                 </span>
               </label>
               <button type="submit" className={`${primaryBtn} self-start`} disabled={saving || uploading || !dirty}>

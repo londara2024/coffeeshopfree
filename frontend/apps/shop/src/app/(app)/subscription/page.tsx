@@ -185,31 +185,34 @@ export default function SubscriptionPage() {
         </h2>
 
         <div className="flex flex-col items-center gap-6 md:flex-row md:items-start">
-          <div className="w-56 shrink-0 overflow-hidden rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
-            <div className="flex items-center justify-between bg-khqr-red px-4 py-2.5">
-              <span className="font-display text-title-md tracking-wide text-on-khqr-red">KHQR</span>
-              <span className="font-label text-label-md text-on-khqr-red">Bakong</span>
-            </div>
-            <div className="flex flex-col items-center gap-2.5 p-4">
-              <div className="flex w-full items-baseline justify-between border-b border-dashed border-light-outline-variant pb-2">
-                <span className="font-display text-label-md text-light-on-surface-variant">Morning Bean</span>
-                <span className="font-display text-title-lg text-light-on-surface tabular-nums">{formatUsd(sub.monthlyFeeUsd)}</span>
+          {sub.platformQrImageUrl ? (
+            // QR image uploaded or linked by the platform admin: it already has its own design,
+            // so show it as it is, with only a border around the image.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={sub.platformQrImageUrl}
+              alt="QR បង់ប្រាក់"
+              className="block h-auto w-60 max-w-full shrink-0 rounded-2xl border border-light-outline-variant shadow-sm"
+            />
+          ) : (
+            <div className="w-56 shrink-0 overflow-hidden rounded-2xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
+              <div className="flex items-center justify-between bg-khqr-red px-4 py-2.5">
+                <span className="font-display text-title-md tracking-wide text-on-khqr-red">KHQR</span>
+                <span className="font-label text-label-md text-on-khqr-red">Bakong</span>
               </div>
-              {sub.platformQrImageUrl ? (
-                // QR uploaded or linked by the platform admin
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={sub.platformQrImageUrl}
-                  alt="QR បង់ប្រាក់"
-                  className="h-44 w-44 object-contain"
-                />
-              ) : sub.platformKhqrPayload ? (
-                <QRCodeSVG value={sub.platformKhqrPayload} size={152} level="M" aria-label="KHQR Bakong Payment Code" />
-              ) : (
-                <span className="py-10 font-body text-body-sm text-light-on-surface-variant">មិនមាន QR</span>
-              )}
+              <div className="flex flex-col items-center gap-2.5 p-4">
+                <div className="flex w-full items-baseline justify-between border-b border-dashed border-light-outline-variant pb-2">
+                  <span className="font-display text-label-md text-light-on-surface-variant">Morning Bean</span>
+                  <span className="font-display text-title-lg text-light-on-surface tabular-nums">{formatUsd(sub.monthlyFeeUsd)}</span>
+                </div>
+                {sub.platformKhqrPayload ? (
+                  <QRCodeSVG value={sub.platformKhqrPayload} size={152} level="M" aria-label="KHQR Bakong Payment Code" />
+                ) : (
+                  <span className="py-10 font-body text-body-sm text-light-on-surface-variant">មិនមាន QR</span>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
           <div className="flex w-full flex-1 flex-col gap-4 pt-1">
             <div className="flex flex-col gap-1.5">

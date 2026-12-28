@@ -44,6 +44,12 @@ class AdminSettingsServiceTest {
     }
 
     @Test
+    void addsHttpsWhenTheLinkHasNoScheme() {
+        service.updatePaymentQr(1L, new AdminDtos.UpdatePaymentQrRequest(null, " pay.ababank.com/oRF8/12nak3mn "));
+        verify(settings).set(SettingsService.PLATFORM_PAY_LINK, "https://pay.ababank.com/oRF8/12nak3mn");
+    }
+
+    @Test
     void emptyValuesRemoveTheSetting() {
         service.updatePaymentQr(1L, new AdminDtos.UpdatePaymentQrRequest("", null));
         verify(settings).set(SettingsService.PLATFORM_QR_IMAGE_URL, null);
@@ -52,7 +58,7 @@ class AdminSettingsServiceTest {
 
     @Test
     void rejectsNonHttpLinks() {
-        for (String bad : new String[]{"javascript:alert(1)", "ftp://example.com/qr.png", "example.com/qr.png",
+        for (String bad : new String[]{"javascript:alert(1)", "ftp://example.com/qr.png",
                 "https://", "data:image/png;base64,AAAA"}) {
             assertThatThrownBy(() -> service.updatePaymentQr(1L, new AdminDtos.UpdatePaymentQrRequest(bad, null)))
                     .as(bad).isInstanceOf(ApiException.class);

@@ -69,10 +69,14 @@ public class AdminSettingsService {
         return paymentQr();
     }
 
-    /** Null for empty; otherwise an absolute http(s) URL of at most 255 characters (blocks javascript: and the like). */
+    /**
+     * Null for empty (the field is optional); otherwise an absolute http(s) URL of at most 255
+     * characters (blocks javascript: and the like). "pay.ababank.com/x" becomes "https://pay.ababank.com/x".
+     */
     static String checkedUrl(String field, String raw) {
         if (raw == null || raw.isBlank()) return null;
         String url = raw.trim();
+        if (!url.contains("://") && !url.contains(":")) url = "https://" + url;
         if (url.length() > SettingsService.MAX_VALUE) throw ApiException.validation(field, Msg.URL_TOO_LONG);
         try {
             URI uri = new URI(url);
