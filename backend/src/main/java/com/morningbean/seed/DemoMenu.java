@@ -10,10 +10,7 @@ import com.morningbean.shopmenu.repository.ProductRepository;
 import java.math.BigDecimal;
 import java.util.List;
 
-/**
- * The Morning Bean demo menu (categories, products, sizes, add-ons). Shared by DevSeeder (full dev
- * data) and DemoShopSeeder (only the demo shop, for production), so both show the same menu.
- */
+/** The Morning Bean demo menu (categories, products, sizes, add-ons) that DevSeeder creates in development. */
 final class DemoMenu {
     static final String NAME = "Morning Bean";
     static final String SLUG = "morningbean";

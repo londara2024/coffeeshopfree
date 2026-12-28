@@ -111,10 +111,6 @@ services:
       APP_ALLOW_SWAGGER: ${APP_ALLOW_SWAGGER:-false}
       FORWARD_HEADERS_STRATEGY: ${FORWARD_HEADERS_STRATEGY:-none}
       SEED_ENABLED: ${SEED_ENABLED:-true}
-      # only the Morning Bean demo shop + menu (for the home page's demo button), once
-      DEMO_SHOP_ENABLED: ${DEMO_SHOP_ENABLED:-false}
-      DEMO_SHOP_PHONE: ${DEMO_SHOP_PHONE:-012345678}
-      DEMO_SHOP_PASSWORD: ${DEMO_SHOP_PASSWORD:-}
       # first admin, created once when no admin exists (production: the demo seed is off)
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
