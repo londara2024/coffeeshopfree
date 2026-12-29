@@ -6,7 +6,7 @@ import "./globals.css";
 // It has no 500/600, so the browser shows 500 as 400 and 600 as 700.
 const battambang = Battambang({ subsets: ["khmer", "latin"], weight: ["400", "700"], variable: "--font-battambang", display: "swap" });
 
-export const metadata: Metadata = { title: "Morning Bean — ប្រព័ន្ធគ្រប់គ្រងហាង" };
+export const metadata: Metadata = { title: "Home Coffee — ប្រព័ន្ធគ្រប់គ្រងហាង" };
 export const viewport: Viewport = { themeColor: "#502C12" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

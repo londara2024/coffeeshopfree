@@ -177,7 +177,7 @@ export default function ForgotPasswordPage() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-6 bg-light-surface p-4 py-8 sm:p-6 lg:p-12">
       <Link href="/login" className="flex items-center gap-3">
         <BrandMark />
-        <span className="font-display text-headline-md text-light-on-surface">Morning Bean</span>
+        <span className="font-display text-headline-md text-light-on-surface">Home Coffee</span>
       </Link>
 
       <main className="flex w-full max-w-md flex-col gap-6 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest p-6 shadow-sm sm:p-8">

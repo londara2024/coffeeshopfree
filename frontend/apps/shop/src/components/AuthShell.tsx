@@ -8,7 +8,7 @@ export function AuthShell({ aside, children }: { aside: ReactNode; children: Rea
       <aside className="flex flex-col justify-between gap-10 bg-light-primary p-8 text-light-on-primary lg:p-14">
         <div className="flex items-center gap-3.5">
           <BrandMark onDark className="h-12 w-12" />
-          <span className="font-display text-headline-md text-light-on-primary">Morning Bean</span>
+          <span className="font-display text-headline-md text-light-on-primary">Home Coffee</span>
         </div>
         <div className="my-auto hidden max-w-md flex-col gap-6 sm:flex">{aside}</div>
       </aside>
