@@ -61,6 +61,7 @@ public class AdminShopDeleteService {
         List<String> files = new ArrayList<>(products.findImageUrlsByShop(shopId));
         if (shop.getLogoUrl() != null) files.add(shop.getLogoUrl());
         if (shop.getPaymentQrUrl() != null) files.add(shop.getPaymentQrUrl());
+        if (shop.getPaymentQrAbaUrl() != null) files.add(shop.getPaymentQrAbaUrl());
 
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("name", shop.getName());

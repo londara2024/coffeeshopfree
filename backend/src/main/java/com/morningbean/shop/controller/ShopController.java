@@ -1,5 +1,6 @@
 package com.morningbean.shop.controller;
 
+import com.morningbean.domain.PaymentQrType;
 import com.morningbean.shop.dto.ShopDtos;
 import com.morningbean.shop.service.ShopProfileService;
 import com.morningbean.shop.service.SubscriptionService;
@@ -77,10 +78,11 @@ public class ShopController {
         return profile.uploadLogo(CurrentUser.shopId(), file);
     }
 
-    @Operation(summary = "Upload customer payment QR (KHQR/ABA)", description = "Multipart field `file`: JPG or PNG, at most 2 MB. Shown to customers who choose KHQR.")
+    @Operation(summary = "Upload customer payment QR (KHQR or ABA)", description = "Multipart field `file`: JPG or PNG, at most 2 MB. `type` = KHQR (default) or ABA: each has its own image; paymentQrType (PUT /me) says which one customers see.")
     @PostMapping(path = "/me/payment-qr", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ShopDtos.ShopProfile paymentQr(@RequestParam("file") MultipartFile file) {
-        return profile.uploadPaymentQr(CurrentUser.shopId(), file);
+    public ShopDtos.ShopProfile paymentQr(@RequestParam("file") MultipartFile file,
+                                          @RequestParam(value = "type", defaultValue = "KHQR") PaymentQrType type) {
+        return profile.uploadPaymentQr(CurrentUser.shopId(), type, file);
     }
 
     @Operation(summary = "Upload an image", description = "Multipart field `file`: JPG or PNG, at most 2 MB. Returns its URL (for example a product photo).")

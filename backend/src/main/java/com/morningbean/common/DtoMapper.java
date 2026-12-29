@@ -37,7 +37,8 @@ public class DtoMapper {
 
     public ShopDtos.ShopProfile shopProfile(Shop s) {
         return new ShopDtos.ShopProfile(s.getId(), s.getName(), s.getSlug(), s.getPhone(), s.getLogoUrl(),
-                s.getPaymentQrType(), s.getPaymentQrUrl(), s.getTelegramUsername(), s.isTelegramLinked(),
+                s.getPaymentQrType(), s.customerPaymentQrUrl(), s.getPaymentQrUrl(), s.getPaymentQrAbaUrl(),
+                s.getTelegramUsername(), s.isTelegramLinked(),
                 s.isSoundEnabled(), s.getPlanStatus(), s.getClosedReason(),
                 AppTime.toOffset(s.getTrialEndsAt()), AppTime.toOffset(s.getExpiresAt()), menuUrl(s));
     }
@@ -104,7 +105,7 @@ public class DtoMapper {
         return new OrderDtos.PublicOrder(o.getOrderNo(), o.getPublicToken(), o.getStatus(), money(o.getTotalUsd()),
                 o.getTotalKhr(), o.getOrderType(), o.getPaymentMethod(), AppTime.toOffset(o.getCreatedAt()),
                 telegramUrl(s),
-                new OrderDtos.PublicOrderShop(s.getName(), s.getSlug(), s.getPaymentQrType(), s.getPaymentQrUrl()),
+                new OrderDtos.PublicOrderShop(s.getName(), s.getSlug(), s.customerPaymentQrType(), s.customerPaymentQrUrl()),
                 o.getItems().stream().map(this::orderItem).toList());
     }
 

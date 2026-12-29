@@ -38,8 +38,13 @@ public class Shop {
     @Column(name = "payment_qr_type", length = 10)
     private PaymentQrType paymentQrType;
 
+    /** KHQR payment image. */
     @Column(name = "payment_qr_url", length = 500)
     private String paymentQrUrl;
+
+    /** ABA payment image. */
+    @Column(name = "payment_qr_aba_url", length = 500)
+    private String paymentQrAbaUrl;
 
     @Column(name = "telegram_chat_id", length = 64)
     private String telegramChatId;
@@ -125,6 +130,21 @@ public class Shop {
     public void setPaymentQrType(PaymentQrType paymentQrType) { this.paymentQrType = paymentQrType; }
     public String getPaymentQrUrl() { return paymentQrUrl; }
     public void setPaymentQrUrl(String paymentQrUrl) { this.paymentQrUrl = paymentQrUrl; }
+    public String getPaymentQrAbaUrl() { return paymentQrAbaUrl; }
+    public void setPaymentQrAbaUrl(String paymentQrAbaUrl) { this.paymentQrAbaUrl = paymentQrAbaUrl; }
+
+    /** The QR customers see: the chosen kind's image, or the other one when that is missing. */
+    public String customerPaymentQrUrl() {
+        if (paymentQrType == PaymentQrType.ABA) return paymentQrAbaUrl != null ? paymentQrAbaUrl : paymentQrUrl;
+        return paymentQrUrl != null ? paymentQrUrl : paymentQrAbaUrl;
+    }
+
+    /** The kind of {@link #customerPaymentQrUrl()} (null when the shop has no QR image). */
+    public PaymentQrType customerPaymentQrType() {
+        String url = customerPaymentQrUrl();
+        if (url == null) return paymentQrType;
+        return url.equals(paymentQrAbaUrl) ? PaymentQrType.ABA : PaymentQrType.KHQR;
+    }
     public String getTelegramChatId() { return telegramChatId; }
     public void setTelegramChatId(String telegramChatId) { this.telegramChatId = telegramChatId; }
     public String getTelegramUsername() { return telegramUsername; }

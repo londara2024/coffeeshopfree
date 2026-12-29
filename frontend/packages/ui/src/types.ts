@@ -186,7 +186,11 @@ export interface ShopProfile {
   phone: string;
   logoUrl: string | null;
   paymentQrType: PaymentQrType | null;
+  /** The QR customers see (the chosen kind, or the other image when that one is missing). */
   paymentQrUrl: string | null;
+  /** Each kind has its own image. */
+  paymentQrKhqrUrl: string | null;
+  paymentQrAbaUrl: string | null;
   telegramUsername: string | null;
   telegramLinked: boolean;
   soundEnabled: boolean;

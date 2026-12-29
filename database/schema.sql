@@ -55,7 +55,8 @@ CREATE TABLE shops (
   logo_url            VARCHAR(500) NULL,
 
   payment_qr_type     VARCHAR(10)  NULL,
-  payment_qr_url      VARCHAR(500) NULL,
+  payment_qr_url      VARCHAR(500) NULL,   -- KHQR image
+  payment_qr_aba_url  VARCHAR(500) NULL,   -- ABA image (payment_qr_type = which one customers see)
 
   telegram_chat_id    VARCHAR(64)  NULL,
   telegram_username   VARCHAR(64)  NULL,

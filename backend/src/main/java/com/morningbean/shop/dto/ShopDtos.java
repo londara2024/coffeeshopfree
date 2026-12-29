@@ -20,6 +20,7 @@ public final class ShopDtos {
     public record ShopProfile(
             long id, String name, String slug, String phone, String logoUrl,
             PaymentQrType paymentQrType, String paymentQrUrl,
+            String paymentQrKhqrUrl, String paymentQrAbaUrl,
             String telegramUsername, boolean telegramLinked, boolean soundEnabled,
             PlanStatus planStatus, ClosedReason closedReason,
             OffsetDateTime trialEndsAt, OffsetDateTime expiresAt, String menuUrl) {}

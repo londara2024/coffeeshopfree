@@ -62,7 +62,7 @@ public class PublicService {
                 ? products.findVisibleByShop(shop.getId()).stream().map(mapper::publicProduct).toList()
                 : List.of();
         return new MenuDtos.PublicShop(shop.getId(), shop.getName(), shop.getSlug(), shop.getPhone(),
-                shop.getLogoUrl(), open, shop.getPaymentQrType(), shop.getPaymentQrUrl(), cats, prods);
+                shop.getLogoUrl(), open, shop.customerPaymentQrType(), shop.customerPaymentQrUrl(), cats, prods);
     }
 
     /**

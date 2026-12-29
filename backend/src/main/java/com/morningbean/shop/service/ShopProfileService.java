@@ -5,6 +5,7 @@ import com.morningbean.common.ApiException;
 import com.morningbean.common.DtoMapper;
 import com.morningbean.common.InputRules;
 import com.morningbean.common.Msg;
+import com.morningbean.domain.PaymentQrType;
 import com.morningbean.domain.Shop;
 import com.morningbean.shop.repository.ShopRepository;
 import org.springframework.http.HttpStatus;
@@ -57,9 +58,11 @@ public class ShopProfileService {
     }
 
     @Transactional
-    public ShopDtos.ShopProfile uploadPaymentQr(long shopId, MultipartFile file) {
+    public ShopDtos.ShopProfile uploadPaymentQr(long shopId, PaymentQrType type, MultipartFile file) {
         Shop shop = requireShop(shopId);
-        shop.setPaymentQrUrl(uploads.storeImage(file));
+        String url = uploads.storeImage(file);
+        if (type == PaymentQrType.ABA) shop.setPaymentQrAbaUrl(url);
+        else shop.setPaymentQrUrl(url);
         return mapper.shopProfile(shop);
     }
 

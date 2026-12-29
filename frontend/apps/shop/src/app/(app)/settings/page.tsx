@@ -11,6 +11,7 @@ import {
 } from "@mb/ui";
 import { ButtonSpinner, FieldError, Switch } from "@/components/fields";
 import { SuccessBanner } from "@/components/states";
+import { ImageViewer } from "@/components/ImageViewer";
 import { stripProtocol } from "@/lib/config";
 import { useShop } from "@/lib/shop-context";
 import { SecurityPanel } from "./SecurityPanel";
@@ -26,8 +27,8 @@ import {
 } from "@/lib/validation";
 
 const QR_TABS: { key: PaymentQrType; label: string }[] = [
-  { key: "KHQR", label: "KHQR" },
   { key: "ABA", label: "ABA" },
+  { key: "KHQR", label: "KHQR" },
 ];
 
 const sectionCls = cn(card, "flex flex-col gap-5 p-5 sm:p-6");
@@ -46,6 +47,7 @@ export default function SettingsPage() {
   const [formError, setFormError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [viewQr, setViewQr] = useState(false);
 
   const [logoBusy, setLogoBusy] = useState(false);
   const [logoError, setLogoError] = useState<string | null>(null);
@@ -53,6 +55,9 @@ export default function SettingsPage() {
   const [qrError, setQrError] = useState<string | null>(null);
   const logoInput = useRef<HTMLInputElement>(null);
   const qrInput = useRef<HTMLInputElement>(null);
+
+  // ABA and KHQR each have their own image; the tab saved with «រក្សាទុក» is the one customers see.
+  const qrForTab = (qrType === "ABA" ? shop.paymentQrAbaUrl : shop.paymentQrKhqrUrl) ?? null;
 
   async function onUpload(kind: "logo" | "qr", file: File | undefined) {
     if (!file) return;
@@ -67,7 +72,7 @@ export default function SettingsPage() {
     setBusy(true);
     try {
       const profile = await upload<ShopProfile>(
-        kind === "logo" ? "/shop/me/logo" : "/shop/me/payment-qr",
+        kind === "logo" ? "/shop/me/logo" : `/shop/me/payment-qr?type=${qrType}`,
         file,
       );
       setShop(profile);
@@ -261,45 +266,67 @@ export default function SettingsPage() {
           </div>
 
           <div className="flex flex-col items-start gap-6 sm:flex-row sm:items-center">
-            <div className="w-40 shrink-0 overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
-              <div
-                className={cn(
-                  "flex items-center justify-between px-3 py-2",
-                  qrType === "KHQR"
-                    ? "bg-khqr-red text-on-khqr-red"
-                    : "bg-light-tertiary-container text-light-on-tertiary",
+            {qrForTab ? (
+              // Uploaded QR image (already has its own design): show it as it is, with only a border.
+              <div className="relative w-44 max-w-full shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setViewQr(true)}
+                  aria-label="មើល QR ទំហំធំ"
+                  title="ចុចដើម្បីមើលទំហំធំ"
+                  className="block w-full cursor-zoom-in rounded-xl transition-opacity duration-state-change ease-state-change hover:opacity-90"
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={qrForTab}
+                    alt="QR បង់ប្រាក់"
+                    className="block h-auto w-full rounded-xl border border-light-outline-variant shadow-sm"
+                  />
+                </button>
+                {qrBusy && (
+                  <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-light-scrim/30 text-light-on-primary">
+                    <ButtonSpinner />
+                  </span>
                 )}
-              >
-                <span className="font-display text-label-lg tracking-wide">
-                  {qrType}
-                </span>
-                <Icon name="qr_code_2" className="text-[18px]" />
               </div>
-              <div className="flex flex-col items-center gap-2 p-3">
-                <span className="w-full truncate text-center font-display text-label-md text-light-on-surface">
-                  {shop.name}
-                </span>
-                <div className="relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-md bg-light-surface-container">
-                  {shop.paymentQrUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={shop.paymentQrUrl}
-                      alt="QR បង់ប្រាក់"
-                      className="h-full w-full object-contain"
-                    />
-                  ) : (
+            ) : (
+              <div className="w-40 shrink-0 overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest shadow-sm">
+                <div
+                  className={cn(
+                    "flex items-center justify-between px-3 py-2",
+                    qrType === "KHQR"
+                      ? "bg-khqr-red text-on-khqr-red"
+                      : "bg-light-tertiary-container text-light-on-tertiary",
+                  )}
+                >
+                  <span className="font-display text-label-lg tracking-wide">
+                    {qrType}
+                  </span>
+                  <Icon name="qr_code_2" className="text-[18px]" />
+                </div>
+                <div className="flex flex-col items-center gap-2 p-3">
+                  <span className="w-full truncate text-center font-display text-label-md text-light-on-surface">
+                    {shop.name}
+                  </span>
+                  <div className="relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-md bg-light-surface-container">
                     <span className="px-2 text-center font-body text-body-sm text-light-on-surface-variant">
                       មិនទាន់មាន QR
                     </span>
-                  )}
-                  {qrBusy && (
-                    <span className="absolute inset-0 flex items-center justify-center bg-light-scrim/30 text-light-on-primary">
-                      <ButtonSpinner />
-                    </span>
-                  )}
+                    {qrBusy && (
+                      <span className="absolute inset-0 flex items-center justify-center bg-light-scrim/30 text-light-on-primary">
+                        <ButtonSpinner />
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
+
+            <ImageViewer
+              src={viewQr ? qrForTab : null}
+              alt="QR បង់ប្រាក់"
+              onClose={() => setViewQr(false)}
+            />
 
             <div className="flex w-full flex-1 flex-col gap-3">
               <input
@@ -319,9 +346,7 @@ export default function SettingsPage() {
                   <Icon name="upload" className="text-[22px]" />
                 </span>
                 <span className="font-label text-label-lg text-light-on-surface">
-                  {shop.paymentQrUrl
-                    ? "ប្តូររូបភាព KHQR / ABA QR"
-                    : "បញ្ចូលរូបភាព KHQR / ABA QR"}
+                  {qrForTab ? `ប្តូររូបភាព ${qrType} QR` : `បញ្ចូលរូបភាព ${qrType} QR`}
                 </span>
                 <span className="font-body text-body-md text-light-on-surface-variant">
                   JPG ឬ PNG តិចជាង 2MB
@@ -333,7 +358,9 @@ export default function SettingsPage() {
                   name="info"
                   className="shrink-0 text-[18px] text-light-primary"
                 />
-                <span>អតិថិជនដែលជ្រើស KHQR នឹងឃើញរូបនេះ</span>
+                <span>
+                  ជ្រើស ABA ឬ KHQR រួចចុច «រក្សាទុក» — អតិថិជនដែលបង់ដោយស្កេន QR នឹងឃើញរូបដែលបានជ្រើស
+                </span>
               </p>
             </div>
           </div>
