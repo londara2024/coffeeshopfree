@@ -18,6 +18,7 @@ import com.morningbean.shop.repository.ShopRepository;
 import com.morningbean.shop.repository.SubscriptionPaymentRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZonedDateTime;
 import java.util.LinkedHashMap;
@@ -122,6 +123,44 @@ public class AdminService {
         return mapper.adminShop(s);
     }
 
+    /**
+     * Admin sets the expiry day by hand. The time of day is kept, so the table shows the chosen day.
+     * A shop closed because it expired opens again when the new day is in the future; a shop closed
+     * by the admin stays closed; an open shop whose new expiry has passed is closed as EXPIRED now.
+     */
+    @Transactional
+    public AdminDtos.AdminShop updateExpiry(long adminId, long id, LocalDate expiresOn) {
+        Shop s = shops.lockById(id).orElseThrow(() -> ApiException.notFound(Msg.SHOP_NOT_FOUND));
+        LocalDate today = AppTime.today();
+        if (expiresOn.isBefore(today.minusYears(10)) || expiresOn.isAfter(today.plusYears(10))) {
+            throw ApiException.validation("expiresOn", Msg.EXPIRY_OUT_OF_RANGE);
+        }
+        Instant previous = s.getExpiresAt();
+        PlanStatus previousStatus = s.getPlanStatus();
+        Instant next = previous.atZone(AppTime.ZONE).with(expiresOn).toInstant();
+        s.setExpiresAt(next);
+
+        Instant now = Instant.now();
+        if (next.isAfter(now)) {
+            if (s.getPlanStatus() == PlanStatus.CLOSED && s.getClosedReason() == com.morningbean.domain.ClosedReason.EXPIRED) {
+                boolean paid = payments.existsByShopIdAndStatus(id, SubscriptionPaymentStatus.VERIFIED);
+                s.setPlanStatus(paid || !s.getTrialEndsAt().isAfter(now) ? PlanStatus.PAID : PlanStatus.FREE);
+                s.setClosedReason(null);
+            }
+        } else if (s.getPlanStatus() != PlanStatus.CLOSED) {
+            s.setPlanStatus(PlanStatus.CLOSED);
+            s.setClosedReason(com.morningbean.domain.ClosedReason.EXPIRED);
+        }
+
+        Map<String, Object> detail = new LinkedHashMap<>();
+        detail.put("previousExpiresAt", AppTime.toOffset(previous).toString());
+        detail.put("newExpiresAt", AppTime.toOffset(next).toString());
+        detail.put("previousStatus", previousStatus.name());
+        detail.put("newStatus", s.getPlanStatus().name());
+        log(adminId, "shop.expiry", "shop", id, detail);
+        return mapper.adminShop(s);
+    }
+
     // ---------------------------------------------------------------- payments
 
     @Transactional(readOnly = true)
@@ -139,7 +178,9 @@ public class AdminService {
         BigDecimal revenue = payments.sumAmountReviewedBetween(SubscriptionPaymentStatus.VERIFIED,
                 AppTime.startOfMonth(month), AppTime.startOfNextMonth(month));
         AdminDtos.PaymentSummary summary = new AdminDtos.PaymentSummary(DtoMapper.money(revenue),
-                payments.countByStatus(SubscriptionPaymentStatus.PENDING));
+                payments.countByStatus(SubscriptionPaymentStatus.PENDING),
+                DtoMapper.money(payments.sumAmountByStatus(SubscriptionPaymentStatus.VERIFIED)),
+                payments.countByStatus(SubscriptionPaymentStatus.VERIFIED));
         return new AdminDtos.AdminPaymentPage(summary,
                 result.getContent().stream().map(p -> mapper.adminPayment(p, names.get(p.getShopId()))).toList(),
                 result.getNumber(), result.getSize(), result.getTotalElements(), result.getTotalPages());

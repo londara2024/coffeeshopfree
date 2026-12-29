@@ -24,6 +24,10 @@ public interface SubscriptionPaymentRepository
 
     long countByStatus(SubscriptionPaymentStatus status);
 
+    /** All-time total of payments with this status (null when there are none). */
+    @Query("select sum(p.amountUsd) from SubscriptionPayment p where p.status = :status")
+    BigDecimal sumAmountByStatus(@Param("status") SubscriptionPaymentStatus status);
+
     @Query("select sum(p.amountUsd) from SubscriptionPayment p where p.status = :status "
             + "and p.reviewedAt >= :from and p.reviewedAt < :to")
     BigDecimal sumAmountReviewedBetween(@Param("status") SubscriptionPaymentStatus status,

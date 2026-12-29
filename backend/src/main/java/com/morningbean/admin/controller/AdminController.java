@@ -154,6 +154,15 @@ public class AdminController {
         return admin.reopen(CurrentUser.adminId(), id);
     }
 
+    @Operation(summary = "Change a shop's expiry date",
+            description = "Body: `{ \"expiresOn\": \"2027-01-31\" }` (Asia/Phnom_Penh day, time of day kept). "
+                    + "A shop closed as EXPIRED opens again when the day is in the future; one closed by the admin stays closed; "
+                    + "an open shop whose new expiry has passed is closed now. Logged in the activity log.")
+    @PutMapping("/shops/{id:\\d+}/expiry")
+    public AdminDtos.AdminShop updateExpiry(@PathVariable long id, @Valid @RequestBody AdminDtos.UpdateExpiryRequest req) {
+        return admin.updateExpiry(CurrentUser.adminId(), id, req.expiresOn());
+    }
+
     @Operation(summary = "List subscription payments", description = "Filter: `status` (PENDING/VERIFIED/REJECTED). Includes this month's revenue and the pending count.")
     @GetMapping("/payments")
     public AdminDtos.AdminPaymentPage payments(@RequestParam(required = false) @jakarta.validation.constraints.Size(max = 100) String status,

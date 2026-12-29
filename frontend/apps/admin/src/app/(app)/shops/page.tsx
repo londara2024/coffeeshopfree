@@ -13,6 +13,8 @@ import {
   type PlanStatus,
 } from "@mb/ui";
 import { useAdmin } from "@/lib/auth";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EmptyRow, FilterTabs, Modal, Pagination, PlanBadge, StatCard, inputClass } from "@/components/ui";
 
 type Filter = "ALL" | PlanStatus;
@@ -34,6 +36,44 @@ function formatPhone(phone: string) {
 
 function displayUrl(url: string) {
   return url.replace(/^https?:\/\//, "");
+}
+
+/** "2027-01-31" for the API (the day as the browser shows it). */
+function toIsoDay(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** The expiry cell: shows the day; click it to pick a new one from the calendar. */
+function ExpiryCell({ shop, busy, onPick }: { shop: AdminShop; busy: boolean; onPick: (day: Date) => void }) {
+  const [open, setOpen] = useState(false);
+  const current = new Date(shop.expiresAt);
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        disabled={busy}
+        aria-label={`ប្តូរថ្ងៃផុតកំណត់របស់ ${shop.name}`}
+        title="ចុចដើម្បីប្តូរថ្ងៃផុតកំណត់"
+        className="group -mx-2 inline-flex items-center gap-1.5 rounded-lg px-2 py-1 tabular-nums outline-none transition-colors hover:bg-light-surface-container focus-visible:ring-2 focus-visible:ring-light-primary disabled:opacity-60"
+      >
+        <span>{formatDateKh(shop.expiresAt)}</span>
+        <Icon
+          name={busy ? "progress_activity" : "edit_calendar"}
+          className={`text-[18px] text-light-primary ${busy ? "animate-spin" : "opacity-60 group-hover:opacity-100"}`}
+        />
+      </PopoverTrigger>
+      <PopoverContent align="start" className="w-auto p-0">
+        <Calendar
+          mode="single"
+          selected={current}
+          defaultMonth={current}
+          onSelect={(d) => {
+            setOpen(false);
+            if (d && toIsoDay(d) !== toIsoDay(current)) onPick(d);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
+  );
 }
 
 export default function ShopsPage() {
@@ -110,6 +150,24 @@ export default function ShopsPage() {
       await load();
     } catch (e) {
       setError(e instanceof ApiError ? e.message : "មិនអាចប្តូរស្ថានភាពហាងបានទេ");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function changeExpiry(shop: AdminShop, day: Date) {
+    setBusyId(shop.id);
+    setError(null);
+    setNotice(null);
+    try {
+      const updated = await api<AdminShop>(`/admin/shops/${shop.id}/expiry`, {
+        method: "PUT",
+        body: { expiresOn: toIsoDay(day) },
+      });
+      setNotice(`បានប្តូរថ្ងៃផុតកំណត់របស់ «${shop.name}» ទៅ ${formatDateKh(updated.expiresAt)}`);
+      await load(); // status and totals can change too
+    } catch (e) {
+      setError(e instanceof ApiError ? e.message : "មិនអាចប្តូរថ្ងៃផុតកំណត់បានទេ");
     } finally {
       setBusyId(null);
     }
@@ -240,7 +298,7 @@ export default function ShopsPage() {
                       <PlanBadge status={shop.planStatus} />
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 font-body text-body-md tabular-nums text-light-on-surface">
-                      {formatDateKh(shop.expiresAt)}
+                      <ExpiryCell shop={shop} busy={busyId === shop.id} onPick={(d) => void changeExpiry(shop, d)} />
                     </td>
                     <td className="relative whitespace-nowrap px-5 py-3.5 text-right">
                       <button

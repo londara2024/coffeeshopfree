@@ -33,10 +33,15 @@ public final class AdminDtos {
             SubscriptionMethod method, String referenceNo, SubscriptionPaymentStatus status,
             OffsetDateTime reviewedAt, String rejectReason) {}
 
-    public record PaymentSummary(BigDecimal revenueThisMonthUsd, long pendingCount) {}
+    /** totalRevenueUsd / verifiedCount: every approved payment, all time. */
+    public record PaymentSummary(BigDecimal revenueThisMonthUsd, long pendingCount,
+                                 BigDecimal totalRevenueUsd, long verifiedCount) {}
 
     public record AdminPaymentPage(
             PaymentSummary summary, List<AdminPayment> items, int page, int size, long totalItems, int totalPages) {}
+
+    /** New expiry day (Asia/Phnom_Penh), e.g. "2027-01-31". */
+    public record UpdateExpiryRequest(@jakarta.validation.constraints.NotNull(message = "សូមជ្រើសរើសថ្ងៃ") java.time.LocalDate expiresOn) {}
 
     public record RejectRequest(@Size(max = 255, message = "មូលហេតុវែងពេក") String reason) {}
 

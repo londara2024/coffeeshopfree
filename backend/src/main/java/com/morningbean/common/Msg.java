@@ -79,6 +79,7 @@ public final class Msg {
     public static final String TELEGRAM_LINK_FIRST = "សូមចុច «បើក Bot» ហើយចុច Start ជាមុនសិន";
     public static final String TELEGRAM_START_NOT_FOUND = "មិនទាន់ឃើញការចុច Start ទេ សូមបើក Bot ចុច Start ហើយព្យាយាមម្តងទៀត";
     public static final String TELEGRAM_SEND_FAILED = "ផ្ញើសារទៅ Telegram មិនបានទេ សូមពិនិត្យ Bot ម្តងទៀត";
+    public static final String EXPIRY_OUT_OF_RANGE = "ថ្ងៃផុតកំណត់ត្រូវនៅក្នុងរយៈពេល 10 ឆ្នាំ";
     public static final String CANNOT_REOPEN = "មិនអាចបើកហាងវិញបានទេ ព្រោះផុតកំណត់ហើយ";
     public static final String PAYMENT_ALREADY_REVIEWED = "ការបង់ប្រាក់នេះត្រូវបានពិនិត្យរួចហើយ";
     public static final String DATE_INVALID = "កាលបរិច្ឆេទមិនត្រឹមត្រូវ";

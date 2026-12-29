@@ -6,8 +6,10 @@ import {
   ApiError,
   ErrorBanner,
   Icon,
+  Pagination,
   Spinner,
   formatDateTimeKh,
+  paginate,
   type BackupList,
 } from "@mb/ui";
 import { adminToken, useAdmin } from "@/lib/auth";
@@ -22,6 +24,8 @@ const outlineBtn =
 function errorText(e: unknown, fallback: string) {
   return e instanceof ApiError ? e.message : fallback;
 }
+
+const PAGE_SIZE = 10;
 
 function formatSize(bytes: number) {
   if (bytes < 1024) return `${bytes} B`;
@@ -38,6 +42,7 @@ export default function BackupsPage() {
   const [downloading, setDownloading] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
   const poll = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(() => api<BackupList>("/admin/backups").then((d) => (setData(d), d)), [api]);
@@ -73,6 +78,7 @@ export default function BackupsPage() {
         if (newest && newest !== before) {
           clearInterval(poll.current!);
           setWaiting(false);
+          setPage(0); // the new backup is first
           setNotice(`បានបម្រុងទុករួចរាល់៖ ${newest}`);
           return;
         }
@@ -114,6 +120,10 @@ export default function BackupsPage() {
     }
   }
 
+  // newest first, 10 per page (page is clamped when the list gets shorter)
+  const shown = paginate(data?.items ?? [], page, PAGE_SIZE);
+  const total = data?.items.length ?? 0;
+
   return (
     <>
       <header className="flex flex-col gap-1">
@@ -153,7 +163,7 @@ export default function BackupsPage() {
           <p className="py-8 text-center text-body-md text-light-on-surface-variant">មិនទាន់មានឯកសារបម្រុងទុកទេ</p>
         ) : (
           <ul className="divide-y divide-light-outline-variant/60">
-            {data.items.map((b) => (
+            {shown.items.map((b) => (
               <li key={b.name} className="flex flex-wrap items-center justify-between gap-3 py-3">
                 <div className="flex min-w-0 items-center gap-3">
                   <Icon name="database" className="text-[22px] text-light-primary" />
@@ -173,6 +183,15 @@ export default function BackupsPage() {
           </ul>
         )}
       </section>
+
+      {data?.available && total > 0 && (
+        <div className="flex items-center justify-between gap-4">
+          <span className="font-body text-body-sm text-light-on-surface-variant">
+            {`${shown.page * PAGE_SIZE + 1}–${shown.page * PAGE_SIZE + shown.items.length} នៃ ${total} ឯកសារ`}
+          </span>
+          <Pagination page={shown.page} totalPages={shown.totalPages} onChange={setPage} alwaysShow />
+        </div>
+      )}
     </>
   );
 }

@@ -299,7 +299,8 @@ export interface AdminPayment {
   rejectReason: string | null;
 }
 export interface AdminPaymentPage extends Page<AdminPayment> {
-  summary: { revenueThisMonthUsd: number; pendingCount: number };
+  /** totalRevenueUsd / verifiedCount: every approved payment, all time. */
+  summary: { revenueThisMonthUsd: number; pendingCount: number; totalRevenueUsd: number; verifiedCount: number };
 }
 
 /** A database backup (gzipped SQL) made by the db-backup container. */

@@ -85,7 +85,23 @@ export default function PaymentsPage() {
         <h1 className="font-title text-headline-md text-light-on-surface">ការបង់ប្រាក់</h1>
       </header>
 
-      <section aria-label="ស្ថិតិការបង់ប្រាក់" className="grid max-w-2xl grid-cols-1 gap-4 sm:grid-cols-2">
+      <section aria-label="ស្ថិតិការបង់ប្រាក់" className="grid max-w-4xl grid-cols-1 gap-4 sm:grid-cols-3">
+        <StatCard
+          label="ចំណូលសរុប"
+          value={
+            summary ? (
+              <span className="flex items-baseline gap-2">
+                {formatUsd(summary.totalRevenueUsd)}
+                <span className="font-body text-body-sm text-light-on-surface-variant">
+                  ({summary.verifiedCount} ការបង់ប្រាក់)
+                </span>
+              </span>
+            ) : (
+              "—"
+            )
+          }
+          valueClass="text-on-success-container"
+        />
         <StatCard
           label="ចំណូលខែនេះ"
           value={summary ? formatUsd(summary.revenueThisMonthUsd) : "—"}
