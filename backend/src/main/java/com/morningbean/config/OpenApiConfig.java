@@ -38,10 +38,14 @@ public class OpenApiConfig {
     public static final String BEARER = "bearerAuth";
     private static final String ERROR_REF = "#/components/schemas/ApiError";
 
-    private static final String DESCRIPTION = """
-            REST API for **Morning Bean**, a QR-menu & ordering platform for coffee shops in Cambodia.
+    private static final String INTRO = """
+            REST API for **Home Coffee**, a QR-menu & ordering platform for coffee shops in Cambodia.
             One API serves three websites: the customer menu, the shop-owner dashboard and the admin panel.
 
+            """;
+
+    /** Dev only: the seeded demo logins, so the endpoints can be tried at once. */
+    private static final String LOGIN_DEV = """
             ### How to try a protected endpoint
             1. Call a login endpoint under **2. Auth**:
                * shop owner: `POST /api/auth/shop/login` with `{"phone":"012345678","password":"123456"}`
@@ -49,6 +53,20 @@ public class OpenApiConfig {
             2. Copy `token` from the response.
             3. Click **Authorize** (top right), paste the token (without the word `Bearer`) and press *Authorize*.
 
+            """;
+
+    /** Production: no logins or passwords in the public docs. */
+    private static final String LOGIN_PRODUCTION = """
+            ### How to try a protected endpoint
+            1. Call a login endpoint under **2. Auth** with your own account:
+               * shop owner: `POST /api/auth/shop/login` with `{"phone":"<phone>","password":"<password>"}`
+               * admin: `POST /api/auth/admin/login` with `{"email":"<email>","password":"<password>","code":"<2FA code>"}`
+            2. Copy `token` from the response.
+            3. Click **Authorize** (top right), paste the token (without the word `Bearer`) and press *Authorize*.
+
+            """;
+
+    private static final String CONVENTIONS = """
             Shop tokens last 7 days and admin tokens last 12 hours. `/api/shop/**` needs a shop token and
             `/api/admin/**` needs an admin token.
 
@@ -57,9 +75,19 @@ public class OpenApiConfig {
             * `priceUsd` is a number with 2 decimals and `priceKhr` is an integer.
             * Dates are ISO-8601 with the `+07:00` (Asia/Phnom_Penh) offset.
             * Enums are UPPER_CASE strings.
+            """;
+
+    private static final String DEMO_DEV = """
 
             Demo data (logins above, menu at `/api/public/shops/morningbean`) exists when the dev seed is enabled.
             """;
+
+    /** The Swagger page text; with APP_ENV=production it shows no demo logins or passwords. */
+    static String description(boolean production) {
+        return production
+                ? INTRO + LOGIN_PRODUCTION + CONVENTIONS
+                : INTRO + LOGIN_DEV + CONVENTIONS + DEMO_DEV;
+    }
 
     @Bean
     OpenAPI morningBeanOpenApi(AppProperties props) {
@@ -75,9 +103,9 @@ public class OpenApiConfig {
 
         return new OpenAPI()
                 .info(new Info()
-                        .title("Morning Bean API")
+                        .title("Home Coffee API")
                         .version("0.1.0")
-                        .description(DESCRIPTION))
+                        .description(description(props.isProduction())))
                 .servers(List.of(new Server().url(props.publicBaseUrl()).description("This server")))
                 .components(new Components()
                         .addSecuritySchemes(BEARER, new SecurityScheme()

@@ -25,7 +25,7 @@ export default function HomePage() {
           <Icon name="local_cafe" className="text-[48px]!" />
         </div>
         <div className="flex flex-col gap-2">
-          <h1 className="font-headline text-display-lg-mobile text-light-on-surface md:text-display-lg">Morning Bean</h1>
+          <h1 className="font-headline text-display-lg-mobile text-light-on-surface md:text-display-lg">Home Coffee</h1>
           <p className="font-title text-title-md text-light-primary">ម៉ឺនុយឌីជីថលសម្រាប់ហាងកាហ្វេ</p>
         </div>
         <ul className="flex w-full flex-col gap-3 text-left">

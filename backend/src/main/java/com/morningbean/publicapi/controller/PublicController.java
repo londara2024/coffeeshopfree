@@ -96,7 +96,7 @@ public class PublicController {
     public MenuDtos.PublicProductPage products(
             @Parameter(description = "Only products of this shop", example = "1")
             @RequestParam(required = false) Long shopId,
-            @Parameter(description = "Shop name contains this text (case-insensitive)", example = "Morning Bean")
+            @Parameter(description = "Shop name contains this text (case-insensitive)", example = "Home Coffee")
             @RequestParam(required = false) @jakarta.validation.constraints.Size(max = 100) String shopName,
             @Parameter(description = "Only products in this category", example = "1")
             @RequestParam(required = false) Long categoryId,
