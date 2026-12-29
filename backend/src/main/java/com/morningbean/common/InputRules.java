@@ -15,7 +15,7 @@ public final class InputRules {
     public static final int PASSWORD_MIN = 6;
 
     public static final Set<String> RESERVED_SLUGS = Set.of(
-            "admin", "administrator", "api", "login", "logout", "register", "signup", "signin", "auth",
+            "admin", "administrator", "api", "swagger", "swagger-ui", "login", "logout", "register", "signup", "signin", "auth",
             "dashboard", "shop", "shops", "public", "uploads", "upload", "static", "assets", "app", "www",
             "help", "support", "about", "terms", "privacy", "settings", "orders", "order", "menu", "products",
             "categories", "subscription", "telegram", "webhook", "health", "actuator", "favicon", "robots",
