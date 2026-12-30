@@ -87,6 +87,25 @@ public class AdminBackupService {
         return p;
     }
 
+    /**
+     * Deletes one backup file for good; 404 for anything that isn't an existing backup.
+     * Logged as backup.delete. The db-backup container makes /backups writable for the API's user.
+     */
+    @Transactional
+    public void delete(long adminId, String name) {
+        if (!available() || name == null || !BACKUP_NAME.matcher(name).matches()) throw notFound();
+        Path p = dir.resolve(name).normalize();
+        if (!p.startsWith(dir) || !Files.isRegularFile(p)) throw notFound();
+        try {
+            Files.delete(p);
+        } catch (java.nio.file.NoSuchFileException e) {
+            throw notFound();
+        } catch (IOException e) {
+            throw new ApiException(HttpStatus.SERVICE_UNAVAILABLE, "BACKUP_DELETE_FAILED", Msg.BACKUP_DELETE_FAILED);
+        }
+        logs.save(new AdminActivityLog(adminId, "backup.delete", "backup", SETTINGS_TARGET_ID, Map.of("file", name)));
+    }
+
     private boolean available() {
         return dir != null && Files.isDirectory(dir.resolve("requests"));
     }

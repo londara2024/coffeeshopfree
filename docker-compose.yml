@@ -165,7 +165,8 @@ services:
         }
         # The admin "Backup now" button: the API writes the request time into /backups/requests/latest;
         # a new value there means "make a backup now". The folder is writable for the API's user.
-        mkdir -p /backups/requests && chmod 777 /backups/requests
+        # /backups itself is writable too, so the admin "Delete" button (API) can remove a backup file.
+        mkdir -p /backups/requests && chmod 777 /backups /backups/requests
         seen="$$(cat /backups/requests/latest 2>/dev/null)"
         backup   # one at start-up, so a fresh install has a backup right away
         last_day="$$(date +%Y%m%d)"

@@ -64,4 +64,25 @@ class AdminBackupServiceTest {
             assertThatThrownBy(() -> s.file(1L, bad)).as(String.valueOf(bad)).isInstanceOf(ApiException.class);
         }
     }
+
+    @Test
+    void deletesOnlyExistingBackupFiles() throws Exception {
+        Files.createDirectories(dir.resolve("requests"));
+        Path keep = Files.writeString(dir.resolve("morning_bean_20261226_030000.sql.gz"), "a");
+        Path gone = Files.writeString(dir.resolve("morning_bean_20261227_030000.sql.gz"), "b");
+        Path latest = Files.writeString(dir.resolve("requests").resolve("latest"), "x");
+        AdminBackupService s = service(dir.toString());
+
+        s.delete(1L, "morning_bean_20261227_030000.sql.gz");
+        assertThat(gone).doesNotExist();
+        assertThat(keep).exists();
+        org.mockito.Mockito.verify(logs).save(org.mockito.ArgumentMatchers.any());
+
+        for (String bad : new String[]{"morning_bean_20261227_030000.sql.gz", "../etc/passwd", "requests/latest",
+                "morning_bean_20261226_030000.sql.gz/../../x", null}) {
+            assertThatThrownBy(() -> s.delete(1L, bad)).as(String.valueOf(bad)).isInstanceOf(ApiException.class);
+        }
+        assertThat(keep).exists();
+        assertThat(latest).exists();
+    }
 }

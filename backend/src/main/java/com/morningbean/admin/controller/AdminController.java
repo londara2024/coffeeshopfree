@@ -75,6 +75,14 @@ public class AdminController {
                 .body(new FileSystemResource(file));
     }
 
+    @Operation(summary = "Delete a database backup",
+            description = "Removes one backup file for good. 404 if there is no such backup. Logged in the activity log.")
+    @DeleteMapping("/backups/{name:.+}")
+    @ResponseStatus(org.springframework.http.HttpStatus.NO_CONTENT)
+    public void deleteBackup(@PathVariable String name) {
+        backups.delete(CurrentUser.adminId(), name);
+    }
+
     @Operation(summary = "Get the subscription payment QR",
             description = "The QR image (uploaded or a link) and optional payment link shops see on their subscription page, "
                     + "plus the KHQR from the server settings that is used when no image is set.")

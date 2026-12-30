@@ -9,6 +9,7 @@ public final class Msg {
     public static final String NOT_FOUND = "រកមិនឃើញទិន្នន័យ";
     public static final String SHOP_NOT_FOUND = "រកមិនឃើញហាងនេះទេ";
     public static final String BACKUP_UNAVAILABLE = "សេវាបម្រុងទុក (db-backup) មិនដំណើរការទេ សូមពិនិត្យ Docker";
+    public static final String BACKUP_DELETE_FAILED = "មិនអាចលុបឯកសារបម្រុងទុកបានទេ (សូមចាប់ផ្តើម db-backup ឡើងវិញ)";
     public static final String BACKUP_NOT_FOUND = "រកមិនឃើញឯកសារបម្រុងទុកនេះទេ";
     public static final String SHOP_DELETE_CONFIRM = "សូមវាយឈ្មោះ URL របស់ហាងឱ្យត្រូវ ដើម្បីបញ្ជាក់ការលុប";
     public static final String ORDER_NOT_FOUND = "រកមិនឃើញការកុម្ម៉ង់នេះទេ";

@@ -10,9 +10,11 @@ import {
   Spinner,
   formatDateTimeKh,
   paginate,
+  type BackupFile,
   type BackupList,
 } from "@mb/ui";
 import { adminToken, useAdmin } from "@/lib/auth";
+import { Modal } from "@/components/ui";
 
 const sectionCls =
   "flex flex-col gap-4 rounded-xl border border-light-outline-variant/60 bg-light-surface-container-lowest p-5 shadow-sm";
@@ -43,6 +45,9 @@ export default function BackupsPage() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [page, setPage] = useState(0);
+  const [confirmDelete, setConfirmDelete] = useState<BackupFile | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const poll = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const load = useCallback(() => api<BackupList>("/admin/backups").then((d) => (setData(d), d)), [api]);
@@ -91,6 +96,24 @@ export default function BackupsPage() {
         setError("រង់ចាំយូរពេក សូមពិនិត្យ container db-backup (docker logs morning-bean-db-backup)");
       }
     }, 3000);
+  }
+
+  async function deleteBackup() {
+    if (!confirmDelete) return;
+    const name = confirmDelete.name;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await api(`/admin/backups/${encodeURIComponent(name)}`, { method: "DELETE" });
+      setConfirmDelete(null);
+      setError(null);
+      setNotice(`បានលុបឯកសារបម្រុងទុក៖ ${name}`);
+      await load();
+    } catch (e) {
+      setDeleteError(errorText(e, "មិនអាចលុបឯកសារបានទេ"));
+    } finally {
+      setDeleting(false);
+    }
   }
 
   async function download(name: string) {
@@ -174,10 +197,24 @@ export default function BackupsPage() {
                     </p>
                   </div>
                 </div>
-                <button type="button" className={outlineBtn} onClick={() => download(b.name)} disabled={downloading !== null}>
-                  {downloading === b.name ? <Spinner /> : <Icon name="download" className="text-[18px]" />}
-                  ទាញយក
-                </button>
+                <div className="flex shrink-0 items-center gap-2">
+                  <button type="button" className={outlineBtn} onClick={() => download(b.name)} disabled={downloading !== null}>
+                    {downloading === b.name ? <Spinner /> : <Icon name="download" className="text-[18px]" />}
+                    ទាញយក
+                  </button>
+                  <button
+                    type="button"
+                    className={`${outlineBtn} border-light-error/40 text-light-error hover:bg-light-error-container`}
+                    onClick={() => {
+                      setDeleteError(null);
+                      setConfirmDelete(b);
+                    }}
+                    aria-label={`លុប ${b.name}`}
+                  >
+                    <Icon name="delete" className="text-[18px]" />
+                    លុប
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
@@ -192,6 +229,40 @@ export default function BackupsPage() {
           <Pagination page={shown.page} totalPages={shown.totalPages} onChange={setPage} alwaysShow />
         </div>
       )}
+      <Modal open={!!confirmDelete} onClose={() => !deleting && setConfirmDelete(null)} title="លុបឯកសារបម្រុងទុកនេះ?">
+        {confirmDelete && (
+          <div className="flex flex-col gap-4">
+            <div className="flex items-start gap-2 rounded-md bg-light-error-container px-3 py-2.5 text-body-sm text-light-on-error-container">
+              <Icon name="warning" className="mt-0.5 shrink-0 text-[18px]" />
+              <span>
+                ឯកសារ <strong className="break-all font-mono">{confirmDelete.name}</strong> (
+                {formatDateTimeKh(confirmDelete.createdAt)} · {formatSize(confirmDelete.sizeBytes)}) នឹងត្រូវលុប។{" "}
+                <strong>មិនអាចយកមកវិញបានទេ។</strong> ទិន្នន័យក្នុងមូលដ្ឋានទិន្នន័យមិនត្រូវបានលុបទេ។
+              </span>
+            </div>
+            {deleteError && <ErrorBanner>{deleteError}</ErrorBanner>}
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => setConfirmDelete(null)}
+                className="rounded-lg border border-light-outline-variant px-4 py-2 font-label text-label-lg text-light-on-surface-variant hover:bg-light-surface-container disabled:opacity-60"
+              >
+                បោះបង់
+              </button>
+              <button
+                type="button"
+                disabled={deleting}
+                onClick={() => void deleteBackup()}
+                className="inline-flex items-center gap-2 rounded-lg bg-light-error px-4 py-2 font-label text-label-lg text-light-on-error hover:opacity-90 disabled:opacity-50"
+              >
+                {deleting && <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" aria-hidden="true" />}
+                លុប
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </>
   );
 }
