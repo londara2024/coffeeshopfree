@@ -24,7 +24,6 @@ type SlugState = "idle" | "invalid" | "checking" | "available" | "taken" | "erro
 
 const BENEFITS = [
   { icon: "qr_code_2", text: "ម៉ឺនុយអនឡាញសម្រាប់ហាងអ្នក" },
-  { icon: "send", text: "ទទួលការកុម្ម៉ង់តាម Telegram" },
   { icon: "verified", text: "ឥតគិតថ្លៃ 3 ខែ បន្ទាប់មកត្រឹមតែ $1 ក្នុងមួយខែ" },
 ];
 
